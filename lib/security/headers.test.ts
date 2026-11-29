@@ -101,3 +101,15 @@ describe("pdf.js worker policy", () => {
     expect(PDF_WORKER_PATH).toBe("/pdfjs/pdf.worker.min.mjs");
   });
 });
+
+describe("upgrade-insecure-requests", () => {
+  it("is sent for an HTTPS site and not for a site served over plain HTTP", () => {
+    expect(buildContentSecurityPolicy({ ...prod, appUrl: "https://demircucu.com" })).toContain(
+      "upgrade-insecure-requests",
+    );
+    expect(buildContentSecurityPolicy(prod)).toContain("upgrade-insecure-requests");
+    expect(buildContentSecurityPolicy({ ...prod, appUrl: "http://localhost:3100" })).not.toContain(
+      "upgrade-insecure-requests",
+    );
+  });
+});

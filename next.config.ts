@@ -18,6 +18,7 @@ const headerOptions = {
   supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL,
   isDev: process.env.NODE_ENV === "development",
   isPreview: process.env.VERCEL_ENV === "preview",
+  appUrl: process.env.NEXT_PUBLIC_APP_URL,
 };
 const securityHeaders = buildSecurityHeaders(headerOptions);
 

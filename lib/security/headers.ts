@@ -15,6 +15,8 @@ export interface SecurityHeaderOptions {
   isDev: boolean;
   /** Vercel Preview: allow the Vercel toolbar (comments, feedback). */
   isPreview: boolean;
+  /** The site's own URL (NEXT_PUBLIC_APP_URL); decides `upgrade-insecure-requests`. */
+  appUrl?: string;
 }
 
 function origin(url: string | undefined): string | null {
@@ -30,6 +32,7 @@ export function buildContentSecurityPolicy({
   supabaseUrl,
   isDev,
   isPreview,
+  appUrl,
   allowWasm = false,
 }: SecurityHeaderOptions & { allowWasm?: boolean }): string {
   const supabase = origin(supabaseUrl);
@@ -77,7 +80,10 @@ export function buildContentSecurityPolicy({
   };
 
   const policy = Object.entries(directives).map(([name, values]) => `${name} ${values.join(" ")}`);
-  if (!isDev) policy.push("upgrade-insecure-requests");
+  // Not for a site served over plain HTTP (the local E2E build at http://localhost): WebKit
+  // applies the upgrade to localhost too, so every script and stylesheet would be requested over
+  // HTTPS and fail. Production and Preview are HTTPS and keep it.
+  if (!isDev && !appUrl?.startsWith("http://")) policy.push("upgrade-insecure-requests");
   return policy.join("; ");
 }
 
