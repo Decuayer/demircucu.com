@@ -38,7 +38,8 @@
     "openMenu": "Open menu",
     "mainNav": "Main navigation",
     "skipToContent": "Skip to content",
-    "footerDescription": "Writing on software, projects and technology."
+    "footerDescription": "Writing on software, projects and technology.",
+    "backToSite": "Back to site"
   },
   "home": {
     "heroSub": "Full-Stack Developer & Software Engineer",
@@ -505,7 +506,35 @@
     "unsavedDescription": "If you leave this page, your changes will not be saved.",
     "unsavedStay": "Stay on page",
     "unsavedLeave": "Leave without saving",
-    "unsavedBadge": "Unsaved changes"
+    "unsavedBadge": "Unsaved changes",
+    "examples": {
+      "heroNameTr": "Adınız ve soyadınız",
+      "heroNameEn": "Your full name",
+      "heroSubTr": "Unvanınız (ör. Yazılım Mühendisi)",
+      "heroSubEn": "Your title (e.g. Software Engineer)",
+      "footerDescriptionTr": "Sitenizi tek cümleyle anlatın",
+      "footerDescriptionEn": "Describe your site in one sentence",
+      "locationTr": "İzmir, Türkiye",
+      "locationEn": "Izmir, Türkiye",
+      "experienceTr": "5+ yıl deneyim",
+      "experienceEn": "5+ years of experience",
+      "bioTr": "Kendinizden bahsedin...",
+      "bioEn": "Tell visitors about yourself...",
+      "hobbyNameTr": "Fotoğrafçılık",
+      "hobbyNameEn": "Photography",
+      "hobbyIcon": "A Lucide icon name (e.g. Camera) or an emoji",
+      "siteTitleTr": "Siteniz | Unvanınız",
+      "siteTitleEn": "Your site | Your title",
+      "siteDescriptionTr": "Siteniz hakkında kısa bir açıklama...",
+      "siteDescriptionEn": "A short description of your site...",
+      "projectDetailsTr": "Projenin tüm ayrıntılarını buraya yazabilirsiniz...",
+      "projectDetailsEn": "Write all the details of the project here..."
+    },
+    "liveUrl": "Live site URL",
+    "slugLabel": "URL slug",
+    "messageDeleted": "Message deleted.",
+    "experienceDeleted": "Experience deleted.",
+    "requiredBothLanguages": "Please fill in the required fields (TR and EN)."
   },
   "common": {
     "loading": "Loading...",

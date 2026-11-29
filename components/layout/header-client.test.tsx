@@ -3,20 +3,24 @@ import { NextIntlClientProvider } from "next-intl";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import tr from "@/messages/tr.json";
-import HeaderClient from "./header-client";
+import HeaderClient, { isAdminPath } from "./header-client";
 
 const replace = vi.fn();
+const nav = vi.hoisted(() => ({ pathname: "/projects" }));
 vi.mock("@/i18n/navigation", () => ({
   Link: ({ href, children, ...rest }: { href: string; children: ReactNode }) => (
     <a href={href} {...rest}>
       {children}
     </a>
   ),
-  usePathname: () => "/projects",
+  usePathname: () => nav.pathname,
   useRouter: () => ({ replace }),
 }));
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  nav.pathname = "/projects";
+});
 
 function renderHeader() {
   return render(
@@ -49,5 +53,27 @@ describe("HeaderClient", () => {
     expect(screen.getByRole("button", { name: "Menüyü aç" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: tr.nav.switchLanguage }));
     expect(replace).toHaveBeenCalledWith("/projects", { locale: "en" });
+  });
+
+  it("gives way to the admin menu on admin pages: a link back to the site, no site menu", () => {
+    nav.pathname = "/admin/blog";
+    renderHeader();
+    expect(screen.getByTestId("back-to-site")).toHaveTextContent("Siteye dön");
+    expect(screen.getByTestId("back-to-site")).toHaveAttribute("href", "/");
+    expect(screen.queryByRole("navigation", { name: "Ana gezinme" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Menüyü aç" })).toBeNull();
+    // Theme, language and the account menu stay.
+    expect(screen.getByRole("button", { name: tr.nav.switchLanguage })).toBeInTheDocument();
+    expect(screen.getByText("desktop-auth")).toBeInTheDocument();
+  });
+});
+
+describe("isAdminPath", () => {
+  it("matches the admin section only", () => {
+    expect(isAdminPath("/admin")).toBe(true);
+    expect(isAdminPath("/admin/projects/1/edit")).toBe(true);
+    expect(isAdminPath("/administrator")).toBe(false);
+    expect(isAdminPath("/projects/admin")).toBe(false);
+    expect(isAdminPath(null)).toBe(false);
   });
 });

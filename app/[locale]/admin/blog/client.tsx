@@ -61,7 +61,7 @@ export default function AdminBlogClient({ initialPosts }: AdminBlogClientProps) 
         <Link href="/admin/blog/new">
           <Button className="border-0 bg-primary text-primary-foreground">
             <Plus className="mr-2 h-4 w-4" />
-            {t("add") || "Ekle"}
+            {t("add")}
           </Button>
         </Link>
       </div>

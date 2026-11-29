@@ -231,7 +231,7 @@ export default function ProjectFormClient({
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="project-field-3">Live URL ({t("liveSite")})</Label>
+                  <Label htmlFor="project-field-3">{t("liveUrl")}</Label>
                   <Input
                     id="project-field-3"
                     value={liveUrl}
@@ -257,7 +257,7 @@ export default function ProjectFormClient({
                 content={descriptionTr}
                 label={`${t("description")} (TR)`}
                 onChange={setDescriptionTr}
-                placeholder="Projenizin tüm detaylarını buraya yazabilirsiniz..."
+                placeholder={t("examples.projectDetailsTr")}
               />
             </CardContent>
           </Card>
@@ -271,7 +271,7 @@ export default function ProjectFormClient({
                 content={descriptionEn}
                 label={`${t("description")} (EN)`}
                 onChange={setDescriptionEn}
-                placeholder="You can write all project details here..."
+                placeholder={t("examples.projectDetailsEn")}
               />
             </CardContent>
           </Card>

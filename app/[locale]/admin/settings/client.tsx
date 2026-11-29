@@ -379,7 +379,7 @@ export default function AdminSettingsClient({ initialSettings }: AdminSettingsCl
                     value={heroTitleTr}
                     onChange={(e) => setHeroTitleTr(e.target.value)}
                     className="bg-accent/30"
-                    placeholder="Demir Cücü"
+                    placeholder={t("examples.heroNameTr")}
                     aria-describedby="settings-hero-name-hint"
                   />
                 </div>
@@ -390,7 +390,7 @@ export default function AdminSettingsClient({ initialSettings }: AdminSettingsCl
                     value={heroTitleEn}
                     onChange={(e) => setHeroTitleEn(e.target.value)}
                     className="bg-accent/30"
-                    placeholder="Demir Cücü"
+                    placeholder={t("examples.heroNameEn")}
                     aria-describedby="settings-hero-name-hint"
                   />
                 </div>
@@ -403,7 +403,7 @@ export default function AdminSettingsClient({ initialSettings }: AdminSettingsCl
                     value={heroSubTr}
                     onChange={(e) => setHeroSubTr(e.target.value)}
                     className="bg-accent/30"
-                    placeholder="Full-Stack Developer..."
+                    placeholder={t("examples.heroSubTr")}
                   />
                 </div>
                 <div className="space-y-2">
@@ -413,7 +413,7 @@ export default function AdminSettingsClient({ initialSettings }: AdminSettingsCl
                     value={heroSubEn}
                     onChange={(e) => setHeroSubEn(e.target.value)}
                     className="bg-accent/30"
-                    placeholder="Full-Stack Developer..."
+                    placeholder={t("examples.heroSubEn")}
                   />
                 </div>
               </div>
@@ -482,7 +482,7 @@ export default function AdminSettingsClient({ initialSettings }: AdminSettingsCl
                     onChange={(e) => setFooterDescriptionTr(e.target.value)}
                     className="bg-accent/30"
                     rows={3}
-                    placeholder="Full-Stack Developer & Software Engineer..."
+                    placeholder={t("examples.footerDescriptionTr")}
                   />
                 </div>
                 <div className="space-y-2">
@@ -493,7 +493,7 @@ export default function AdminSettingsClient({ initialSettings }: AdminSettingsCl
                     onChange={(e) => setFooterDescriptionEn(e.target.value)}
                     className="bg-accent/30"
                     rows={3}
-                    placeholder="Full-Stack Developer & Software Engineer..."
+                    placeholder={t("examples.footerDescriptionEn")}
                   />
                 </div>
               </div>
@@ -530,7 +530,7 @@ export default function AdminSettingsClient({ initialSettings }: AdminSettingsCl
                         value={aboutLocationTr}
                         onChange={(e) => setAboutLocationTr(e.target.value)}
                         className="bg-accent/30"
-                        placeholder="İstanbul, Türkiye"
+                        placeholder={t("examples.locationTr")}
                       />
                     </div>
                     <div className="space-y-2">
@@ -540,7 +540,7 @@ export default function AdminSettingsClient({ initialSettings }: AdminSettingsCl
                         value={aboutLocationEn}
                         onChange={(e) => setAboutLocationEn(e.target.value)}
                         className="bg-accent/30"
-                        placeholder="Istanbul, Turkey"
+                        placeholder={t("examples.locationEn")}
                       />
                     </div>
                   </div>
@@ -552,7 +552,7 @@ export default function AdminSettingsClient({ initialSettings }: AdminSettingsCl
                         value={aboutExperienceTr}
                         onChange={(e) => setAboutExperienceTr(e.target.value)}
                         className="bg-accent/30"
-                        placeholder="5+ Yıl Deneyim"
+                        placeholder={t("examples.experienceTr")}
                       />
                     </div>
                     <div className="space-y-2">
@@ -562,7 +562,7 @@ export default function AdminSettingsClient({ initialSettings }: AdminSettingsCl
                         value={aboutExperienceEn}
                         onChange={(e) => setAboutExperienceEn(e.target.value)}
                         className="bg-accent/30"
-                        placeholder="5+ Years Experience"
+                        placeholder={t("examples.experienceEn")}
                       />
                     </div>
                   </div>
@@ -575,7 +575,7 @@ export default function AdminSettingsClient({ initialSettings }: AdminSettingsCl
                       content={aboutBioTr}
                       label={`${t("detailedBiography")} (TR)`}
                       onChange={setAboutBioTr}
-                      placeholder="Kendinizden bahsedin..."
+                      placeholder={t("examples.bioTr")}
                     />
                   </div>
                   <div className="space-y-2">
@@ -584,7 +584,7 @@ export default function AdminSettingsClient({ initialSettings }: AdminSettingsCl
                       content={aboutBioEn}
                       label={`${t("detailedBiography")} (EN)`}
                       onChange={setAboutBioEn}
-                      placeholder="Tell us about yourself..."
+                      placeholder={t("examples.bioEn")}
                     />
                   </div>
                 </div>
@@ -750,7 +750,7 @@ export default function AdminSettingsClient({ initialSettings }: AdminSettingsCl
                           value={hobby.nameTr}
                           onChange={(e) => updateHobby(index, "nameTr", e.target.value)}
                           className="h-8 bg-background"
-                          placeholder="Fotoğraf"
+                          placeholder={t("examples.hobbyNameTr")}
                         />
                       </div>
                       <div className="md:col-span-2">
@@ -761,7 +761,7 @@ export default function AdminSettingsClient({ initialSettings }: AdminSettingsCl
                           value={hobby.nameEn}
                           onChange={(e) => updateHobby(index, "nameEn", e.target.value)}
                           className="h-8 bg-background"
-                          placeholder="Photography"
+                          placeholder={t("examples.hobbyNameEn")}
                         />
                       </div>
                       <div className="md:col-span-2">
@@ -773,7 +773,7 @@ export default function AdminSettingsClient({ initialSettings }: AdminSettingsCl
                             value={hobby.icon}
                             onChange={(e) => updateHobby(index, "icon", e.target.value)}
                             className="h-8 bg-background"
-                            placeholder="Örn: 🎮 veya Camera"
+                            placeholder={t("examples.hobbyIcon")}
                           />
                           <DropdownMenu>
                             <DropdownMenuTrigger className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border bg-background transition-colors outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring">
@@ -877,7 +877,7 @@ export default function AdminSettingsClient({ initialSettings }: AdminSettingsCl
                     value={siteTitleTr}
                     onChange={(e) => setSiteTitleTr(e.target.value)}
                     className="bg-accent/30"
-                    placeholder="Demircucu | Full-Stack Developer"
+                    placeholder={t("examples.siteTitleTr")}
                   />
                 </div>
                 <div className="space-y-2">
@@ -887,7 +887,7 @@ export default function AdminSettingsClient({ initialSettings }: AdminSettingsCl
                     value={siteTitleEn}
                     onChange={(e) => setSiteTitleEn(e.target.value)}
                     className="bg-accent/30"
-                    placeholder="Demircucu | Full-Stack Developer"
+                    placeholder={t("examples.siteTitleEn")}
                   />
                 </div>
               </div>
@@ -900,7 +900,7 @@ export default function AdminSettingsClient({ initialSettings }: AdminSettingsCl
                     onChange={(e) => setSiteDescriptionTr(e.target.value)}
                     className="bg-accent/30"
                     rows={4}
-                    placeholder="Siteniz hakkında kısa bir açıklama..."
+                    placeholder={t("examples.siteDescriptionTr")}
                   />
                 </div>
                 <div className="space-y-2">
@@ -911,7 +911,7 @@ export default function AdminSettingsClient({ initialSettings }: AdminSettingsCl
                     onChange={(e) => setSiteDescriptionEn(e.target.value)}
                     className="bg-accent/30"
                     rows={4}
-                    placeholder="A short description about your site..."
+                    placeholder={t("examples.siteDescriptionEn")}
                   />
                 </div>
               </div>

@@ -38,7 +38,8 @@
     "openMenu": "Menüyü aç",
     "mainNav": "Ana gezinme",
     "skipToContent": "İçeriğe geç",
-    "footerDescription": "Yazılım, projeler ve teknoloji üzerine yazılar."
+    "footerDescription": "Yazılım, projeler ve teknoloji üzerine yazılar.",
+    "backToSite": "Siteye dön"
   },
   "home": {
     "heroSub": "Full-Stack Geliştirici & Yazılım Mühendisi",
@@ -243,7 +244,7 @@
     "linkInvalid": "Bağlantı geçersiz veya süresi dolmuş. Lütfen tekrar deneyin."
   },
   "admin": {
-    "dashboard": "Dashboard",
+    "dashboard": "Genel bakış",
     "experiences": "Deneyimler",
     "projects": "Projeler",
     "blog": "Blog Yazıları",
@@ -505,7 +506,35 @@
     "unsavedDescription": "Bu sayfadan ayrılırsanız yaptığınız değişiklikler kaydedilmeyecek.",
     "unsavedStay": "Sayfada kal",
     "unsavedLeave": "Kaydetmeden çık",
-    "unsavedBadge": "Kaydedilmemiş değişiklikler"
+    "unsavedBadge": "Kaydedilmemiş değişiklikler",
+    "examples": {
+      "heroNameTr": "Adınız ve soyadınız",
+      "heroNameEn": "Your full name",
+      "heroSubTr": "Unvanınız (ör. Yazılım Mühendisi)",
+      "heroSubEn": "Your title (e.g. Software Engineer)",
+      "footerDescriptionTr": "Sitenizi tek cümleyle anlatın",
+      "footerDescriptionEn": "Describe your site in one sentence",
+      "locationTr": "İzmir, Türkiye",
+      "locationEn": "Izmir, Türkiye",
+      "experienceTr": "5+ yıl deneyim",
+      "experienceEn": "5+ years of experience",
+      "bioTr": "Kendinizden bahsedin...",
+      "bioEn": "Tell visitors about yourself...",
+      "hobbyNameTr": "Fotoğrafçılık",
+      "hobbyNameEn": "Photography",
+      "hobbyIcon": "Lucide ikon adı (ör. Camera) ya da emoji",
+      "siteTitleTr": "Siteniz | Unvanınız",
+      "siteTitleEn": "Your site | Your title",
+      "siteDescriptionTr": "Siteniz hakkında kısa bir açıklama...",
+      "siteDescriptionEn": "A short description of your site...",
+      "projectDetailsTr": "Projenin tüm ayrıntılarını buraya yazabilirsiniz...",
+      "projectDetailsEn": "Write all the details of the project here..."
+    },
+    "liveUrl": "Canlı site URL",
+    "slugLabel": "URL slug",
+    "messageDeleted": "Mesaj silindi.",
+    "experienceDeleted": "Deneyim silindi.",
+    "requiredBothLanguages": "Lütfen zorunlu alanları (TR ve EN) doldurun."
   },
   "common": {
     "loading": "Yükleniyor...",

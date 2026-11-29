@@ -70,7 +70,7 @@ export default function AdminContactsClient({ initialMessages }: AdminContactsCl
       const res = await deleteContactMessage(deleteId);
       if (res.error) toast.error(errorMessage(res.error));
       else {
-        toast.success("Mesaj silindi.");
+        toast.success(t("messageDeleted"));
         setMessages((prev) => prev.filter((m) => m.id !== deleteId));
       }
       setDeleteId(null);

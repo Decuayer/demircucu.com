@@ -36,7 +36,7 @@ export default function ProfileLikesClient({
         <div className="rounded-xl bg-muted p-3">
           <Heart className="h-6 w-6 text-link" />
         </div>
-        <h1 className="text-3xl font-bold">{t("activities") || "Aktivitelerim"}</h1>
+        <h1 className="text-3xl font-bold">{t("activities")}</h1>
       </div>
 
       <Tabs defaultValue="likes" className="w-full">
@@ -46,22 +46,20 @@ export default function ProfileLikesClient({
             className="data-[state=active]:bg-background data-[state=active]:text-foreground"
           >
             <Heart className="mr-2 h-4 w-4" />
-            {t("likes") || "Beğenilerim"} ({likes.length})
+            {t("likes")} ({likes.length})
           </TabsTrigger>
           <TabsTrigger
             value="comments"
             className="data-[state=active]:bg-background data-[state=active]:text-foreground"
           >
             <MessageSquare className="mr-2 h-4 w-4" />
-            {t("myComments") || "Yorumlarım"} ({comments.length})
+            {t("myComments")} ({comments.length})
           </TabsTrigger>
         </TabsList>
 
         <TabsContent value="likes" className="space-y-4">
           {likes.length === 0 ? (
-            <p className="text-muted-foreground">
-              {t("noLikes") || "Henüz hiçbir yazıyı beğenmediniz."}
-            </p>
+            <p className="text-muted-foreground">{t("noLikes")}</p>
           ) : (
             likes.map((like) => (
               <Link key={like.id} href={`/blog/${like.post.slug}`}>
@@ -73,7 +71,7 @@ export default function ProfileLikesClient({
                       </h3>
                       <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
                         <Calendar className="h-3 w-3" />
-                        {formatDate(like.createdAt)} {t("liked") || "tarihinde beğenildi"}
+                        {formatDate(like.createdAt)} {t("liked")}
                       </p>
                     </div>
                     <ChevronRight className="h-4 w-4 text-muted-foreground transition-all group-hover:translate-x-1 group-hover:text-link" />
@@ -86,9 +84,7 @@ export default function ProfileLikesClient({
 
         <TabsContent value="comments" className="space-y-4">
           {comments.length === 0 ? (
-            <p className="text-muted-foreground">
-              {t("noComments") || "Henüz hiçbir yorum yapmadınız."}
-            </p>
+            <p className="text-muted-foreground">{t("noComments")}</p>
           ) : (
             comments.map((comment) => (
               <Card key={comment.id} className="border-border/50 bg-card/50">

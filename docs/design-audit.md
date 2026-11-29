@@ -193,7 +193,7 @@ değişikliği yapılmadı. Uygulama (8B), raporun ve tasarım yönünün onayı
 | Okuma süresi karakter / 1000                           | **Açık**                                                                                           |
 | Tarih biçimleri tutarsız                               | **Kısmen**: public `lib/format-date.ts` (Faz 5); admin'de `toLocaleDateString` ve iki farklı biçim |
 | Footer: ham URL, eksik "Deneyimlerim", uydurma e-posta | Sosyal linkler ikonlu (kapandı); **"Deneyimlerim" linki ve uydurma e-posta açık**                  |
-| Hardcoded Türkçe metinler                              | **Kısmen**: "Ekli Dosyalar", "dk", footer açıklama fallback'i, "Medya", toast'lar hâlâ var         |
+| Hardcoded Türkçe metinler                              | **Çözüldü** (public #29; admin ve profil #36)                                                      |
 | Yüzdelik skill barları, foto emoji fallback'i, `alt`   | **Kapandı**: barlar kaldırıldı (Faz 4), `alt` yerelleştirilmiş                                     |
 | Etiket slug sorunları (`c-`, Türkçe karakter)          | **Kapandı** (Faz 4)                                                                                |
 | Büyük harfli proje slug'ları                           | **Açık** (içerik; admin'den değiştirilebilir)                                                      |
@@ -359,14 +359,14 @@ doğrulandı. **Çözüldü** / **Kısmen** / **Açık**; içerik maddeleri kull
 | "Ana içeriğe atla", focus halkaları                   | **Çözüldü** | #19                                                                                                                                                     |
 | `heading-order`                                       | **Çözüldü** | #22 (kart başlıkları `h2`); #29'da "Ekli dosyalar" `h2`                                                                                                 |
 | README kod bloklarına klavye odağı                    | **Çözüldü** | #19; blog/prose kod blokları #29                                                                                                                        |
-| Hardcoded metin                                       | **Kısmen**  | Public sayfalar #29 (koruyucu test). **Açık:** admin'de bir toast ve yer tutucular ("Demir Cücü", "İstanbul, Türkiye"…)                                 |
+| Hardcoded metin                                       | **Çözüldü** | Public #29; admin, giriş ve profil #36 (koruyucu bunları, toast mesajlarını ve `t(...) \|\| "..."` yedeklerini de tarıyor)                              |
 | Sayfa başlığı rozeti başlığı tekrarlıyor              | **Çözüldü** | #35: 5 sayfada rozet kaldırıldı                                                                                                                         |
 | Hakkımda hero'su ana sayfayı tekrarlıyor              | **Çözüldü** | #29 (selam tekrarı), #35 (başlık "Hakkımda", alt satırda ad · unvan)                                                                                    |
 | Kart dili                                             | **Kısmen**  | Ana sayfa, blog ve deneyim kartları tek dilde (#23, #27); proje listesi kartı farklı (bulgu 8)                                                          |
 | Dil çubuğu rengi                                      | **Açık**    | Bulgu 7                                                                                                                                                 |
 | Chip sayaçları ("Python 3") açıklamasız               | **Çözüldü** | #35: sayı, yeteneğe (ve altındakilere) bağlı farklı yayımlanmış içeriklerin toplamı; ekran okuyucu ve ipucu "3 içerikte kullanıldı: 1 proje, 2 deneyim" |
-| Admin'de public header + admin menüsü                 | **Açık**    | #25 mobil menüyü ekledi; public header admin'de aynı                                                                                                    |
-| Admin listeleri farklı düzenlerde                     | **Açık**    | Kart listesi / tablo karışık                                                                                                                            |
+| Admin'de public header + admin menüsü                 | **Çözüldü** | #25 (mobil admin menüsü), #36 (admin sayfalarında site menüsü yerine "Siteye dön")                                                                      |
+| Admin listeleri farklı düzenlerde                     | **Açık**    | Kart listesi / tablo karışık; karar 5b ile sonraya bırakıldı                                                                                            |
 | Kaydedilmemiş değişiklik uyarısı                      | **Çözüldü** | #30 (merge bekliyor)                                                                                                                                    |
 | Boş durumlar                                          | **Çözüldü** | #27 (tek kayıtlı zaman çizelgesi), #35 (blog, deneyim, proje araması, yetenek araması ve içeriksiz yetenek sayfası için ortak boş durum)                |
 | 375 px dokunma hedefleri (chip, footer)               | **Kısmen**  | 20 px yükseklik, 8 px aralıkla WCAG 2.5.8 aralık istisnası kapsamında; ayrı ölçüm yapılmadı                                                             |
@@ -375,7 +375,7 @@ doğrulandı. **Çözüldü** / **Kısmen** / **Açık**; içerik maddeleri kull
 | TipTap çift `link` uyarısı                            | **Çözüldü** | #19                                                                                                                                                     |
 | Blog: ilerleme, içindekiler, önceki/sonraki, paylaşım | **Çözüldü** | #29                                                                                                                                                     |
 | Blog "En çok okunanlar" sekmesi (az yazıda)           | **Çözüldü** | #35: 4 yazıdan azsa sekme yok, tek liste                                                                                                                |
-| Admin "Dashboard" başlığı TR'de İngilizce             | **Açık**    | `admin.dashboard` çevirisi                                                                                                                              |
+| Admin "Dashboard" başlığı TR'de İngilizce             | **Çözüldü** | #36: "Genel bakış"                                                                                                                                      |
 
 ### Bölüm 2.3 maddeleri (güncel)
 
