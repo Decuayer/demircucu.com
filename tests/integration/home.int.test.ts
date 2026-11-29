@@ -1,6 +1,7 @@
 /**
  * Home page data (phase 8): featured projects with covers, newest posts, recent experience,
- * featured skills with the usage fallback, and the admin fields that drive them.
+ * featured skills with the usage fallback, and the admin fields that drive them. The project list
+ * (phase 9) uses the same covers.
  */
 import { auth } from "../helpers/action-mocks";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
@@ -10,6 +11,7 @@ import { resetDatabase } from "../helpers/db";
 
 const { getHomeExperiences, getHomePosts, getHomeProjects, getHomeSkills } =
   await import("@/lib/data/home");
+const { getPublishedProjects } = await import("@/lib/data/projects");
 const { updateSiteSettings } = await import("@/app/actions/settings");
 const { updateTag } = await import("@/app/actions/tags");
 
@@ -80,6 +82,32 @@ describe("getHomeProjects", () => {
       url: storage("projects/shot.png"),
     });
     expect(rows[1]!.cover).toMatchObject({ source: "readme", fit: "contain" });
+    expect(rows[2]!.cover).toBeNull();
+    expect(rows[0]).not.toHaveProperty("readmeHtml");
+  });
+});
+
+describe("getPublishedProjects", () => {
+  it("lists every published project in admin order with the same covers", async () => {
+    await prisma.project.deleteMany();
+    await media("projects/shot.png", 1600, 900);
+    await project("second", { order: 2, featured: false });
+    await project("first", { order: 1, logoPath: "projects/shot.png" });
+    await project("hidden", { order: 0, published: false });
+    await project("missing-file", {
+      order: 3,
+      readmeHtml: `<img src="${storage("github/r/gone.png")}">`,
+    });
+
+    const rows = await getPublishedProjects();
+    expect(rows.map((row) => row.slug)).toEqual(["first", "second", "missing-file"]);
+    expect(rows[0]!.cover).toMatchObject({
+      source: "admin",
+      fit: "cover",
+      url: storage("projects/shot.png"),
+    });
+    expect(rows[1]!.cover).toBeNull();
+    // A README image that is not a mirrored file is skipped, not shown broken.
     expect(rows[2]!.cover).toBeNull();
     expect(rows[0]).not.toHaveProperty("readmeHtml");
   });
