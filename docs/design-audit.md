@@ -188,7 +188,7 @@ değişikliği yapılmadı. Uygulama (8B), raporun ve tasarım yönünün onayı
 | Madde                                                  | Durum                                                                                              |
 | ------------------------------------------------------ | -------------------------------------------------------------------------------------------------- |
 | Hero'da `heroSub` tekrarı, başlık fallback'i           | **Açık** (bulgu 5)                                                                                 |
-| "Son Blog Yazıları" `viewCount`'a göre                 | **Açık** (sıralama); sayaç Faz 7'de gerçek veriye bağlandı                                         |
+| "Son Blog Yazıları" `viewCount`'a göre                 | **Çözüldü** (#23, tarihe göre); kullanılmayan `getFeaturedPosts` #35'te silindi                    |
 | `incrementViewCount` çağrılmıyor                       | **Kapandı** (Faz 2'de kaldırıldı, Faz 7'de analitik)                                               |
 | Okuma süresi karakter / 1000                           | **Açık**                                                                                           |
 | Tarih biçimleri tutarsız                               | **Kısmen**: public `lib/format-date.ts` (Faz 5); admin'de `toLocaleDateString` ve iki farklı biçim |
@@ -351,31 +351,31 @@ doğrulandı. **Çözüldü** / **Kısmen** / **Açık**; içerik maddeleri kull
 
 ### Site geneli ve sayfa bazında
 
-| Konu                                                  | Durum       | Not                                                                                                                       |
-| ----------------------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------- |
-| Tipografi ölçeği, 4/8 px boşluk, prose                | **Çözüldü** | #28; koruyucu test `components/layout/type-scale.test.ts`                                                                 |
-| Kontrast (`muted/70`, yükleme ipucu, Shiki)           | **Çözüldü** | #22; #30'da ortak `destructive` düğmenin dark kontrastı (4,21 → ~5,4)                                                     |
-| axe kuralları tablosu (12 kural)                      | **Çözüldü** | #19 (yerelde 0, prod'da `link-name` 66 → 0, `button-name` → 0 #20 ile); sonraki PR'larda her sayfa E2E'de axe ile denetli |
-| "Ana içeriğe atla", focus halkaları                   | **Çözüldü** | #19                                                                                                                       |
-| `heading-order`                                       | **Çözüldü** | #22 (kart başlıkları `h2`); #29'da "Ekli dosyalar" `h2`                                                                   |
-| README kod bloklarına klavye odağı                    | **Çözüldü** | #19; blog/prose kod blokları #29                                                                                          |
-| Hardcoded metin                                       | **Kısmen**  | Public sayfalar #29 (koruyucu test). **Açık:** admin'de bir toast ve yer tutucular ("Demir Cücü", "İstanbul, Türkiye"…)   |
-| Sayfa başlığı rozeti başlığı tekrarlıyor              | **Açık**    | #28'de `PageHeader`'a taşındı ama Projeler/Blog/Deneyim/Yetenekler/İletişim'de rozet = başlık                             |
-| Hakkımda hero'su ana sayfayı tekrarlıyor              | **Kısmen**  | #29: selam tekrarı ve uydurma yedekler kalktı. Başlık + unvan yapısı ana sayfayla hâlâ aynı                               |
-| Kart dili                                             | **Kısmen**  | Ana sayfa, blog ve deneyim kartları tek dilde (#23, #27); proje listesi kartı farklı (bulgu 8)                            |
-| Dil çubuğu rengi                                      | **Açık**    | Bulgu 7                                                                                                                   |
-| Chip sayaçları ("Python 3") açıklamasız               | **Açık**    | Küçük                                                                                                                     |
-| Admin'de public header + admin menüsü                 | **Açık**    | #25 mobil menüyü ekledi; public header admin'de aynı                                                                      |
-| Admin listeleri farklı düzenlerde                     | **Açık**    | Kart listesi / tablo karışık                                                                                              |
-| Kaydedilmemiş değişiklik uyarısı                      | **Çözüldü** | #30 (merge bekliyor)                                                                                                      |
-| Boş durumlar                                          | **Kısmen**  | Tek kayıtlı zaman çizelgesi #27. **Açık:** proje araması boşsa ve içeriksiz skill sayfası için ayrı tasarım yok           |
-| 375 px dokunma hedefleri (chip, footer)               | **Kısmen**  | 20 px yükseklik, 8 px aralıkla WCAG 2.5.8 aralık istisnası kapsamında; ayrı ölçüm yapılmadı                               |
-| Gereksiz öğeler                                       | **Kısmen**  | Scroll ikonu ve CTA kutusu (#23), fotoğraftaki dünya ikonu (#22) kalktı. **Açık:** "Projeyi Görüntüle", 0 yıldız/fork     |
-| pdf.js WebAssembly CSP uyarısı                        | **Çözüldü** | #34: `'wasm-unsafe-eval'` yalnızca pdf.js worker dosyasının yanıtında; hiçbir sayfada yok                                 |
-| TipTap çift `link` uyarısı                            | **Çözüldü** | #19                                                                                                                       |
-| Blog: ilerleme, içindekiler, önceki/sonraki, paylaşım | **Çözüldü** | #29                                                                                                                       |
-| Blog "En çok okunanlar" sekmesi (az yazıda)           | **Açık**    | Küçük                                                                                                                     |
-| Admin "Dashboard" başlığı TR'de İngilizce             | **Açık**    | `admin.dashboard` çevirisi                                                                                                |
+| Konu                                                  | Durum       | Not                                                                                                                                      |
+| ----------------------------------------------------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Tipografi ölçeği, 4/8 px boşluk, prose                | **Çözüldü** | #28; koruyucu test `components/layout/type-scale.test.ts`                                                                                |
+| Kontrast (`muted/70`, yükleme ipucu, Shiki)           | **Çözüldü** | #22; #30'da ortak `destructive` düğmenin dark kontrastı (4,21 → ~5,4)                                                                    |
+| axe kuralları tablosu (12 kural)                      | **Çözüldü** | #19 (yerelde 0, prod'da `link-name` 66 → 0, `button-name` → 0 #20 ile); sonraki PR'larda her sayfa E2E'de axe ile denetli                |
+| "Ana içeriğe atla", focus halkaları                   | **Çözüldü** | #19                                                                                                                                      |
+| `heading-order`                                       | **Çözüldü** | #22 (kart başlıkları `h2`); #29'da "Ekli dosyalar" `h2`                                                                                  |
+| README kod bloklarına klavye odağı                    | **Çözüldü** | #19; blog/prose kod blokları #29                                                                                                         |
+| Hardcoded metin                                       | **Kısmen**  | Public sayfalar #29 (koruyucu test). **Açık:** admin'de bir toast ve yer tutucular ("Demir Cücü", "İstanbul, Türkiye"…)                  |
+| Sayfa başlığı rozeti başlığı tekrarlıyor              | **Çözüldü** | #35: 5 sayfada rozet kaldırıldı                                                                                                          |
+| Hakkımda hero'su ana sayfayı tekrarlıyor              | **Çözüldü** | #29 (selam tekrarı), #35 (başlık "Hakkımda", alt satırda ad · unvan)                                                                     |
+| Kart dili                                             | **Kısmen**  | Ana sayfa, blog ve deneyim kartları tek dilde (#23, #27); proje listesi kartı farklı (bulgu 8)                                           |
+| Dil çubuğu rengi                                      | **Açık**    | Bulgu 7                                                                                                                                  |
+| Chip sayaçları ("Python 3") açıklamasız               | **Çözüldü** | #35: ekran okuyucuya "Python (3 deneyim)", fareyle `title`                                                                               |
+| Admin'de public header + admin menüsü                 | **Açık**    | #25 mobil menüyü ekledi; public header admin'de aynı                                                                                     |
+| Admin listeleri farklı düzenlerde                     | **Açık**    | Kart listesi / tablo karışık                                                                                                             |
+| Kaydedilmemiş değişiklik uyarısı                      | **Çözüldü** | #30 (merge bekliyor)                                                                                                                     |
+| Boş durumlar                                          | **Çözüldü** | #27 (tek kayıtlı zaman çizelgesi), #35 (blog, deneyim, proje araması, yetenek araması ve içeriksiz yetenek sayfası için ortak boş durum) |
+| 375 px dokunma hedefleri (chip, footer)               | **Kısmen**  | 20 px yükseklik, 8 px aralıkla WCAG 2.5.8 aralık istisnası kapsamında; ayrı ölçüm yapılmadı                                              |
+| Gereksiz öğeler                                       | **Çözüldü** | Scroll ikonu ve CTA kutusu (#23), dünya ikonu (#22), "Projeyi Görüntüle" ve 0 yıldız/fork (#33), başlık rozetleri (#35)                  |
+| pdf.js WebAssembly CSP uyarısı                        | **Çözüldü** | #34: `'wasm-unsafe-eval'` yalnızca pdf.js worker dosyasının yanıtında; hiçbir sayfada yok                                                |
+| TipTap çift `link` uyarısı                            | **Çözüldü** | #19                                                                                                                                      |
+| Blog: ilerleme, içindekiler, önceki/sonraki, paylaşım | **Çözüldü** | #29                                                                                                                                      |
+| Blog "En çok okunanlar" sekmesi (az yazıda)           | **Çözüldü** | #35: 4 yazıdan azsa sekme yok, tek liste                                                                                                 |
+| Admin "Dashboard" başlığı TR'de İngilizce             | **Açık**    | `admin.dashboard` çevirisi                                                                                                               |
 
 ### Bölüm 2.3 maddeleri (güncel)
 
@@ -385,7 +385,7 @@ doğrulandı. **Çözüldü** / **Kısmen** / **Açık**; içerik maddeleri kull
 | "Son Blog Yazıları" `viewCount`'a göre        | **Çözüldü** (#23, tarihe göre). `getFeaturedPosts` artık kullanılmıyor |
 | Okuma süresi karakter / 1000                  | **Çözüldü** (#23)                                                      |
 | Tarih biçimleri tutarsız                      | **Çözüldü** (#19)                                                      |
-| Footer: "Deneyimlerim" linki, uydurma e-posta | E-posta **çözüldü** (#29); **"Deneyimlerim" linki açık**               |
+| Footer: "Deneyimlerim" linki, uydurma e-posta | **Çözüldü** (e-posta #29, "Deneyimlerim" linki #35)                    |
 | Hardcoded Türkçe metinler                     | **Kısmen** (public çözüldü #29; admin'de kalanlar var)                 |
 | Büyük harfli proje slug'ları                  | İçerik (kullanıcı)                                                     |
 | `not-found` / `error` / `loading`             | **Çözüldü** (#19)                                                      |
