@@ -2,19 +2,19 @@
 
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { Card, CardContent } from "@/components/ui/card";
-import { Archive, Code2, ExternalLink, ArrowRight, Star } from "lucide-react";
+import { Archive, Code2, ExternalLink, Star } from "lucide-react";
 import { languageColor } from "@/lib/projects/readme";
 import { GithubIcon } from "@/components/icons";
 import { getTranslated } from "@/lib/i18n-utils";
 import { useParams } from "next/navigation";
 import { PageHeader, PageShell } from "@/components/layout/page-header";
 
-import type { PublicProject } from "@/lib/types/content";
+import type { getPublishedProjects } from "@/lib/data/projects";
 import { TagChips } from "@/components/tags/tag-chips";
+import { ProjectCover } from "@/components/projects/project-cover";
 
 export interface ProjectsClientProps {
-  projects: PublicProject[];
+  projects: Awaited<ReturnType<typeof getPublishedProjects>>;
   /** Active tag filter bar (from the filtered wrapper). */
   filter?: React.ReactNode;
 }
@@ -31,99 +31,106 @@ export default function ProjectsClient({ projects, filter }: ProjectsClientProps
       {filter}
 
       {/* Projects grid (animations are per card; the filtered list re-renders in place) */}
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-        {projects.map((project) => (
-          <div key={project.id} className="reveal">
-            <Card className="group h-full border-border/50 bg-card/50 transition-all duration-300 hover:border-primary/40 hover:bg-card hover:shadow-lg">
-              <CardContent className="flex h-full flex-col space-y-4 p-6">
-                {/* Project header */}
-                <div className="flex items-start justify-between">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-border/50 bg-muted transition-transform group-hover:scale-110">
-                    <Code2 className="h-6 w-6 text-link" />
-                  </div>
-                  <div className="flex gap-2">
-                    {project.githubUrl && (
-                      <a
-                        href={project.githubUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={(e) => e.stopPropagation()}
-                        className="rounded-lg p-2 transition-colors hover:bg-accent"
-                        aria-label={`${t("viewGithub")}: ${getTranslated(project, "title", locale)}`}
+      <ul data-testid="project-list" className="grid grid-cols-1 gap-6 md:grid-cols-2">
+        {projects.map((project) => {
+          const title = getTranslated(project, "title", locale);
+          return (
+            <li key={project.id} className="reveal">
+              {/* One link per card (the title, stretched over the card); the repository and
+                  live-site icons and the tag chips sit above it and stay separately clickable. */}
+              <article
+                data-testid="project-card"
+                className="group relative flex h-full flex-col overflow-hidden rounded-xl border border-border bg-card transition-colors hover:border-primary/40"
+              >
+                <ProjectCover
+                  cover={project.cover}
+                  title={title}
+                  language={project.primaryLanguage}
+                  sizes="(min-width: 768px) 50vw, 100vw"
+                  className="aspect-video border-b border-border"
+                />
+                <div className="flex flex-1 flex-col gap-3 p-6">
+                  <div className="flex items-start justify-between gap-3">
+                    <h2 className="min-w-0 text-h3 break-words">
+                      <Link
+                        href={`/projects/${project.slug}`}
+                        className="group-hover:text-link after:absolute after:inset-0"
                       >
-                        <GithubIcon className="h-4 w-4 text-muted-foreground hover:text-foreground" />
-                      </a>
-                    )}
-                    {project.liveUrl && (
-                      <a
-                        href={project.liveUrl}
-                        target="_blank"
-                        data-track="live"
-                        rel="noopener noreferrer"
-                        onClick={(e) => e.stopPropagation()}
-                        className="rounded-lg p-2 transition-colors hover:bg-accent"
-                        aria-label={`${t("liveSite")}: ${getTranslated(project, "title", locale)}`}
-                      >
-                        <ExternalLink className="h-4 w-4 text-muted-foreground hover:text-foreground" />
-                      </a>
-                    )}
-                  </div>
-                </div>
-
-                {/* Content */}
-                <div className="flex-1 space-y-3">
-                  <Link href={`/projects/${project.slug}`}>
-                    <h2 className="cursor-pointer text-h3 transition-colors group-hover:text-link">
-                      {getTranslated(project, "title", locale)}
+                        {title}
+                      </Link>
                     </h2>
-                  </Link>
-                  <p className="text-sm leading-relaxed text-muted-foreground">
+                    <div className="relative z-10 -mt-1 -mr-2 flex shrink-0">
+                      {project.githubUrl && (
+                        <a
+                          href={project.githubUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          data-track="github"
+                          className="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                          aria-label={`${t("viewGithub")}: ${title}`}
+                        >
+                          <GithubIcon aria-hidden className="h-4 w-4" />
+                        </a>
+                      )}
+                      {project.liveUrl && (
+                        <a
+                          href={project.liveUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          data-track="live"
+                          className="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                          aria-label={`${t("liveSite")}: ${title}`}
+                        >
+                          <ExternalLink aria-hidden className="h-4 w-4" />
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                  <p className="line-clamp-3 text-sm text-muted-foreground">
                     {getTranslated(project, "summary", locale)}
                   </p>
+
+                  {/* Repository facts: zero stars are not shown. */}
+                  {(project.primaryLanguage || project.stars > 0 || project.isArchived) && (
+                    <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
+                      {project.primaryLanguage && (
+                        <span className="inline-flex items-center gap-2">
+                          <span
+                            aria-hidden
+                            className="h-2.5 w-2.5 rounded-full"
+                            style={{ backgroundColor: languageColor(project.primaryLanguage) }}
+                          />
+                          {project.primaryLanguage}
+                        </span>
+                      )}
+                      {project.stars > 0 && (
+                        <span className="inline-flex items-center gap-1">
+                          <Star aria-hidden className="h-3.5 w-3.5" />
+                          <span className="sr-only">{t("starsLabel")}: </span>
+                          {project.stars}
+                        </span>
+                      )}
+                      {project.isArchived && (
+                        <span className="inline-flex items-center gap-1 text-amber-700 dark:text-amber-400">
+                          <Archive aria-hidden className="h-3.5 w-3.5" />
+                          {t("archived")}
+                        </span>
+                      )}
+                    </div>
+                  )}
+
+                  <TagChips
+                    tags={project.tags}
+                    locale={locale}
+                    className="mt-auto"
+                    chipClassName="text-xs"
+                  />
                 </div>
-
-                {/* Repository facts */}
-                {(project.primaryLanguage || project.stars > 0 || project.isArchived) && (
-                  <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
-                    {project.primaryLanguage && (
-                      <span className="inline-flex items-center gap-2">
-                        <span
-                          className="h-2.5 w-2.5 rounded-full"
-                          style={{ backgroundColor: languageColor(project.primaryLanguage) }}
-                        />
-                        {project.primaryLanguage}
-                      </span>
-                    )}
-                    {project.stars > 0 && (
-                      <span className="inline-flex items-center gap-1">
-                        <Star className="h-3.5 w-3.5" />
-                        {project.stars}
-                      </span>
-                    )}
-                    {project.isArchived && (
-                      <span className="inline-flex items-center gap-1 text-amber-700 dark:text-amber-400">
-                        <Archive className="h-3.5 w-3.5" />
-                        {t("archived")}
-                      </span>
-                    )}
-                  </div>
-                )}
-
-                {/* Tags */}
-                <TagChips tags={project.tags} locale={locale} chipClassName="text-xs" />
-
-                {/* View details */}
-                <Link href={`/projects/${project.slug}`}>
-                  <div className="flex cursor-pointer items-center pt-2 text-sm font-medium text-link">
-                    {t("viewProject")}
-                    <ArrowRight className="ml-1 h-3 w-3 transition-transform group-hover:translate-x-1" />
-                  </div>
-                </Link>
-              </CardContent>
-            </Card>
-          </div>
-        ))}
-      </div>
+              </article>
+            </li>
+          );
+        })}
+      </ul>
     </PageShell>
   );
 }

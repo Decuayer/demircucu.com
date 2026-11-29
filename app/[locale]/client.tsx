@@ -5,6 +5,7 @@ import { Link } from "@/i18n/navigation";
 import { buttonVariants } from "@/components/ui/button";
 import { GithubIcon, LinkedinIcon } from "@/components/icons";
 import { TagChips } from "@/components/tags/tag-chips";
+import { ProjectCover } from "@/components/projects/project-cover";
 import { cvUrlFor } from "@/lib/cv";
 import { formatDate } from "@/lib/format-date";
 import { getTranslated } from "@/lib/i18n-utils";
@@ -131,12 +132,7 @@ function Hero({ settings }: { settings: PublicSiteSettings | null }) {
   );
 }
 
-function initials(title: string): string {
-  const words = title.replace(/[-_]+/g, " ").split(/\s+/).filter(Boolean);
-  return (words.length > 1 ? words[0]![0]! + words[1]![0]! : title.slice(0, 2)).toUpperCase();
-}
-
-function ProjectCover({
+function HomeProjectCover({
   project,
   title,
   wide,
@@ -145,39 +141,18 @@ function ProjectCover({
   title: string;
   wide: boolean;
 }) {
-  const cover = project.cover;
-  const language = project.primaryLanguage ?? null;
   return (
-    <div
-      className={cn(
-        "relative overflow-hidden bg-muted",
-        wide ? "aspect-video md:aspect-auto md:h-full md:min-h-64" : "aspect-video",
-      )}
-    >
-      {cover?.url ? (
-        <Image
-          src={cover.url}
-          alt=""
-          fill
-          sizes={
-            wide
-              ? "(min-width: 768px) 55vw, 100vw"
-              : "(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
-          }
-          className={cover.fit === "contain" ? "object-contain p-8" : "object-cover"}
-          {...(cover.blurDataUrl && cover.fit === "cover"
-            ? { placeholder: "blur" as const, blurDataURL: cover.blurDataUrl }
-            : {})}
-        />
-      ) : (
-        <div aria-hidden className="flex h-full w-full flex-col items-center justify-center gap-2">
-          <span className="text-4xl font-bold tracking-tight text-muted-foreground">
-            {initials(title)}
-          </span>
-          {language && <span className="text-xs text-muted-foreground">{language}</span>}
-        </div>
-      )}
-    </div>
+    <ProjectCover
+      cover={project.cover}
+      title={title}
+      language={project.primaryLanguage}
+      sizes={
+        wide
+          ? "(min-width: 768px) 55vw, 100vw"
+          : "(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
+      }
+      className={wide ? "aspect-video md:aspect-auto md:h-full md:min-h-64" : "aspect-video"}
+    />
   );
 }
 
@@ -217,7 +192,7 @@ function Projects({ projects }: { projects: HomeProject[] }) {
                   wide && "md:grid md:grid-cols-[1.2fr_1fr]",
                 )}
               >
-                <ProjectCover project={project} title={title} wide={wide} />
+                <HomeProjectCover project={project} title={title} wide={wide} />
                 <div className="space-y-3 p-6">
                   <h3 className="text-h3">
                     <Link

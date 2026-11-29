@@ -77,7 +77,6 @@
   },
   "projects": {
     "title": "Projects",
-    "viewProject": "View Project",
     "viewGithub": "View on GitHub",
     "liveSite": "Live Site",
     "techStack": "Tech Stack",
@@ -135,7 +134,8 @@
         "stars": "Stars"
       },
       "empty": "No project matches these filters."
-    }
+    },
+    "starsLabel": "Stars"
   },
   "blog": {
     "title": "Blog",

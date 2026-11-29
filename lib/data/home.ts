@@ -2,8 +2,7 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { CacheTags } from "@/lib/cache/tags";
-import { mediaPathFromUrl, mediaUrl } from "@/lib/media/url";
-import { firstReadmeImagePath, pickCover, type CoverMedia } from "@/lib/projects/cover";
+import { withCovers } from "./project-covers";
 import { MAX_FEATURED_PROJECTS } from "@/lib/home/layout";
 import { calendarMonths } from "@/lib/experience/duration";
 import { readingMinutes } from "@/lib/reading-time";
@@ -30,24 +29,7 @@ export async function getHomeProjects() {
     orderBy: [{ order: "asc" }, { updatedAt: "desc" }],
     take: MAX_FEATURED_PROJECTS,
   });
-  const readmePaths = new Map(
-    rows.map((row) => [
-      row.id,
-      firstReadmeImagePath(row.readmeHtml, (url) => mediaPathFromUrl(url)),
-    ]),
-  );
-  const paths = rows
-    .flatMap((row) => [row.logoPath, readmePaths.get(row.id)])
-    .filter((path): path is string => !!path);
-  const files = await prisma.mediaFile.findMany({
-    where: { path: { in: paths } },
-    select: { path: true, width: true, height: true, blurDataUrl: true },
-  });
-  const media = new Map<string, CoverMedia>(files.map((file) => [file.path, file]));
-  return rows.map(({ readmeHtml: _readme, ...row }) => {
-    const cover = pickCover(row.logoPath, readmePaths.get(row.id) ?? null, media);
-    return { ...presentProject(row), cover: cover && { ...cover, url: mediaUrl(cover.path) } };
-  });
+  return (await withCovers(rows)).map(({ row, cover }) => ({ ...presentProject(row), cover }));
 }
 
 /** The three most recent experiences, with their length in months (ongoing: until today). */

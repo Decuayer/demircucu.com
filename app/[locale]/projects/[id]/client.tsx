@@ -188,56 +188,65 @@ export default function ProjectDetailClient({
           </p>
         </header>
 
-        <div className="mb-8 flex flex-wrap gap-3">
-          {project.githubUrl && (
-            <a
-              href={project.githubUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              data-track="github"
-            >
-              <Button variant="outline" className="border-border/50">
-                <GithubIcon className="mr-2 h-4 w-4" />
-                {t("viewGithub")}
-              </Button>
-            </a>
-          )}
-          {project.liveUrl && (
-            <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" data-track="live">
-              <Button className="border-0 bg-primary text-primary-foreground">
-                <ExternalLink className="mr-2 h-4 w-4" />
-                {t("liveSite")}
-              </Button>
-            </a>
-          )}
-        </div>
+        {(project.githubUrl || project.liveUrl) && (
+          <div className="mb-8 flex flex-wrap gap-3">
+            {project.githubUrl && (
+              <a
+                href={project.githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-track="github"
+              >
+                <Button variant="outline" className="border-border/50">
+                  <GithubIcon className="mr-2 h-4 w-4" />
+                  {t("viewGithub")}
+                </Button>
+              </a>
+            )}
+            {project.liveUrl && (
+              <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" data-track="live">
+                <Button className="border-0 bg-primary text-primary-foreground">
+                  <ExternalLink className="mr-2 h-4 w-4" />
+                  {t("liveSite")}
+                </Button>
+              </a>
+            )}
+          </div>
+        )}
 
+        {/* Repository facts: zero counts are left out; one language is a line, not a bar. */}
         {project.source === "GITHUB" && (
-          <div className="mb-8 max-w-4xl space-y-4">
-            <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground">
-              <li className="inline-flex items-center gap-2">
-                <Star className="h-4 w-4" />
-                {t("meta.stars", { count: project.stars })}
-              </li>
-              <li className="inline-flex items-center gap-2">
-                <GitFork className="h-4 w-4" />
-                {t("meta.forks", { count: project.forks })}
-              </li>
-              {project.license && (
-                <li className="inline-flex items-center gap-2">
-                  <Scale className="h-4 w-4" />
-                  {project.license}
-                </li>
-              )}
-              {project.pushedAt && (
-                <li className="inline-flex items-center gap-2">
-                  <History className="h-4 w-4" />
-                  {t("meta.updated", {
-                    date: formatDate(project.pushedAt, locale),
-                  })}
-                </li>
-              )}
-            </ul>
+          <div className="mb-8 max-w-4xl space-y-4" data-testid="project-meta">
+            {(project.stars > 0 || project.forks > 0 || project.license || project.pushedAt) && (
+              <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground">
+                {project.stars > 0 && (
+                  <li className="inline-flex items-center gap-2">
+                    <Star aria-hidden className="h-4 w-4" />
+                    {t("meta.stars", { count: project.stars })}
+                  </li>
+                )}
+                {project.forks > 0 && (
+                  <li className="inline-flex items-center gap-2">
+                    <GitFork aria-hidden className="h-4 w-4" />
+                    {t("meta.forks", { count: project.forks })}
+                  </li>
+                )}
+                {project.license && (
+                  <li className="inline-flex items-center gap-2">
+                    <Scale aria-hidden className="h-4 w-4" />
+                    {project.license}
+                  </li>
+                )}
+                {project.pushedAt && (
+                  <li className="inline-flex items-center gap-2">
+                    <History aria-hidden className="h-4 w-4" />
+                    {t("meta.updated", {
+                      date: formatDate(project.pushedAt, locale),
+                    })}
+                  </li>
+                )}
+              </ul>
+            )}
             <LanguageBar shares={shares} label={t("meta.languages")} />
           </div>
         )}
