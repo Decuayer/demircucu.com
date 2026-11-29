@@ -18,7 +18,7 @@ test.describe("phone", () => {
 
   test("the admin menu opens in a sheet, navigates and closes", async ({ page }) => {
     await login(page);
-    await expect(page.getByTestId("admin-current-section")).toHaveText("Dashboard");
+    await expect(page.getByTestId("admin-current-section")).toHaveText("Genel bakış");
     const menu = page.getByRole("button", { name: "Admin menüsü" });
     await expect(menu).toBeVisible();
 

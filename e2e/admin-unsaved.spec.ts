@@ -78,8 +78,8 @@ test("a changed form asks before a link or its cancel, and staying keeps the val
   await expect(page).toHaveURL(/\/edit$/);
   await expect(title).toHaveValue("Hello World, edited");
 
-  // The site header's links are held too.
-  await page.getByRole("banner").getByRole("link", { name: "Blog" }).first().click();
+  // The site header's links are held too (on admin pages: "back to site").
+  await page.getByRole("banner").getByTestId("back-to-site").click();
   await expect(dialog(page)).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page).toHaveURL(/\/edit$/);

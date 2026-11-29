@@ -114,7 +114,7 @@ test("admins are not counted and see the dashboard, detail pages and export", as
 
   await page.goto("/tr/admin?range=7d");
   const main = page.locator("main");
-  await expect(main.getByRole("heading", { name: "Dashboard" })).toBeVisible();
+  await expect(main.getByRole("heading", { name: "Genel bakış" })).toBeVisible();
   await expect(main.getByTestId("views-chart")).toBeVisible();
   await expect(main.getByTestId("views-chart")).not.toHaveAttribute("data-empty", "true");
   await expect(main.getByText("Okunmamış mesaj")).toBeVisible();
