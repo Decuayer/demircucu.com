@@ -1,6 +1,6 @@
 # İlerleme Notları (devir notu)
 
-Son güncelleme: 2026-11-29 (Faz 9: PR 1 proje kartı ve detayı açık). Görev dokümanı: `docs/claude-code-task.md`
+Son güncelleme: 2026-11-29 (Faz 9: PR 1 #33 merge; PR 2 doküman CSP'si açık). Görev dokümanı: `docs/claude-code-task.md`
 (gitignored). Bu dosya oturumlar arası devir içindir. Secret değeri **içermez**; sadece hangi
 dosyada veya ortamda olduklarını belirtir.
 
@@ -406,7 +406,16 @@ uzak branch silindi (hepsi `main`'deydi).
   tamamı tek link (başlık linki karta yayılır), GitHub ve canlı site ikonları ayrı ve üstte,
   "Projeyi Görüntüle" kaldırıldı, sıfır yıldız gösterilmez. Detay: sıfır yıldız/fork gizli, tek
   dilli projede çubuk yerine tek satır (`LanguageBar`), link yoksa boş düğme satırı yok.
-  Kullanılmayan `getFeaturedProjects` silindi. Ekran görüntüleri `docs/design-audit/projects/`.
+  Kullanılmayan `getFeaturedProjects` silindi. Ekran görüntüleri `docs/design-audit/projects/`. #33 merge;
+  kullanıcı Preview'da kontrol etti (2026-11-29).
+- **PR 2 (`feat/doc-page-csp`):** pdf.js WebAssembly'yi worker'da derliyor (ICC renk profili, JPEG
+  2000, JBIG2) ve worker, CSP 3 gereği kendi script yanıtının politikasıyla çalışıyor; deneyle
+  doğrulandı. Bu yüzden `'wasm-unsafe-eval'` yalnızca `/pdfjs/pdf.worker.min.mjs` yanıtında
+  (`next.config.ts`'te sonraki `headers` girdisi aynı başlığı ezer); doküman sayfası dahil hiçbir
+  sayfada yok (izin verilen kapsamdan dar). Görüntüleyici aynı sabiti kullanıyor (`PDF_WORKER_PATH`).
+  E2E: ICC renk uzaylı test PDF'i (`e2e/helpers/icc-pdf.ts`) doküman sayfasında ve proje sayfasının
+  Dokümanlar sekmesinde hatasız; negatif kontrol izni kaldırınca hatanın döndüğünü gösteriyor.
+  GitHub proje tohumlayıcısı `e2e/helpers/github-project.ts`'e taşındı.
 
 ## 3. Dokümandan sapmalar (onaylandı veya bu fazda raporlandı)
 
@@ -573,19 +582,15 @@ loglarıyla doğrulanmalı (Vercel bölgesi `icn1`, Seul'e yakın).
 - **Faz 8 kapanışı:** madde madde durum `docs/design-audit.md` → "Kapanış durumu". Faz 8'in
   kendi maddeleri (hardcoded metin kuralı, uydurma e-posta, admin mobil menü, `/api/e`) çözüldü.
 - **Faz 9 için önerilen açık 8A maddeleri** (öncelik sırasıyla):
-  1. Proje listesi kartı (bulgu 8): ana sayfadaki kapak bileşenini (`ProjectCover`) listede de
-     kullan, kartı tek link yap, ayrı "Projeyi Görüntüle" linkini kaldır.
-  2. Proje detayı (bulgu 7): sıfır yıldız/fork'u gizle; tek dilli projede tam genişlik çubuk
-     yerine tek satır dil bilgisi.
+  1. Proje listesi kartı (bulgu 8): **çözüldü** (#33).
+  2. Proje detayı (bulgu 7): **çözüldü** (#33).
   3. Footer'a "Deneyimlerim" linki (2.3).
   4. Sayfa başlığı rozeti: rozet = başlık olan 5 sayfada kaldır ya da farklı bilgi göster (ör.
      kayıt sayısı); Hakkımda başlığını ana sayfadan ayır (ör. "Hakkımda" + kısa özet).
-  5. Admin: public header'ı admin'de sadeleştir; listeleri tek tablo/liste düzenine getir;
-     `admin.dashboard` TR çevirisi; admin'de kalan hardcoded metinler (blog formu toast'ı, ayar ve
-     deneyim yer tutucuları) i18n'e ve `hardcoded-text` koruyucusunu admin'i de kapsayacak şekilde
-     genişlet.
-  6. pdf.js WebAssembly CSP uyarısı: `'wasm-unsafe-eval'`'ı yalnızca doküman sayfasında açmanın
-     güvenlik değerlendirmesi (kullanıcı kararı gerektirir).
+  5. Admin: public header'ı admin'de sadeleştir; `admin.dashboard` TR çevirisi; admin'de kalan
+     hardcoded metinler i18n'e ve `hardcoded-text` koruyucusunu admin'i de kapsayacak şekilde
+     genişlet (liste tablo düzeni sonraya, karar 5b).
+  6. pdf.js WebAssembly CSP uyarısı: **çözüldü** (PR 2, worker'a özel CSP).
   7. Küçükler: chip sayaçlarına açıklama (`title`/sr-only), az yazıda "En çok okunanlar"
      sekmesini gizleme, boş arama / içeriksiz skill sayfası tasarımı, 375 px dokunma hedeflerinin
      ölçümle doğrulanması.
