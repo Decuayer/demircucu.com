@@ -123,8 +123,11 @@ test("share links point at the canonical URL and copy it", async ({ page, contex
   expect(linkedin.searchParams.get("url")).toBe(shared.toString());
   await expect(share.getByRole("link").first()).toHaveAttribute("rel", /noopener/);
 
-  await share.getByRole("button", { name: "Linki kopyala" }).click();
-  await expect(share.getByRole("status")).toHaveText("Link kopyalandı");
+  // A click before hydration is lost (no handler yet): click again until the copy is announced.
+  await expect(async () => {
+    await share.getByRole("button", { name: "Linki kopyala" }).click();
+    await expect(share.getByRole("status")).toHaveText("Link kopyalandı", { timeout: 1_000 });
+  }).toPass({ timeout: 15_000 });
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(shared.toString());
 });
 

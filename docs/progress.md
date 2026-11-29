@@ -613,7 +613,11 @@ loglarıyla doğrulanmalı (Vercel bölgesi `icn1`, Seul'e yakın).
   WebAssembly; pages may not" bir kez düştü; ayrıntısı kaydedilmemişti. Aynı spec 7 worker ile 15
   kez tekrarlandığında (45 çalıştırma) ve üç tam çalıştırmada tekrar etmedi. Yerelde artık
   başarısız testin trace'i saklanıyor (`retain-on-failure`), CI'da ilk yeniden denemenin trace'i
-  alınıyor. Tekrar ederse trace ile teşhis edilip buraya eklenecek.
+  alınıyor. **Teşhis (aynı gün, trace ile):** 14 worker'lık stres çalıştırmasında iki `pdf-csp`
+  testi ve `images` testi 30 sn test süresini aştı (yeni tohumlanan projenin ilk `page.goto`'su,
+  ardından "request context disposed"). Mantık hatası değil, aşırı paralellikte zaman aşımı;
+  varsayılan 7 worker'da ve CI'da (2 worker) görülmedi. İzlenmeye devam ediyor; gerekirse bu
+  testlere `test.slow()` verilecek.
 - **Custom SMTP (Resend önerildi):** ertelendi; kayıt sisteminin geleceğiyle birlikte karar
   verilecek. O zamana kadar production'da doğrulama ve şifre sıfırlama e-postaları yalnızca
   Supabase takım üyelerine gider (dahili servis, saatte 2 e-posta).
