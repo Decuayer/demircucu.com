@@ -30,13 +30,21 @@ export function buildContentSecurityPolicy({
   supabaseUrl,
   isDev,
   isPreview,
-}: SecurityHeaderOptions): string {
+  allowWasm = false,
+}: SecurityHeaderOptions & { allowWasm?: boolean }): string {
   const supabase = origin(supabaseUrl);
   const vercelLive = isPreview ? ["https://vercel.live"] : [];
 
   const directives: Record<string, string[]> = {
     "default-src": ["'self'"],
-    "script-src": ["'self'", "'unsafe-inline'", ...(isDev ? ["'unsafe-eval'"] : []), ...vercelLive],
+    "script-src": [
+      "'self'",
+      "'unsafe-inline'",
+      ...(isDev ? ["'unsafe-eval'"] : []),
+      // Compiling WebAssembly only (not `eval`): see PDF_WORKER_PATH.
+      ...(allowWasm ? ["'wasm-unsafe-eval'"] : []),
+      ...vercelLive,
+    ],
     "style-src": ["'self'", "'unsafe-inline'", ...vercelLive],
     "img-src": [
       "'self'",
@@ -71,6 +79,28 @@ export function buildContentSecurityPolicy({
   const policy = Object.entries(directives).map(([name, values]) => `${name} ${values.join(" ")}`);
   if (!isDev) policy.push("upgrade-insecure-requests");
   return policy.join("; ");
+}
+
+/**
+ * The pdf.js worker (copied to public/ by scripts/copy-pdfjs-assets.mjs). It compiles pdf.js's
+ * WebAssembly decoders (ICC colour profiles, JPEG 2000, JBIG2); without them colours are
+ * approximate and some images fail. A dedicated worker runs under the policy of its own script
+ * response, not the page's (CSP 3), so `'wasm-unsafe-eval'` is allowed on this one file and no
+ * page gets it: not the document page, not the project page's Documents tab. Verified in
+ * e2e/pdf-csp.spec.ts with a PDF that uses an ICC colour space.
+ */
+export const PDF_WORKER_PATH = "/pdfjs/pdf.worker.min.mjs";
+
+/** Headers for the pdf.js worker: the site policy plus WebAssembly compilation. */
+export function buildPdfWorkerHeaders(
+  options: SecurityHeaderOptions,
+): { key: string; value: string }[] {
+  return [
+    {
+      key: "Content-Security-Policy",
+      value: buildContentSecurityPolicy({ ...options, allowWasm: true }),
+    },
+  ];
 }
 
 export function buildSecurityHeaders(

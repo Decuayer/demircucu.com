@@ -371,7 +371,7 @@ doğrulandı. **Çözüldü** / **Kısmen** / **Açık**; içerik maddeleri kull
 | Boş durumlar                                          | **Kısmen**  | Tek kayıtlı zaman çizelgesi #27. **Açık:** proje araması boşsa ve içeriksiz skill sayfası için ayrı tasarım yok           |
 | 375 px dokunma hedefleri (chip, footer)               | **Kısmen**  | 20 px yükseklik, 8 px aralıkla WCAG 2.5.8 aralık istisnası kapsamında; ayrı ölçüm yapılmadı                               |
 | Gereksiz öğeler                                       | **Kısmen**  | Scroll ikonu ve CTA kutusu (#23), fotoğraftaki dünya ikonu (#22) kalktı. **Açık:** "Projeyi Görüntüle", 0 yıldız/fork     |
-| pdf.js WebAssembly CSP uyarısı                        | **Açık**    | `'wasm-unsafe-eval'` yok; PDF görünüyor, renkler bazı PDF'lerde yaklaşık                                                  |
+| pdf.js WebAssembly CSP uyarısı                        | **Çözüldü** | #34: `'wasm-unsafe-eval'` yalnızca pdf.js worker dosyasının yanıtında; hiçbir sayfada yok                                 |
 | TipTap çift `link` uyarısı                            | **Çözüldü** | #19                                                                                                                       |
 | Blog: ilerleme, içindekiler, önceki/sonraki, paylaşım | **Çözüldü** | #29                                                                                                                       |
 | Blog "En çok okunanlar" sekmesi (az yazıda)           | **Açık**    | Küçük                                                                                                                     |

@@ -169,6 +169,13 @@ PUBLIC` (no-op on production, whose ACL is already owner-only); `ALTER DEFAULT P
   `object-src 'none'`, `frame-src 'none'`, `frame-ancestors 'none'`, `base-uri 'self'`,
   `form-action 'self'`, `upgrade-insecure-requests`. Vercel toolbar origins on Preview only;
   `unsafe-eval` in development only.
+- **pdf.js WebAssembly (phase 9, owner approved 2026-11-29).** pdf.js compiles WebAssembly
+  decoders (ICC colour profiles, JPEG 2000, JBIG2) inside its worker. A dedicated worker runs
+  under the CSP of its own script response (CSP 3), so `'wasm-unsafe-eval'` is added only to the
+  response of `/pdfjs/pdf.worker.min.mjs` (`PDF_WORKER_PATH`, `buildPdfWorkerHeaders`); no page,
+  including the document page, gets it. `'wasm-unsafe-eval'` allows compiling WebAssembly, not
+  `eval`/`new Function`. Verified in `e2e/pdf-csp.spec.ts` with an ICC-coloured PDF, including a
+  negative control that removes the exception and sees the CSP error return.
 - Also: HSTS (2 years, subdomains, no preload), `X-Content-Type-Options: nosniff`,
   `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: DENY`, restrictive
   `Permissions-Policy`, `Cross-Origin-Opener-Policy: same-origin`.

@@ -1,6 +1,7 @@
 "use client";
 
 // Before pdf.js: built-ins it calls without polyfilling (Safari lacks async-iterable streams).
+import { PDF_WORKER_PATH } from "@/lib/security/headers";
 import "@/lib/pdf/polyfills.js";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
@@ -21,7 +22,8 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { ViewerBoundary } from "./viewer-boundary";
 
 // Same origin (scripts/copy-pdfjs-assets.mjs): CSP allows workers and fetches from 'self' only.
-pdfjs.GlobalWorkerOptions.workerSrc = "/pdfjs/pdf.worker.min.mjs";
+// Same path as the CSP exception for the worker (lib/security/headers.ts).
+pdfjs.GlobalWorkerOptions.workerSrc = PDF_WORKER_PATH;
 
 const MIN_SCALE = 0.5;
 const MAX_SCALE = 3;
