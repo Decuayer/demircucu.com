@@ -608,6 +608,12 @@ loglarıyla doğrulanmalı (Vercel bölgesi `icn1`, Seul'e yakın).
 
 ### Açık konular
 
+- **`pdf-csp` E2E tek seferlik hatası (izleniyor, 2026-11-29):** PR 5'in yerel ölçümlerinde
+  sekiz tam paralel çalıştırmanın birinde `e2e/pdf-csp.spec.ts` "the pdf.js worker may compile
+  WebAssembly; pages may not" bir kez düştü; ayrıntısı kaydedilmemişti. Aynı spec 7 worker ile 15
+  kez tekrarlandığında (45 çalıştırma) ve üç tam çalıştırmada tekrar etmedi. Yerelde artık
+  başarısız testin trace'i saklanıyor (`retain-on-failure`), CI'da ilk yeniden denemenin trace'i
+  alınıyor. Tekrar ederse trace ile teşhis edilip buraya eklenecek.
 - **Custom SMTP (Resend önerildi):** ertelendi; kayıt sisteminin geleceğiyle birlikte karar
   verilecek. O zamana kadar production'da doğrulama ve şifre sıfırlama e-postaları yalnızca
   Supabase takım üyelerine gider (dahili servis, saatte 2 e-posta).
