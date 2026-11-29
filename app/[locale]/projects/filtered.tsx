@@ -3,9 +3,10 @@
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { Search } from "lucide-react";
-import { usePathname, useRouter } from "@/i18n/navigation";
+import { Search, SearchX } from "lucide-react";
+import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { Input } from "@/components/ui/input";
+import { EmptyState } from "@/components/layout/empty-state";
 import { TagFilterBar, useTagFilter } from "@/components/tags/tag-filter";
 import type { TagFilterData } from "@/lib/data/skills";
 import { getTranslated } from "@/lib/i18n-utils";
@@ -46,6 +47,7 @@ export default function FilteredProjects({
 }) {
   const locale = useLocale();
   const t = useTranslations("projects.filters");
+  const tProjects = useTranslations("projects");
   const router = useRouter();
   const pathname = usePathname();
   const [query, setQuery] = useState<ProjectQuery>({ lang: null, q: "", sort: "featured" });
@@ -134,7 +136,16 @@ export default function FilteredProjects({
             <TagFilterBar active={active} count={visible.length} />
             {controls}
             {visible.length === 0 && (
-              <p className="py-10 text-center text-muted-foreground">{t("empty")}</p>
+              <EmptyState
+                icon={SearchX}
+                title={tProjects("emptyTitle")}
+                description={tProjects("emptyFiltered")}
+                action={
+                  <Link href="/projects" className="text-sm font-medium text-link hover:underline">
+                    {tProjects("clearFilters")}
+                  </Link>
+                }
+              />
             )}
           </>
         }

@@ -99,7 +99,7 @@ export default function ContactClient({ settings }: ContactClientProps) {
 
   return (
     <PageShell>
-      <PageHeader eyebrow={t("title")} icon={Mail} title={t("title")} />
+      <PageHeader title={t("title")} />
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-5">
         {/* Contact Form */}

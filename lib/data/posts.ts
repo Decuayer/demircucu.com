@@ -19,20 +19,6 @@ export async function getPublishedPosts() {
   return rows.map(presentPost);
 }
 
-/** Home page list. Ordering by views is revisited in the design phase (task doc 2.3). */
-export async function getFeaturedPosts(limit = 3) {
-  "use cache: remote";
-  cacheTag(CacheTags.posts);
-  cacheLife("hours");
-  const rows = await prisma.blogPost.findMany({
-    ...publicPostQuery,
-    where: { published: true },
-    orderBy: { viewCount: "desc" },
-    take: limit,
-  });
-  return rows.map(presentPost);
-}
-
 export async function getPublishedPostBySlug(slug: string) {
   "use cache: remote";
   cacheTag(CacheTags.posts, CacheTags.post(slug));

@@ -21,6 +21,7 @@ export default function FilteredExperience({
       <ExperienceClient
         experiences={[...items]}
         filter={<TagFilterBar active={active} count={items.length} />}
+        filtered={!!active}
       />
     </>
   );

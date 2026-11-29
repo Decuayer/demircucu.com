@@ -2,10 +2,11 @@
 
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
-import { ArrowRight, Briefcase, MapPin } from "lucide-react";
+import { ArrowRight, MapPin, Briefcase } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { Badge } from "@/components/ui/badge";
 import { PageHeader, PageShell } from "@/components/layout/page-header";
+import { EmptyState } from "@/components/layout/empty-state";
 import { TagChips } from "@/components/tags/tag-chips";
 import { useDurationLabel } from "@/components/experience/duration";
 import { TextBlocks } from "@/components/experience/text-blocks";
@@ -21,6 +22,8 @@ export interface ExperienceClientProps {
   experiences: TimelineExperience[];
   /** Active tag filter bar (from the filtered wrapper). */
   filter?: React.ReactNode;
+  /** A tag filter is active (an empty list then offers to clear it). */
+  filtered?: boolean;
 }
 
 const MONTH_YEAR: Intl.DateTimeFormatOptions = { month: "short", year: "numeric" };
@@ -30,16 +33,36 @@ const MONTH_YEAR: Intl.DateTimeFormatOptions = { month: "short", year: "numeric"
  * column (dates, length, location; above the card on phones), a rail with a dot (filled for an
  * ongoing role) and the card.
  */
-export default function ExperienceClient({ experiences, filter }: ExperienceClientProps) {
+export default function ExperienceClient({
+  experiences,
+  filter,
+  filtered = false,
+}: ExperienceClientProps) {
   const t = useTranslations("experience");
+  const tCommon = useTranslations("common");
   const locale = useLocale();
   const duration = useDurationLabel();
 
   return (
     <PageShell width="narrow">
-      <PageHeader eyebrow={t("title")} icon={Briefcase} title={t("title")} />
+      <PageHeader title={t("title")} />
 
       {filter}
+
+      {experiences.length === 0 && (
+        <EmptyState
+          icon={Briefcase}
+          title={t("emptyTitle")}
+          description={filtered ? t("emptyFiltered") : t("emptyNone")}
+          action={
+            filtered && (
+              <Link href="/experience" className="text-sm font-medium text-link hover:underline">
+                {tCommon("clearFilter")}
+              </Link>
+            )
+          }
+        />
+      )}
 
       <ol data-testid="experience-timeline" aria-label={t("title")}>
         {experiences.map((exp, i) => {

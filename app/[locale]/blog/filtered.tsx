@@ -21,6 +21,7 @@ export default function FilteredBlog({
       <BlogClient
         posts={[...items]}
         filter={<TagFilterBar active={active} count={items.length} />}
+        filtered={!!active}
       />
     </>
   );

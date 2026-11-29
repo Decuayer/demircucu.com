@@ -5,22 +5,28 @@ import { tagLabel } from "@/lib/tags/view";
 import { cn } from "@/lib/utils";
 import type { SkillCounts, SkillForest, SkillNode } from "@/lib/tags/tree";
 
-/** "3 projects · 1 experience" (only non-zero parts). */
-export function useCountsLabel(): (counts: SkillCounts) => string {
+/**
+ * What a skill chip's number means: distinct published content tagged with the skill or a skill
+ * below it, as "used in 3 items: 1 project, 2 experiences" (the parts only list non-zero types).
+ * Screen readers hear this instead of the bare number; it is also the chip's tooltip.
+ */
+export function useUsageLabel(): (counts: SkillCounts) => string {
   const t = useTranslations("skills");
-  return (counts) =>
-    [
+  return (counts) => {
+    const total = counts.projects + counts.experiences + counts.posts;
+    if (total === 0) return "";
+    const parts = [
       counts.projects && t("projectsCount", { count: counts.projects }),
       counts.experiences && t("experiencesCount", { count: counts.experiences }),
       counts.posts && t("postsCount", { count: counts.posts }),
-    ]
-      .filter(Boolean)
-      .join(" · ");
+    ].filter(Boolean);
+    return t("usedIn", { count: total, parts: parts.join(", ") });
+  };
 }
 
 function SkillChip({ node, locale }: { node: SkillNode; locale: string }) {
-  const countsLabel = useCountsLabel();
-  const label = countsLabel(node.counts);
+  const usageLabel = useUsageLabel();
+  const label = usageLabel(node.counts);
   return (
     <Link
       href={`/skills/${node.slug}`}
@@ -28,10 +34,17 @@ function SkillChip({ node, locale }: { node: SkillNode; locale: string }) {
       className={cn(badgeVariants({ variant: "secondary" }), "gap-2 bg-accent/50 hover:bg-accent")}
     >
       {tagLabel(node, locale)}
+      {/* A separate space: name computation trims it inside the spans. Ignored by the flex layout. */}
+      {label && " "}
       {label && (
-        <span className="text-xs text-muted-foreground tabular-nums">
-          {node.counts.projects + node.counts.experiences + node.counts.posts}
-        </span>
+        <>
+          {/* The bare number is for sighted readers (with the tooltip); screen readers get
+              "Python (used in 3 items: 1 project, 2 experiences)" instead of "Python 3". */}
+          <span aria-hidden className="text-xs text-muted-foreground tabular-nums">
+            {node.counts.projects + node.counts.experiences + node.counts.posts}
+          </span>
+          <span className="sr-only">({label})</span>
+        </>
       )}
     </Link>
   );

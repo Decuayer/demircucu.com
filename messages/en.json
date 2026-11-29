@@ -73,7 +73,10 @@
     "technologies": "Technologies Used",
     "duration": "Duration",
     "location": "Location",
-    "attachments": "Attachments"
+    "attachments": "Attachments",
+    "emptyTitle": "No experience found",
+    "emptyFiltered": "No experience matches this tag.",
+    "emptyNone": "No experience added yet."
   },
   "projects": {
     "title": "Projects",
@@ -132,10 +135,12 @@
         "featured": "Featured",
         "updated": "Recently updated",
         "stars": "Stars"
-      },
-      "empty": "No project matches these filters."
+      }
     },
-    "starsLabel": "Stars"
+    "starsLabel": "Stars",
+    "emptyTitle": "No projects found",
+    "emptyFiltered": "No project matches these filters. Try another search or language.",
+    "clearFilters": "Clear filters"
   },
   "blog": {
     "title": "Blog",
@@ -169,7 +174,10 @@
     "shareNative": "Share…",
     "postNavigation": "More posts",
     "previousPost": "Previous post",
-    "nextPost": "Next post"
+    "nextPost": "Next post",
+    "emptyTitle": "No posts found",
+    "emptyFiltered": "No published posts with this tag.",
+    "emptyNone": "No posts published yet."
   },
   "contact": {
     "title": "Contact",
@@ -503,7 +511,8 @@
     "loading": "Loading...",
     "error": "An error occurred",
     "notFound": "Page not found",
-    "backToHome": "Back to Home"
+    "backToHome": "Back to Home",
+    "clearFilter": "Clear filter"
   },
   "media": {
     "unauthorized": "You are not authorized to perform this action.",
@@ -662,7 +671,14 @@
     "experiences": "Experience",
     "posts": "Blog posts",
     "breadcrumb": "Parent categories",
-    "metaDescription": "{name}: used in {projects} projects, {experiences} experiences and {posts} blog posts."
+    "metaDescription": "{name}: used in {projects} projects, {experiences} experiences and {posts} blog posts.",
+    "searchEmptyTitle": "No matching skills",
+    "searchEmpty": "No skill matches “{query}”.",
+    "clearSearch": "Clear search",
+    "pageEmptyTitle": "Nothing here yet",
+    "pageEmpty": "No project, experience or post is linked to this skill yet.",
+    "allSkills": "All skills",
+    "usedIn": "used in {count, plural, one {# item} other {# items}}: {parts}"
   },
   "editor": {
     "placeholder": "Write your content here...",

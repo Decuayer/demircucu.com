@@ -152,9 +152,11 @@ test("English pages show no Turkish interface text", async ({ page }) => {
     visible(page, "share-links").getByRole("button", { name: "Copy link" }),
   ).toBeVisible();
 
-  // A greeting typed into the name setting is not repeated after the page's own greeting.
+  // The About title is the page's own; a greeting typed into the name setting is dropped.
   await page.goto("/en/about");
-  await expect(page.locator("main h1").filter({ visible: true })).toHaveText("Hello, I am Example");
+  const header = page.getByTestId("page-header").filter({ visible: true });
+  await expect(header.locator("h1")).toHaveText("About Me");
+  await expect(header.locator("p")).toHaveText("Example · Computer Engineer");
 });
 
 test("empty contact settings hide their rows instead of showing placeholders", async ({ page }) => {

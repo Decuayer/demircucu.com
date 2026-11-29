@@ -1,6 +1,6 @@
 # İlerleme Notları (devir notu)
 
-Son güncelleme: 2026-11-29 (Faz 9: PR 1 #33 merge; PR 2 doküman CSP'si açık). Görev dokümanı: `docs/claude-code-task.md`
+Son güncelleme: 2026-11-29 (Faz 9: #33, #34 merge; PR 3 public küçükler açık). Görev dokümanı: `docs/claude-code-task.md`
 (gitignored). Bu dosya oturumlar arası devir içindir. Secret değeri **içermez**; sadece hangi
 dosyada veya ortamda olduklarını belirtir.
 
@@ -415,7 +415,16 @@ uzak branch silindi (hepsi `main`'deydi).
   sayfada yok (izin verilen kapsamdan dar). Görüntüleyici aynı sabiti kullanıyor (`PDF_WORKER_PATH`).
   E2E: ICC renk uzaylı test PDF'i (`e2e/helpers/icc-pdf.ts`) doküman sayfasında ve proje sayfasının
   Dokümanlar sekmesinde hatasız; negatif kontrol izni kaldırınca hatanın döndüğünü gösteriyor.
-  GitHub proje tohumlayıcısı `e2e/helpers/github-project.ts`'e taşındı.
+  GitHub proje tohumlayıcısı `e2e/helpers/github-project.ts`'e taşındı. #34 squash ile merge;
+  worker'a özel kapsam onaylandı, Preview'da PDF uyarısız (2026-11-29).
+- **PR 3 (`feat/public-polish`):** footer'a "Deneyimlerim"; başlığı tekrarlayan rozet 5 sayfadan
+  kalktı (`PageHeader` yalnızca başlık / lead); Hakkımda başlığı "Hakkımda", alt satırda ad · unvan
+  (ana sayfa hero'su tekrarlanmıyor); yetenek çiplerindeki sayı (yeteneğe ve altındakilere bağlı farklı
+  yayımlanmış içeriklerin toplamı) ekran okuyucuda ve ipucunda "3 içerikte kullanıldı: 1 proje, 2
+  deneyim"; 4 yazıdan azsa "En çok okunanlar" sekmesi yok (`MOST_READ_MIN_POSTS`); ortak
+  `components/layout/empty-state.tsx` (blog ve deneyim etiket filtresi, proje araması, yetenek
+  araması, içeriksiz yetenek sayfası; çıkış yolu linkiyle). Kullanılmayan `getFeaturedPosts` ve
+  `projects.filters.empty` silindi. Ekran görüntüleri `docs/design-audit/public/`.
 
 ## 3. Dokümandan sapmalar (onaylandı veya bu fazda raporlandı)
 
@@ -584,17 +593,15 @@ loglarıyla doğrulanmalı (Vercel bölgesi `icn1`, Seul'e yakın).
 - **Faz 9 için önerilen açık 8A maddeleri** (öncelik sırasıyla):
   1. Proje listesi kartı (bulgu 8): **çözüldü** (#33).
   2. Proje detayı (bulgu 7): **çözüldü** (#33).
-  3. Footer'a "Deneyimlerim" linki (2.3).
-  4. Sayfa başlığı rozeti: rozet = başlık olan 5 sayfada kaldır ya da farklı bilgi göster (ör.
-     kayıt sayısı); Hakkımda başlığını ana sayfadan ayır (ör. "Hakkımda" + kısa özet).
+  3. Footer'a "Deneyimlerim" linki: **çözüldü** (PR 3).
+  4. Sayfa başlığı rozeti ve Hakkımda başlığı: **çözüldü** (PR 3).
   5. Admin: public header'ı admin'de sadeleştir; `admin.dashboard` TR çevirisi; admin'de kalan
      hardcoded metinler i18n'e ve `hardcoded-text` koruyucusunu admin'i de kapsayacak şekilde
      genişlet (liste tablo düzeni sonraya, karar 5b).
   6. pdf.js WebAssembly CSP uyarısı: **çözüldü** (PR 2, worker'a özel CSP).
-  7. Küçükler: chip sayaçlarına açıklama (`title`/sr-only), az yazıda "En çok okunanlar"
-     sekmesini gizleme, boş arama / içeriksiz skill sayfası tasarımı, 375 px dokunma hedeflerinin
-     ölçümle doğrulanması.
-  8. Temizlik: kullanılmayan `getFeaturedPosts`; `app/api/track/route.ts` 2026-12-27'den sonra.
+  7. Küçükler: chip sayaçları, "En çok okunanlar", boş durumlar **çözüldü** (PR 3); 375 px
+     dokunma hedeflerinin ölçümle doğrulanması PR 6'da (a11y kapısı).
+  8. Temizlik: `getFeaturedPosts` **silindi** (PR 3); `app/api/track/route.ts` 2026-12-27'den sonra.
 - **Faz 9:**
   - Coverage hedefleri (lib ≥ %85, genel ≥ %70).
   - E2E kararlılığı: yerelde tam paralel (tüm worker'lar) çalıştırmada ağır admin testleri yük

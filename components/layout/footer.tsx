@@ -19,6 +19,7 @@ import { getTranslated } from "@/lib/i18n-utils";
 const footerLinks = [
   { href: "/", key: "home" },
   { href: "/about", key: "about" },
+  { href: "/experience", key: "experience" },
   { href: "/projects", key: "projects" },
   { href: "/blog", key: "blog" },
   { href: "/contact", key: "contact" },
