@@ -1,6 +1,6 @@
 # İlerleme Notları (devir notu)
 
-Son güncelleme: 2026-11-29 (Faz 9: #33–#35 merge; #36 admin ve PR 5 E2E kararlılığı açık). Görev dokümanı: `docs/claude-code-task.md`
+Son güncelleme: 2026-11-30 (Faz 9: #33–#37 merge; PR 6 tarayıcılar ve a11y kapısı açık). Görev dokümanı: `docs/claude-code-task.md`
 (gitignored). Bu dosya oturumlar arası devir içindir. Secret değeri **içermez**; sadece hangi
 dosyada veya ortamda olduklarını belirtir.
 
@@ -452,7 +452,20 @@ uzak branch silindi (hepsi `main`'deydi).
   artık düzenlenen alanların özeti); akışla gelen sayfada ölçüm yapan tipografi testleri
   `expect.poll` ile; admin testindeki anonim ziyaretçi bağlamı `test.use` oturumunu miras
   alıyordu (açık boş `storageState`). Sonuç: yerelde 7 worker ile art arda 3 çalıştırma, 2 ve 14
-  worker ile birer çalıştırma, hepsi 131/131 (1 atlanan), yeniden deneme kapalı.
+  worker ile birer çalıştırma, hepsi 131/131 (1 atlanan), yeniden deneme kapalı. #37 merge
+  (2026-11-30); CI'da bulunan hidrasyon ve akış yarışları da `toPass`/`expect.poll` ile giderildi.
+- **PR 6 (`feat/browsers-a11y-gate`, karar 3a):** erişilebilirlik kapısı `e2e/helpers/a11y.ts`:
+  WCAG 2.0/2.1/2.2 A/AA ihlali testi düşürür, best-practice yalnızca rapora (annotation). axe'in
+  `target-size` kuralı (WCAG 2.5.8) axe-core'da varsayılan kapalı; kapıda açık ve çalıştığı
+  doğrulanıyor (bilerek eklenen 10 px bitişik düğmeleri yakaladığı denendi). `e2e/a11y-gate.spec.ts`:
+  13 public + 3 hesap sayfası × TR/EN × açık/koyu × 375/1440 px; `e2e/admin-a11y.spec.ts`: 16 admin
+  sayfası, açık/koyu masaüstü ve açık telefon. İlk çalıştırmada ihlal çıkmadı. Ek Playwright
+  projeleri: `webkit` (Desktop Safari), `mobile-chrome` (Pixel 7), `mobile-safari` (iPhone 14);
+  yalnızca smoke ve kapı. WebKit projeleri CI'da (Ubuntu, `playwright install chromium webkit`)
+  her zaman, yerelde yalnızca `E2E_WEBKIT=1` ile: Playwright 1.65'in WebKit'i macOS 26.0.1'de
+  açılırken segfault veriyor (yeniden kurulum düzeltmedi). Hidrasyondan önce yapılan tıklamalar
+  gerçek kullanıcıda da kayboluyor (JS geciktirilerek ölçüldü: "Linki kopyala"); çözüm önerisi
+  kullanıcıya sunuldu.
 
 ## 3. Dokümandan sapmalar (onaylandı veya bu fazda raporlandı)
 
@@ -637,7 +650,7 @@ loglarıyla doğrulanmalı (Vercel bölgesi `icn1`, Seul'e yakın).
      tablo düzeni sonraya (karar 5b).
   6. pdf.js WebAssembly CSP uyarısı: **çözüldü** (PR 2, worker'a özel CSP).
   7. Küçükler: chip sayaçları, "En çok okunanlar", boş durumlar **çözüldü** (PR 3); 375 px
-     dokunma hedeflerinin ölçümle doğrulanması PR 6'da (a11y kapısı).
+     dokunma hedefleri ölçümle doğrulandı (PR 6, `target-size`).
   8. Temizlik: `getFeaturedPosts` **silindi** (PR 3); `app/api/track/route.ts` 2026-12-27'den sonra.
 - **Faz 9:**
   - Coverage hedefleri (lib ≥ %85, genel ≥ %70).
