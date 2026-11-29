@@ -24,6 +24,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { ParentOptions, selectClass, TagCreateDialog } from "@/components/admin/tag-create-dialog";
+import { tagEditorKey } from "@/lib/tags/editor-key";
 import {
   UnsavedBadge,
   useFormBaseline,
@@ -211,7 +212,10 @@ export default function AdminTagsClient({ tags }: { tags: AdminTag[] }) {
         <div className="lg:col-span-2">
           {selected ? (
             <TagEditor
-              key={`${selected.id}:${selected.slug}:${selected.aliases.join(",")}`}
+              // Remounts when the saved tag changes, so a refresh that lands after the editor
+              // opened (a quick switch right after saving) shows the saved values instead of
+              // leaving stale ones that the next save would write back.
+              key={tagEditorKey(selected)}
               tag={selected}
               tags={tags}
               pending={isPending}
