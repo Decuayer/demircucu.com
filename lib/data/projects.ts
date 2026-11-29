@@ -5,30 +5,21 @@ import { optimizeImagesIn } from "@/lib/data/html-images";
 import { CacheTags } from "@/lib/cache/tags";
 import { sanitizeOptionalHtml } from "@/lib/sanitize/html";
 import { presentProject, publicProjectQuery } from "@/lib/data/present";
+import { withCovers } from "@/lib/data/project-covers";
 import { mediaPathsInHtml, mediaUrl } from "@/lib/media/url";
 
+/** The project list, in admin order, with card covers (lib/data/project-covers.ts). */
 export async function getPublishedProjects() {
   "use cache: remote";
   cacheTag(CacheTags.projects);
   cacheLife("hours");
   const rows = await prisma.project.findMany({
     ...publicProjectQuery,
+    omit: { ...publicProjectQuery.omit, readmeHtml: false },
     where: { published: true },
     orderBy: { order: "asc" },
   });
-  return rows.map(presentProject);
-}
-
-export async function getFeaturedProjects() {
-  "use cache: remote";
-  cacheTag(CacheTags.projects);
-  cacheLife("hours");
-  const rows = await prisma.project.findMany({
-    ...publicProjectQuery,
-    where: { published: true, featured: true },
-    orderBy: { order: "asc" },
-  });
-  return rows.map(presentProject);
+  return (await withCovers(rows)).map(({ row, cover }) => ({ ...presentProject(row), cover }));
 }
 
 export interface ProjectDocumentView {

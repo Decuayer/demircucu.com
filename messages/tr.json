@@ -77,7 +77,6 @@
   },
   "projects": {
     "title": "Projelerim",
-    "viewProject": "Projeyi Görüntüle",
     "viewGithub": "GitHub'da Gör",
     "liveSite": "Canlı Site",
     "techStack": "Teknoloji Stack'i",
@@ -135,7 +134,8 @@
         "stars": "Yıldız"
       },
       "empty": "Bu filtrelere uyan proje yok."
-    }
+    },
+    "starsLabel": "Yıldız"
   },
   "blog": {
     "title": "Blog",
