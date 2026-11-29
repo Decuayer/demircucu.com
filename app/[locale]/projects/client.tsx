@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { Archive, Code2, ExternalLink, Star } from "lucide-react";
+import { Archive, ExternalLink, Star } from "lucide-react";
 import { languageColor } from "@/lib/projects/readme";
 import { GithubIcon } from "@/components/icons";
 import { getTranslated } from "@/lib/i18n-utils";
@@ -26,7 +26,7 @@ export default function ProjectsClient({ projects, filter }: ProjectsClientProps
 
   return (
     <PageShell>
-      <PageHeader eyebrow={t("title")} icon={Code2} title={t("title")} />
+      <PageHeader title={t("title")} />
 
       {filter}
 

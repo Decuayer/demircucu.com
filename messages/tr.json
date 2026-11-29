@@ -73,7 +73,10 @@
     "technologies": "Kullanılan Teknolojiler",
     "duration": "Süre",
     "location": "Konum",
-    "attachments": "Ekli dosyalar"
+    "attachments": "Ekli dosyalar",
+    "emptyTitle": "Deneyim bulunamadı",
+    "emptyFiltered": "Bu etiketle eşleşen deneyim yok.",
+    "emptyNone": "Henüz deneyim eklenmedi."
   },
   "projects": {
     "title": "Projelerim",
@@ -132,10 +135,12 @@
         "featured": "Öne çıkanlar",
         "updated": "Son güncellenen",
         "stars": "Yıldız"
-      },
-      "empty": "Bu filtrelere uyan proje yok."
+      }
     },
-    "starsLabel": "Yıldız"
+    "starsLabel": "Yıldız",
+    "emptyTitle": "Proje bulunamadı",
+    "emptyFiltered": "Bu filtrelere uyan proje yok. Aramayı ya da dil filtresini değiştirmeyi deneyin.",
+    "clearFilters": "Filtreleri temizle"
   },
   "blog": {
     "title": "Blog",
@@ -169,7 +174,10 @@
     "shareNative": "Paylaş…",
     "postNavigation": "Diğer yazılar",
     "previousPost": "Önceki yazı",
-    "nextPost": "Sonraki yazı"
+    "nextPost": "Sonraki yazı",
+    "emptyTitle": "Yazı bulunamadı",
+    "emptyFiltered": "Bu etiketle yayımlanmış yazı yok.",
+    "emptyNone": "Henüz yayımlanmış yazı yok."
   },
   "contact": {
     "title": "İletişim",
@@ -503,7 +511,8 @@
     "loading": "Yükleniyor...",
     "error": "Bir hata oluştu",
     "notFound": "Sayfa bulunamadı",
-    "backToHome": "Ana Sayfaya Dön"
+    "backToHome": "Ana Sayfaya Dön",
+    "clearFilter": "Filtreyi kaldır"
   },
   "media": {
     "unauthorized": "Bu işlemi yapmak için yetkiniz yok.",
@@ -662,7 +671,13 @@
     "experiences": "Deneyimler",
     "posts": "Blog yazıları",
     "breadcrumb": "Üst kategoriler",
-    "metaDescription": "{name}: {projects} proje, {experiences} deneyim ve {posts} blog yazısında kullanıldı."
+    "metaDescription": "{name}: {projects} proje, {experiences} deneyim ve {posts} blog yazısında kullanıldı.",
+    "searchEmptyTitle": "Eşleşen yetenek yok",
+    "searchEmpty": "“{query}” ile eşleşen yetenek bulunamadı.",
+    "clearSearch": "Aramayı temizle",
+    "pageEmptyTitle": "Henüz içerik yok",
+    "pageEmpty": "Bu yetenekle ilişkilendirilmiş proje, deneyim ya da yazı henüz yok.",
+    "allSkills": "Tüm yetenekler"
   },
   "editor": {
     "placeholder": "İçeriğinizi buraya yazın...",

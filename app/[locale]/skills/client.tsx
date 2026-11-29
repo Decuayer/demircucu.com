@@ -2,8 +2,10 @@
 
 import { useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Code2 } from "lucide-react";
+
 import { Input } from "@/components/ui/input";
+import { EmptyState } from "@/components/layout/empty-state";
+import { SearchX } from "lucide-react";
 import { SkillForestView } from "@/components/tags/skill-forest";
 import { canonicalize } from "@/lib/tags/normalize";
 import type { SkillForest, SkillNode } from "@/lib/tags/tree";
@@ -34,7 +36,7 @@ export default function SkillsClient({ forest }: { forest: SkillForest }) {
 
   return (
     <PageShell>
-      <PageHeader eyebrow={t("title")} icon={Code2} title={t("title")} lead={t("description")} />
+      <PageHeader title={t("title")} lead={t("description")} />
       <div className="mx-auto mb-8 max-w-md">
         <Input
           type="search"
@@ -44,7 +46,24 @@ export default function SkillsClient({ forest }: { forest: SkillForest }) {
           aria-label={t("search")}
         />
       </div>
-      <SkillForestView forest={shown} locale={locale} />
+      {query.trim() && shown.categories.length === 0 && shown.uncategorized.length === 0 ? (
+        <EmptyState
+          icon={SearchX}
+          title={t("searchEmptyTitle")}
+          description={t("searchEmpty", { query: query.trim() })}
+          action={
+            <button
+              type="button"
+              onClick={() => setQuery("")}
+              className="text-sm font-medium text-link hover:underline"
+            >
+              {t("clearSearch")}
+            </button>
+          }
+        />
+      ) : (
+        <SkillForestView forest={shown} locale={locale} />
+      )}
     </PageShell>
   );
 }

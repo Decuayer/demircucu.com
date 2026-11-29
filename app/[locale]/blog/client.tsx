@@ -6,10 +6,11 @@ import { readingMinutes } from "@/lib/reading-time";
 import { Link } from "@/i18n/navigation";
 import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Newspaper, Eye, Clock, ArrowRight, TrendingUp } from "lucide-react";
+import { Eye, Clock, ArrowRight, TrendingUp, Newspaper } from "lucide-react";
 import { getTranslated } from "@/lib/i18n-utils";
 import { useParams } from "next/navigation";
 import { PageHeader, PageShell } from "@/components/layout/page-header";
+import { EmptyState } from "@/components/layout/empty-state";
 
 import type { PublicPost } from "@/lib/types/content";
 import { TagChips } from "@/components/tags/tag-chips";
@@ -64,10 +65,16 @@ export interface BlogClientProps {
   posts: BlogPostWithTags[];
   /** Active tag filter bar (from the filtered wrapper). */
   filter?: React.ReactNode;
+  /** A tag filter is active (an empty list then offers to clear it). */
+  filtered?: boolean;
 }
 
-export default function BlogClient({ posts, filter }: BlogClientProps) {
+/** "Most read" is a second order only worth offering once there are a few posts to rank. */
+export const MOST_READ_MIN_POSTS = 4;
+
+export default function BlogClient({ posts, filter, filtered = false }: BlogClientProps) {
   const t = useTranslations("blog");
+  const tCommon = useTranslations("common");
   const mostRead = [...posts].sort((a, b) => b.viewCount - a.viewCount);
   const latest = [...posts].sort(
     (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
@@ -75,39 +82,59 @@ export default function BlogClient({ posts, filter }: BlogClientProps) {
 
   return (
     <PageShell>
-      <PageHeader eyebrow={t("title")} icon={Newspaper} title={t("title")} />
+      <PageHeader title={t("title")} />
 
       {filter}
 
-      {/* Tabs */}
-      <Tabs defaultValue="latest" className="w-full">
-        <TabsList className="mx-auto mb-8 grid w-full max-w-md grid-cols-2 bg-accent/50">
-          <TabsTrigger value="latest" className="flex items-center gap-2">
-            <Clock className="h-4 w-4" />
-            {t("latest")}
-          </TabsTrigger>
-          <TabsTrigger value="popular" className="flex items-center gap-2">
-            <TrendingUp className="h-4 w-4" />
-            {t("mostRead")}
-          </TabsTrigger>
-        </TabsList>
+      {posts.length === 0 ? (
+        <EmptyState
+          icon={Newspaper}
+          title={t("emptyTitle")}
+          description={filtered ? t("emptyFiltered") : t("emptyNone")}
+          action={
+            filtered && (
+              <Link href="/blog" className="text-sm font-medium text-link hover:underline">
+                {tCommon("clearFilter")}
+              </Link>
+            )
+          }
+        />
+      ) : posts.length < MOST_READ_MIN_POSTS ? (
+        <div data-testid="post-list" className="grid grid-cols-1 gap-6 md:grid-cols-2">
+          {latest.map((post) => (
+            <PostCard key={post.id} post={post} />
+          ))}
+        </div>
+      ) : (
+        <Tabs defaultValue="latest" className="w-full">
+          <TabsList className="mx-auto mb-8 grid w-full max-w-md grid-cols-2 bg-accent/50">
+            <TabsTrigger value="latest" className="flex items-center gap-2">
+              <Clock className="h-4 w-4" />
+              {t("latest")}
+            </TabsTrigger>
+            <TabsTrigger value="popular" className="flex items-center gap-2">
+              <TrendingUp className="h-4 w-4" />
+              {t("mostRead")}
+            </TabsTrigger>
+          </TabsList>
 
-        <TabsContent value="latest">
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-            {latest.map((post) => (
-              <PostCard key={post.id} post={post} />
-            ))}
-          </div>
-        </TabsContent>
+          <TabsContent value="latest">
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+              {latest.map((post) => (
+                <PostCard key={post.id} post={post} />
+              ))}
+            </div>
+          </TabsContent>
 
-        <TabsContent value="popular">
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-            {mostRead.map((post) => (
-              <PostCard key={post.id} post={post} />
-            ))}
-          </div>
-        </TabsContent>
-      </Tabs>
+          <TabsContent value="popular">
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+              {mostRead.map((post) => (
+                <PostCard key={post.id} post={post} />
+              ))}
+            </div>
+          </TabsContent>
+        </Tabs>
+      )}
     </PageShell>
   );
 }

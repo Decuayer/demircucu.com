@@ -29,9 +29,14 @@ function SkillChip({ node, locale }: { node: SkillNode; locale: string }) {
     >
       {tagLabel(node, locale)}
       {label && (
-        <span className="text-xs text-muted-foreground tabular-nums">
-          {node.counts.projects + node.counts.experiences + node.counts.posts}
-        </span>
+        <>
+          {/* The bare number is for sighted readers (with the tooltip); screen readers get
+              "3 projects · 1 experience" instead of "Python 3". */}
+          <span aria-hidden className="text-xs text-muted-foreground tabular-nums">
+            {node.counts.projects + node.counts.experiences + node.counts.posts}
+          </span>
+          <span className="sr-only">({label})</span>
+        </>
       )}
     </Link>
   );

@@ -230,18 +230,13 @@ export default function AboutClient({ settings, skillForest }: AboutClientProps)
 
   return (
     <PageShell>
+      {/* Not the home hero again (design audit): the page title, then who and what in one line. */}
       <PageHeader
-        eyebrow={t("title")}
-        title={
-          name ? (
-            <>
-              {t("heroTitle")} <span className="text-link">{name}</span>
-            </>
-          ) : (
-            t("title")
-          )
+        title={t("title")}
+        lead={
+          [name, getTranslated(settings, "heroSub", locale)].filter(Boolean).join(" · ") ||
+          undefined
         }
-        lead={getTranslated(settings, "heroSub", locale) || undefined}
       />
 
       {/* Bio Section */}

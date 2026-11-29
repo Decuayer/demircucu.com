@@ -1,4 +1,5 @@
 import { JsonLd } from "@/components/seo/json-ld";
+import { EmptyState } from "@/components/layout/empty-state";
 import { breadcrumbs } from "@/lib/seo/json-ld";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { seoContext } from "@/lib/seo/site";
@@ -6,7 +7,7 @@ import { SITE_TIME_ZONE } from "@/lib/format-date";
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { ArrowLeft, Briefcase, Code2, Newspaper } from "lucide-react";
+import { ArrowLeft, Briefcase, Code2, Newspaper, Inbox } from "lucide-react";
 import { getPathname, Link } from "@/i18n/navigation";
 import { Card, CardContent } from "@/components/ui/card";
 import { TagChips } from "@/components/tags/tag-chips";
@@ -131,6 +132,20 @@ export default async function SkillPage({ params }: PageProps<"/[locale]/skills/
             <h2 className="mb-3 text-eyebrow text-muted-foreground uppercase">{t("subSkills")}</h2>
             <TagChips tags={children} locale={locale} />
           </section>
+        )}
+
+        {projects.length + experiences.length + posts.length === 0 && (
+          <EmptyState
+            icon={Inbox}
+            title={t("pageEmptyTitle")}
+            description={t("pageEmpty")}
+            action={
+              <Link href="/skills" className="text-sm font-medium text-link hover:underline">
+                {t("allSkills")}
+              </Link>
+            }
+            className="mb-12"
+          />
         )}
 
         <ContentSection icon={<Code2 className="h-5 w-5 text-link" />} title={t("projects")}>
