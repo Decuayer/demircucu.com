@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { buildContentSecurityPolicy, buildSecurityHeaders } from "./headers";
+import {
+  buildContentSecurityPolicy,
+  buildPdfWorkerHeaders,
+  buildSecurityHeaders,
+  PDF_WORKER_PATH,
+} from "./headers";
 
 const parse = (policy: string) =>
   Object.fromEntries(
@@ -72,5 +77,27 @@ describe("buildSecurityHeaders", () => {
   it("omits HSTS in development", () => {
     const keys = buildSecurityHeaders({ ...prod, isDev: true }).map((h) => h.key);
     expect(keys).not.toContain("Strict-Transport-Security");
+  });
+});
+
+describe("pdf.js worker policy", () => {
+  it("adds WebAssembly compilation and nothing else", () => {
+    const [header] = buildPdfWorkerHeaders(prod);
+    expect(header!.key).toBe("Content-Security-Policy");
+    const worker = parse(header!.value);
+    const site = parse(buildContentSecurityPolicy(prod));
+    expect(worker["script-src"]).toEqual(["'self'", "'unsafe-inline'", "'wasm-unsafe-eval'"]);
+    expect(worker["script-src"]).not.toContain("'unsafe-eval'");
+    expect({ ...worker, "script-src": site["script-src"] }).toEqual(site);
+  });
+
+  it("pages never get it", () => {
+    for (const options of [prod, { ...prod, isPreview: true }, { ...prod, isDev: true }]) {
+      const policy = buildSecurityHeaders(options).find(
+        (h) => h.key === "Content-Security-Policy",
+      )!;
+      expect(policy.value).not.toContain("wasm-unsafe-eval");
+    }
+    expect(PDF_WORKER_PATH).toBe("/pdfjs/pdf.worker.min.mjs");
   });
 });

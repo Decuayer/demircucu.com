@@ -1,7 +1,11 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 import { assertPreviewIsolation } from "./lib/env/preview-guard";
-import { buildSecurityHeaders } from "./lib/security/headers";
+import {
+  buildPdfWorkerHeaders,
+  buildSecurityHeaders,
+  PDF_WORKER_PATH,
+} from "./lib/security/headers";
 import { buildImagesConfig } from "./lib/media/image-config";
 
 // A Preview build configured with production Supabase credentials fails here, before it can
@@ -10,11 +14,12 @@ assertPreviewIsolation();
 
 const withNextIntl = createNextIntlPlugin("./i18n/request.ts");
 
-const securityHeaders = buildSecurityHeaders({
+const headerOptions = {
   supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL,
   isDev: process.env.NODE_ENV === "development",
   isPreview: process.env.VERCEL_ENV === "preview",
-});
+};
+const securityHeaders = buildSecurityHeaders(headerOptions);
 
 const nextConfig: NextConfig = {
   reactCompiler: true,
@@ -40,7 +45,12 @@ const nextConfig: NextConfig = {
   // Open Graph images read the Geist TTF files at runtime (lib/seo/og.tsx).
   outputFileTracingIncludes: { "/**/opengraph-image*": ["./assets/fonts/*.ttf"] },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      // Later entries override earlier ones for the same header: only the pdf.js worker may
+      // compile WebAssembly (lib/security/headers.ts, PDF_WORKER_PATH).
+      { source: PDF_WORKER_PATH, headers: buildPdfWorkerHeaders(headerOptions) },
+    ];
   },
 };
 
