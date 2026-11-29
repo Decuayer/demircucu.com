@@ -51,7 +51,13 @@ test("below 1280px the table of contents is a collapsible block", async ({ page 
   await expect(page.getByTestId("toc-sidebar").filter({ visible: true })).toHaveCount(0);
   const details = visible(page, "toc-details");
   await expect(details.getByRole("link", { name: "Kod ve tablolar" })).toBeHidden();
-  await details.locator("summary").click();
+  // The streamed, viewer-specific article can replace the shell's copy right after the block was
+  // opened (it comes back closed): open it again until the link shows.
+  await expect(async () => {
+    const link = details.getByRole("link", { name: "Kod ve tablolar" });
+    if (!(await link.isVisible())) await details.locator("summary").click();
+    await expect(link).toBeVisible({ timeout: 1_000 });
+  }).toPass({ timeout: 15_000 });
   await details.getByRole("link", { name: "Kod ve tablolar" }).click();
   await expect(page).toHaveURL(/#kod-ve-tablolar$/);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
