@@ -677,7 +677,8 @@
     "clearSearch": "Clear search",
     "pageEmptyTitle": "Nothing here yet",
     "pageEmpty": "No project, experience or post is linked to this skill yet.",
-    "allSkills": "All skills"
+    "allSkills": "All skills",
+    "usedIn": "used in {count, plural, one {# item} other {# items}}: {parts}"
   },
   "editor": {
     "placeholder": "Write your content here...",

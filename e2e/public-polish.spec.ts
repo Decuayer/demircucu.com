@@ -41,10 +41,11 @@ test("page titles stand alone and About is not the home hero again", async ({ pa
 test("skill chip numbers are explained to screen readers", async ({ page }) => {
   await page.goto("/tr/skills");
   const python = page.getByRole("link", { name: /^Python \(/ }).first();
-  // "Python (3 deneyim)", "Python (1 proje · 2 deneyim)": never "Python 3".
-  const counts = /\d+ (proje|deneyim|yazı)( · \d+ (proje|deneyim|yazı))*/;
-  await expect(python).toHaveAccessibleName(new RegExp(`^Python \\(${counts.source}\\)$`));
-  await expect(python).toHaveAttribute("title", new RegExp(`^${counts.source}$`));
+  // The number is a total of distinct content: "Python (3 içerikte kullanıldı: 1 proje,
+  // 2 deneyim)", never "Python 3".
+  const usage = /\d+ içerikte kullanıldı: \d+ (proje|deneyim|yazı)(, \d+ (proje|deneyim|yazı))*/;
+  await expect(python).toHaveAccessibleName(new RegExp(`^Python \\(${usage.source}\\)$`));
+  await expect(python).toHaveAttribute("title", new RegExp(`^${usage.source}$`));
 });
 
 test("'most read' appears only once there are a few posts", async ({ page }) => {

@@ -677,7 +677,8 @@
     "clearSearch": "Aramayı temizle",
     "pageEmptyTitle": "Henüz içerik yok",
     "pageEmpty": "Bu yetenekle ilişkilendirilmiş proje, deneyim ya da yazı henüz yok.",
-    "allSkills": "Tüm yetenekler"
+    "allSkills": "Tüm yetenekler",
+    "usedIn": "{count} içerikte kullanıldı: {parts}"
   },
   "editor": {
     "placeholder": "İçeriğinizi buraya yazın...",

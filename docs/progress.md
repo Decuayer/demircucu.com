@@ -419,8 +419,9 @@ uzak branch silindi (hepsi `main`'deydi).
   worker'a özel kapsam onaylandı, Preview'da PDF uyarısız (2026-11-29).
 - **PR 3 (`feat/public-polish`):** footer'a "Deneyimlerim"; başlığı tekrarlayan rozet 5 sayfadan
   kalktı (`PageHeader` yalnızca başlık / lead); Hakkımda başlığı "Hakkımda", alt satırda ad · unvan
-  (ana sayfa hero'su tekrarlanmıyor); yetenek çiplerinde sayı ekran okuyucudan gizli, yerine
-  "(3 deneyim)"; 4 yazıdan azsa "En çok okunanlar" sekmesi yok (`MOST_READ_MIN_POSTS`); ortak
+  (ana sayfa hero'su tekrarlanmıyor); yetenek çiplerindeki sayı (yeteneğe ve altındakilere bağlı farklı
+  yayımlanmış içeriklerin toplamı) ekran okuyucuda ve ipucunda "3 içerikte kullanıldı: 1 proje, 2
+  deneyim"; 4 yazıdan azsa "En çok okunanlar" sekmesi yok (`MOST_READ_MIN_POSTS`); ortak
   `components/layout/empty-state.tsx` (blog ve deneyim etiket filtresi, proje araması, yetenek
   araması, içeriksiz yetenek sayfası; çıkış yolu linkiyle). Kullanılmayan `getFeaturedPosts` ve
   `projects.filters.empty` silindi. Ekran görüntüleri `docs/design-audit/public/`.
