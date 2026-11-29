@@ -1,5 +1,6 @@
-import { expect, test as base, type Page } from "@playwright/test";
-import { ADMIN, clearRateLimits, sql } from "./helpers/supabase";
+import { expect, test as base, type Page, type Response } from "@playwright/test";
+import { clearRateLimits, sql } from "./helpers/supabase";
+import { ADMIN_STATE } from "./helpers/admin-session";
 
 /**
  * Cookieless analytics end to end: the tracker records real visits (not headless bots), honours
@@ -31,12 +32,16 @@ async function viewsWith(utm: string) {
   );
 }
 
-async function login(page: Page) {
-  await page.goto("/tr/auth/login?next=%2Ftr%2Fadmin");
-  await page.locator("main").getByLabel("E-posta").fill(ADMIN.email);
-  await page.locator("main").getByLabel("Şifre").fill(ADMIN.password);
-  await page.locator("main").getByRole("button", { name: "Giriş Yap" }).click();
-  await expect(page).toHaveURL(/\/tr\/admin$/);
+/** The page-view beacon (POST /api/e with `"type":"view"`). */
+const isViewBeacon = (response: Response) =>
+  response.url().endsWith("/api/e") &&
+  response.request().method() === "POST" &&
+  /"type":"view"/.test(response.request().postData() ?? "");
+
+/** An admin page with the shared admin session (e2e/auth.setup.ts); the URL check proves it. */
+async function openAdmin(page: Page, path = "/tr/admin") {
+  await page.goto(path);
+  await expect(page).toHaveURL(new RegExp(`${path}$`));
 }
 
 test.beforeEach(async () => {
@@ -58,7 +63,8 @@ test("a visit is recorded without cookies, with engagement when the visitor move
   // Only next-intl's language preference; analytics sets nothing.
   expect((await context.cookies()).map((cookie) => cookie.name)).toEqual(["NEXT_LOCALE"]);
 
-  // Client-side navigation sends the engagement beacon of the post.
+  // Client-side navigation sends the engagement beacon of the post. The wait is the point of the
+  // test, not synchronisation: the visitor stays on the post for over a second.
   await page.waitForTimeout(1_200);
   await page.locator("header").getByRole("link", { name: "Projelerim" }).first().click();
   await expect(page).toHaveURL(/\/tr\/projects$/);
@@ -72,8 +78,11 @@ test.describe("with Do Not Track", () => {
 
   test("nothing is recorded", async ({ page }) => {
     const utm = tag("dnt");
+    // The beacon is still sent (only the request header says DNT); the server answers 204 before
+    // it schedules any write, so once that answer is in, "nothing recorded" is final.
+    const beacon = page.waitForResponse(isViewBeacon);
     await page.goto(`/tr/about?utm_source=${utm}`);
-    await page.waitForTimeout(1_500);
+    expect((await beacon).status()).toBe(204);
     expect(await viewsWith(utm)).toHaveLength(0);
   });
 });
@@ -97,42 +106,57 @@ test("an outbound click on a project is recorded", async ({ page }) => {
     .toEqual(["GITHUB"]);
 });
 
-test("admins are not counted and see the dashboard, detail pages and export", async ({ page }) => {
-  // Some traffic for the dashboard, from a visitor in a separate context.
-  const visitor = await page.context().browser()!.newContext({ userAgent: chrome() });
-  const visitorPage = await visitor.newPage();
-  const utm = tag("dash");
-  await visitorPage.goto(`/en/blog/hello-world?utm_source=${utm}`);
-  await expect.poll(async () => (await viewsWith(utm)).length).toBe(1);
-  await visitor.close();
+test.describe("as admin", () => {
+  test.use({ storageState: ADMIN_STATE });
 
-  await login(page);
-  const adminUtm = tag("admin");
-  await page.goto(`/tr/about?utm_source=${adminUtm}`);
-  await page.waitForTimeout(1_500);
-  expect(await viewsWith(adminUtm)).toHaveLength(0);
+  test("admins are not counted and see the dashboard, detail pages and export", async ({
+    page,
+  }) => {
+    // Some traffic for the dashboard, from an anonymous visitor in a separate context (an empty
+    // storage state: new contexts would otherwise inherit the admin session from test.use).
+    const visitor = await page
+      .context()
+      .browser()!
+      .newContext({
+        userAgent: chrome(),
+        storageState: { cookies: [], origins: [] },
+      });
+    const visitorPage = await visitor.newPage();
+    const utm = tag("dash");
+    await visitorPage.goto(`/en/blog/hello-world?utm_source=${utm}`);
+    await expect.poll(async () => (await viewsWith(utm)).length).toBe(1);
+    await visitor.close();
 
-  await page.goto("/tr/admin?range=7d");
-  const main = page.locator("main");
-  await expect(main.getByRole("heading", { name: "Genel bakış" })).toBeVisible();
-  await expect(main.getByTestId("views-chart")).toBeVisible();
-  await expect(main.getByTestId("views-chart")).not.toHaveAttribute("data-empty", "true");
-  await expect(main.getByText("Okunmamış mesaj")).toBeVisible();
+    await openAdmin(page);
+    const adminUtm = tag("admin");
+    // As above: the 204 for an admin comes before any write is scheduled.
+    const beacon = page.waitForResponse(isViewBeacon);
+    await page.goto(`/tr/about?utm_source=${adminUtm}`);
+    expect((await beacon).status()).toBe(204);
+    expect(await viewsWith(adminUtm)).toHaveLength(0);
 
-  await page.goto("/tr/admin/analytics?range=today");
-  await main.getByRole("tab", { name: "Blog" }).click();
-  await main
-    .getByRole("link", { name: /Merhaba Dünya/ })
-    .first()
-    .click();
-  await expect(page).toHaveURL(/\/tr\/admin\/analytics\/blog\//);
-  await expect(main.getByTestId("entity-title")).toHaveText("Merhaba Dünya");
-  await expect(main.getByText("Ort. okuma süresi")).toBeVisible();
+    await page.goto("/tr/admin?range=7d");
+    const main = page.locator("main");
+    await expect(main.getByRole("heading", { name: "Genel bakış" })).toBeVisible();
+    await expect(main.getByTestId("views-chart")).toBeVisible();
+    await expect(main.getByTestId("views-chart")).not.toHaveAttribute("data-empty", "true");
+    await expect(main.getByText("Okunmamış mesaj")).toBeVisible();
 
-  const csv = await page.request.get("/api/admin/analytics/export?scope=site&range=today");
-  expect(csv.status()).toBe(200);
-  expect(csv.headers()["content-type"]).toContain("text/csv");
-  expect(await csv.text()).toContain("section,key,label,views,visitors");
+    await page.goto("/tr/admin/analytics?range=today");
+    await main.getByRole("tab", { name: "Blog" }).click();
+    await main
+      .getByRole("link", { name: /Merhaba Dünya/ })
+      .first()
+      .click();
+    await expect(page).toHaveURL(/\/tr\/admin\/analytics\/blog\//);
+    await expect(main.getByTestId("entity-title")).toHaveText("Merhaba Dünya");
+    await expect(main.getByText("Ort. okuma süresi")).toBeVisible();
+
+    const csv = await page.request.get("/api/admin/analytics/export?scope=site&range=today");
+    expect(csv.status()).toBe(200);
+    expect(csv.headers()["content-type"]).toContain("text/csv");
+    expect(await csv.text()).toContain("section,key,label,views,visitors");
+  });
 });
 
 test("analytics pages and export reject anonymous visitors", async ({ page, request }) => {

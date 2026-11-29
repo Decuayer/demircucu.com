@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { ADMIN, clearRateLimits, sql } from "./helpers/supabase";
+import { sql } from "./helpers/supabase";
+import { ADMIN_STATE } from "./helpers/admin-session";
 
 /**
  * Unsaved-changes warning (phase 8, decision 9a): a changed admin form shows an "unsaved" badge;
@@ -9,13 +10,10 @@ import { ADMIN, clearRateLimits, sql } from "./helpers/supabase";
  * the kept page (Activity) still has the values on return.
  */
 
-async function login(page: Page) {
-  await clearRateLimits();
-  await page.goto("/tr/auth/login?next=%2Ftr%2Fadmin");
-  await page.locator("main").getByLabel("E-posta").fill(ADMIN.email);
-  await page.locator("main").getByLabel("Şifre").fill(ADMIN.password);
-  await page.locator("main").getByRole("button", { name: "Giriş Yap" }).click();
-  await expect(page).toHaveURL(/\/tr\/admin$/);
+/** An admin page with the shared admin session (e2e/auth.setup.ts); the URL check proves it. */
+async function openAdmin(page: Page, path = "/tr/admin") {
+  await page.goto(path);
+  await expect(page).toHaveURL(new RegExp(`${path}$`));
 }
 
 async function openPostForm(page: Page) {
@@ -35,8 +33,10 @@ async function openPostForm(page: Page) {
 const sidebar = (page: Page) => page.getByRole("navigation", { name: "Admin menüsü" });
 const dialog = (page: Page) => page.getByRole("alertdialog");
 
+test.use({ storageState: ADMIN_STATE });
+
 test("an untouched form leaves without asking", async ({ page }) => {
-  await login(page);
+  await openAdmin(page);
   await openPostForm(page);
   await expect(page.getByTestId("unsaved-badge")).toHaveCount(0);
   await sidebar(page).getByRole("link", { name: "Projeler" }).click();
@@ -47,7 +47,7 @@ test("an untouched form leaves without asking", async ({ page }) => {
 test("a changed form asks before a link or its cancel, and staying keeps the values", async ({
   page,
 }) => {
-  await login(page);
+  await openAdmin(page);
   const title = await openPostForm(page);
   await title.fill("Hello World, edited");
   await expect(page.getByTestId("unsaved-badge")).toHaveText("Kaydedilmemiş değişiklikler");
@@ -91,7 +91,7 @@ test("a changed form asks before a link or its cancel, and staying keeps the val
 });
 
 test("reloading or closing a changed form gets the browser's prompt", async ({ page }) => {
-  await login(page);
+  await openAdmin(page);
   const title = await openPostForm(page);
   await title.fill("Hello World, edited");
   const prompt = page.waitForEvent("dialog");
@@ -102,7 +102,7 @@ test("reloading or closing a changed form gets the browser's prompt", async ({ p
 });
 
 test("the back button leaves, and the form still has the values on return", async ({ page }) => {
-  await login(page);
+  await openAdmin(page);
   const title = await openPostForm(page);
   await title.fill("Hello World, kept");
   await page.goBack();
@@ -117,7 +117,7 @@ test("saving settings clears the warning", async ({ page }) => {
   const [before] = await sql<{ footerDescriptionEn: string | null }>(
     `SELECT "footerDescriptionEn" FROM public."SiteSettings" LIMIT 1`,
   );
-  await login(page);
+  await openAdmin(page);
   try {
     await page.goto("/tr/admin/settings");
     const field = page.getByLabel("Footer Açıklama (EN)");
@@ -140,7 +140,7 @@ test("the tag editor asks before another tag replaces its changes", async ({ pag
   const [before] = await sql<{ descriptionEn: string | null }>(
     `SELECT "descriptionEn" FROM public."Tag" WHERE slug = 'typescript'`,
   );
-  await login(page);
+  await openAdmin(page);
   try {
     await page.goto("/tr/admin/tags");
     const pick = (name: string) =>
