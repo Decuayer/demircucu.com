@@ -46,7 +46,7 @@ export default function AdminExperiencesClient({
       const res = await deleteExperience(deleteId);
       if (res.error) toast.error(errorMessage(res.error));
       else {
-        toast.success("Deneyim silindi.");
+        toast.success(t("experienceDeleted"));
         setExperiences((prev) => prev.filter((e) => e.id !== deleteId));
       }
       setDeleteId(null);
@@ -63,7 +63,7 @@ export default function AdminExperiencesClient({
         <Link href="/admin/experiences/new">
           <Button className="border-0 bg-primary text-primary-foreground">
             <Plus className="mr-2 h-4 w-4" />
-            {t("add") || "Ekle"}
+            {t("add")}
           </Button>
         </Link>
       </div>

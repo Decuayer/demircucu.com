@@ -86,7 +86,7 @@ export default function BlogFormClient({
     e.preventDefault();
 
     if (!titleTr || !titleEn || !slug || !excerptTr || !excerptEn || !contentTr || !contentEn) {
-      toast.error("Lütfen zorunlu alanları (TR ve EN) doldurun.");
+      toast.error(t("requiredBothLanguages"));
       return;
     }
 
@@ -158,7 +158,7 @@ export default function BlogFormClient({
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="blog-field-3">URL Slug *</Label>
+                <Label htmlFor="blog-field-3">{t("slugLabel")} *</Label>
                 <Input
                   id="blog-field-3"
                   value={slug}

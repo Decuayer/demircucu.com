@@ -25,7 +25,7 @@ export default function ProfileClient({ user }: { user: Profile }) {
     startTransition(async () => {
       const res = await updateProfile({ name });
       if (res.error) toast.error(errorMessage(res.error));
-      else toast.success(t("profileUpdated") || "Profiliniz başarıyla güncellendi.");
+      else toast.success(t("profileUpdated"));
     });
   };
 
@@ -36,7 +36,7 @@ export default function ProfileClient({ user }: { user: Profile }) {
     const confirm = formData.get("confirm") as string;
 
     if (password !== confirm) {
-      toast.error(t("passwordMismatch") || "Şifreler eşleşmiyor.");
+      toast.error(t("passwordMismatch"));
       return;
     }
 
@@ -44,7 +44,7 @@ export default function ProfileClient({ user }: { user: Profile }) {
       const res = await updatePassword({ password, confirmPassword: confirm });
       if (res.error) toast.error(errorMessage(res.error));
       else {
-        toast.success(t("passwordUpdated") || "Şifreniz güncellendi.");
+        toast.success(t("passwordUpdated"));
         (e.target as HTMLFormElement).reset();
       }
     });
@@ -56,7 +56,7 @@ export default function ProfileClient({ user }: { user: Profile }) {
         <div className="rounded-xl bg-muted p-3">
           <Settings className="h-6 w-6 text-link" />
         </div>
-        <h1 className="text-3xl font-bold">{t("profile") || "Profilim"}</h1>
+        <h1 className="text-3xl font-bold">{t("profile")}</h1>
       </div>
 
       <div className="space-y-6">
@@ -64,13 +64,13 @@ export default function ProfileClient({ user }: { user: Profile }) {
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-xl">
               <User className="h-5 w-5" />
-              {t("accountInfo") || "Hesap Bilgileri"}
+              {t("accountInfo")}
             </CardTitle>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleProfileSubmit} className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="email">{t("email") || "E-posta"}</Label>
+                <Label htmlFor="email">{t("email")}</Label>
                 <Input
                   id="email"
                   defaultValue={user.email}
@@ -79,7 +79,7 @@ export default function ProfileClient({ user }: { user: Profile }) {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="name">{t("name") || "Ad Soyad"}</Label>
+                <Label htmlFor="name">{t("name")}</Label>
                 <Input
                   id="name"
                   name="name"
@@ -93,7 +93,7 @@ export default function ProfileClient({ user }: { user: Profile }) {
                 type="submit"
                 className="border-0 bg-primary text-primary-foreground"
               >
-                {isPending ? t("updating") || "Güncelleniyor..." : t("save") || "Kaydet"}
+                {isPending ? t("updating") : t("save")}
               </Button>
             </form>
           </CardContent>
@@ -103,13 +103,13 @@ export default function ProfileClient({ user }: { user: Profile }) {
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-xl">
               <Lock className="h-5 w-5" />
-              {t("changePassword") || "Şifre Değiştir"}
+              {t("changePassword")}
             </CardTitle>
           </CardHeader>
           <CardContent>
             <form onSubmit={handlePasswordSubmit} className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="password">{t("newPassword") || "Yeni Şifre"}</Label>
+                <Label htmlFor="password">{t("newPassword")}</Label>
                 <Input
                   id="password"
                   name="password"
@@ -120,7 +120,7 @@ export default function ProfileClient({ user }: { user: Profile }) {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="confirm">{t("confirmPassword") || "Şifreyi Doğrula"}</Label>
+                <Label htmlFor="confirm">{t("confirmPassword")}</Label>
                 <Input
                   id="confirm"
                   name="confirm"
@@ -135,9 +135,7 @@ export default function ProfileClient({ user }: { user: Profile }) {
                 type="submit"
                 className="border-0 bg-primary text-primary-foreground"
               >
-                {isPending
-                  ? t("updating") || "Güncelleniyor..."
-                  : t("updatePassword") || "Şifreyi Güncelle"}
+                {isPending ? t("updating") : t("updatePassword")}
               </Button>
             </form>
           </CardContent>

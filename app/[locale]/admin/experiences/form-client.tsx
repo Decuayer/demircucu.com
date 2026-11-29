@@ -165,7 +165,7 @@ export default function ExperienceFormClient({
                     value={locationTr}
                     onChange={(e) => setLocationTr(e.target.value)}
                     className="bg-accent/30"
-                    placeholder="İzmir, Türkiye"
+                    placeholder={t("examples.locationTr")}
                   />
                 </div>
                 <div className="space-y-2">
@@ -177,7 +177,7 @@ export default function ExperienceFormClient({
                     value={locationEn}
                     onChange={(e) => setLocationEn(e.target.value)}
                     className="bg-accent/30"
-                    placeholder="Izmir, Türkiye"
+                    placeholder={t("examples.locationEn")}
                   />
                 </div>
               </div>

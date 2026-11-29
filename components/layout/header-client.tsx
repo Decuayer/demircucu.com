@@ -2,7 +2,7 @@
 
 import { Suspense, useState, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Globe, Menu } from "lucide-react";
+import { ArrowLeft, Globe, Menu } from "lucide-react";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
@@ -70,6 +70,39 @@ function Nav(props: { variant: Variant; onNavigate?: () => void }) {
   );
 }
 
+/** Admin pages have their own menu (sidebar, and a sheet on phones): the site menu gives way. */
+export function isAdminPath(pathname: string | null): boolean {
+  return pathname !== null && /^\/admin(\/|$)/.test(pathname);
+}
+
+/** Site content, or the admin variant on admin pages (reads the URL: own Suspense boundary). */
+function AdminAware({ admin, site }: { admin: ReactNode; site: ReactNode }) {
+  return isAdminPath(usePathname()) ? admin : site;
+}
+
+function SiteOrAdmin(props: { admin: ReactNode; site: ReactNode }) {
+  return (
+    <Suspense fallback={props.site}>
+      <AdminAware {...props} />
+    </Suspense>
+  );
+}
+
+function BackToSite() {
+  const t = useTranslations("nav");
+  return (
+    <Link
+      href="/"
+      data-testid="back-to-site"
+      className="inline-flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+    >
+      <ArrowLeft aria-hidden className="h-4 w-4" />
+      {/* Icon only on phones (the header is full there); the name stays for screen readers. */}
+      <span className="sr-only sm:not-sr-only">{t("backToSite")}</span>
+    </Link>
+  );
+}
+
 function LocaleSwitchButton({ onSwitch }: { onSwitch?: () => void }) {
   const t = useTranslations("nav");
   return (
@@ -123,9 +156,14 @@ export default function HeaderClient({ desktopAuth, mobileAuth }: HeaderClientPr
             <span className="text-sm font-normal text-muted-foreground">.com</span>
           </Link>
 
-          <nav aria-label={t("mainNav")} className="hidden items-center gap-1 lg:flex">
-            <Nav variant="desktop" />
-          </nav>
+          <SiteOrAdmin
+            admin={<BackToSite />}
+            site={
+              <nav aria-label={t("mainNav")} className="hidden items-center gap-1 lg:flex">
+                <Nav variant="desktop" />
+              </nav>
+            }
+          />
 
           <div className="flex items-center gap-2">
             <Suspense fallback={<LocaleSwitchButton />}>
@@ -135,34 +173,39 @@ export default function HeaderClient({ desktopAuth, mobileAuth }: HeaderClientPr
 
             {desktopAuth}
 
-            <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-              <SheetTrigger
-                render={
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="lg:hidden"
-                    aria-label={t("openMenu")}
-                  />
-                }
-              >
-                <Menu className="h-5 w-5" />
-              </SheetTrigger>
-              <SheetContent side="right" className="w-[280px] p-0">
-                <div className="flex h-full flex-col">
-                  <div className="border-b border-border p-6">
-                    <span className="text-lg font-bold">demircucu.com</span>
-                  </div>
-                  <nav aria-label={t("mainNav")} className="flex flex-1 flex-col gap-1 p-4">
-                    <Nav variant="mobile" onNavigate={close} />
-                  </nav>
-                  {/* Any click in the auth area (login link, sign out) closes the menu. */}
-                  <div className="border-t border-border p-4" onClickCapture={close}>
-                    {mobileAuth}
-                  </div>
-                </div>
-              </SheetContent>
-            </Sheet>
+            <SiteOrAdmin
+              admin={null}
+              site={
+                <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
+                  <SheetTrigger
+                    render={
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="lg:hidden"
+                        aria-label={t("openMenu")}
+                      />
+                    }
+                  >
+                    <Menu className="h-5 w-5" />
+                  </SheetTrigger>
+                  <SheetContent side="right" className="w-[280px] p-0">
+                    <div className="flex h-full flex-col">
+                      <div className="border-b border-border p-6">
+                        <span className="text-lg font-bold">demircucu.com</span>
+                      </div>
+                      <nav aria-label={t("mainNav")} className="flex flex-1 flex-col gap-1 p-4">
+                        <Nav variant="mobile" onNavigate={close} />
+                      </nav>
+                      {/* Any click in the auth area (login link, sign out) closes the menu. */}
+                      <div className="border-t border-border p-4" onClickCapture={close}>
+                        {mobileAuth}
+                      </div>
+                    </div>
+                  </SheetContent>
+                </Sheet>
+              }
+            />
           </div>
         </div>
       </header>
