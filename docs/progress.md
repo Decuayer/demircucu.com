@@ -1,6 +1,6 @@
 # İlerleme Notları (devir notu)
 
-Son güncelleme: 2026-11-29 (Faz 9: #33, #34 merge; PR 3 public küçükler açık). Görev dokümanı: `docs/claude-code-task.md`
+Son güncelleme: 2026-11-29 (Faz 9: #33, #34, #35 merge; PR 4 admin #36 açık). Görev dokümanı: `docs/claude-code-task.md`
 (gitignored). Bu dosya oturumlar arası devir içindir. Secret değeri **içermez**; sadece hangi
 dosyada veya ortamda olduklarını belirtir.
 
@@ -424,7 +424,19 @@ uzak branch silindi (hepsi `main`'deydi).
   deneyim"; 4 yazıdan azsa "En çok okunanlar" sekmesi yok (`MOST_READ_MIN_POSTS`); ortak
   `components/layout/empty-state.tsx` (blog ve deneyim etiket filtresi, proje araması, yetenek
   araması, içeriksiz yetenek sayfası; çıkış yolu linkiyle). Kullanılmayan `getFeaturedPosts` ve
-  `projects.filters.empty` silindi. Ekran görüntüleri `docs/design-audit/public/`.
+  `projects.filters.empty` silindi. Ekran görüntüleri `docs/design-audit/public/`. #35
+  merge (2026-11-29).
+- **PR 4 (`feat/admin-polish`, #36, karar 5b):** admin sayfalarında site header'ı sadeleşti: site
+  menüsü ve telefon menüsü yerine "Siteye dön" (telefonda yalnızca ikon; ad ekran okuyucuda);
+  logo, dil, tema ve hesap menüsü kalır (`isAdminPath`, URL'yi okuyan kısım kendi Suspense
+  sınırında). TR'de "Dashboard" → "Genel bakış". Admin'deki sabit metinler mesajlara (silme
+  toast'ları, zorunlu alan uyarısı, "URL slug", canlı site etiketi, "Ekle" yedekleri); dile bağlı
+  alan örnekleri `admin.examples` altında (TR alanına Türkçe, EN alanına İngilizce örnek; iki
+  dosyada aynı); kişisel/uydurma örnekler genel ifadelere çevrildi. Profil sayfalarındaki ölü
+  Türkçe yedekler silindi (anahtarlar iki dilde vardı). `hardcoded-text` koruyucusu admin, giriş ve
+  profil sayfalarını, toast mesajlarını ve `t(...) || "..."` yedeklerini de tarıyor; biçim
+  örnekleri ve "GitHub URL" gibi marka etiketleri serbest. Liste tablo düzeni sonraya. Ekran
+  görüntüleri `docs/design-audit/admin/`.
 
 ## 3. Dokümandan sapmalar (onaylandı veya bu fazda raporlandı)
 
@@ -595,9 +607,8 @@ loglarıyla doğrulanmalı (Vercel bölgesi `icn1`, Seul'e yakın).
   2. Proje detayı (bulgu 7): **çözüldü** (#33).
   3. Footer'a "Deneyimlerim" linki: **çözüldü** (PR 3).
   4. Sayfa başlığı rozeti ve Hakkımda başlığı: **çözüldü** (PR 3).
-  5. Admin: public header'ı admin'de sadeleştir; `admin.dashboard` TR çevirisi; admin'de kalan
-     hardcoded metinler i18n'e ve `hardcoded-text` koruyucusunu admin'i de kapsayacak şekilde
-     genişlet (liste tablo düzeni sonraya, karar 5b).
+  5. Admin header, "Genel bakış", admin/profil metinleri ve koruyucu: **çözüldü** (PR 4); liste
+     tablo düzeni sonraya (karar 5b).
   6. pdf.js WebAssembly CSP uyarısı: **çözüldü** (PR 2, worker'a özel CSP).
   7. Küçükler: chip sayaçları, "En çok okunanlar", boş durumlar **çözüldü** (PR 3); 375 px
      dokunma hedeflerinin ölçümle doğrulanması PR 6'da (a11y kapısı).
