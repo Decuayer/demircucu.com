@@ -97,8 +97,10 @@ async function lineLengths(page: Page): Promise<number[]> {
 test("article text keeps a readable line length and rhythm", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(POST);
-  const lengths = await lineLengths(page);
-  expect(lengths.length).toBeGreaterThan(0);
+  // Polled like the other measurements: the streamed article can replace the shell's copy while
+  // it is being measured, which yields no lines at all.
+  let lengths: number[] = [];
+  await expect.poll(async () => (lengths = await lineLengths(page)).length).toBeGreaterThan(0);
   for (const length of lengths) {
     expect(length).toBeGreaterThanOrEqual(45);
     expect(length).toBeLessThanOrEqual(75);
