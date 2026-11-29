@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { ADMIN, clearRateLimits } from "./helpers/supabase";
+import { ADMIN_STATE } from "./helpers/admin-session";
 
 /**
  * Admin chrome (phase 9): on admin pages the site header keeps the logo, language, theme and
@@ -9,13 +9,10 @@ import { ADMIN, clearRateLimits } from "./helpers/supabase";
  * page language.
  */
 
-async function login(page: Page, next = "/tr/admin") {
-  await clearRateLimits();
-  await page.goto(`/tr/auth/login?next=${encodeURIComponent(next)}`);
-  await page.locator("main").getByLabel("E-posta").fill(ADMIN.email);
-  await page.locator("main").getByLabel("Şifre").fill(ADMIN.password);
-  await page.locator("main").getByRole("button", { name: "Giriş Yap" }).click();
-  await expect(page).toHaveURL(new RegExp(`${next}$`));
+/** An admin page with the shared admin session (e2e/auth.setup.ts); the URL check proves it. */
+async function openAdmin(page: Page, path = "/tr/admin") {
+  await page.goto(path);
+  await expect(page).toHaveURL(new RegExp(`${path}$`));
 }
 
 const banner = (page: Page) => page.getByRole("banner");
@@ -26,7 +23,7 @@ for (const [name, viewport] of [
 ] as const) {
   test(`the site menu gives way to a link back to the site (${name})`, async ({ page }) => {
     await page.setViewportSize(viewport);
-    await login(page);
+    await openAdmin(page);
     await expect(banner(page).getByRole("navigation", { name: "Ana gezinme" })).toHaveCount(0);
     await expect(banner(page).getByRole("button", { name: "Menüyü aç" })).toHaveCount(0);
     await expect(banner(page).getByRole("button", { name: "Switch to English" })).toBeVisible();
@@ -49,8 +46,10 @@ for (const [name, viewport] of [
   });
 }
 
+test.use({ storageState: ADMIN_STATE });
+
 test("admin and account pages follow the page language", async ({ page }) => {
-  await login(page);
+  await openAdmin(page);
   await page.goto("/en/admin");
   await expect(
     page.locator("main").getByRole("heading", { level: 1, name: "Dashboard" }),

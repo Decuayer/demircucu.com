@@ -1,6 +1,7 @@
 import { deflateSync } from "node:zlib";
 import { expect, test } from "@playwright/test";
-import { ADMIN, adminClient, clearRateLimits, sql } from "./helpers/supabase";
+import { adminClient, clearRateLimits, sql } from "./helpers/supabase";
+import { ADMIN_STATE } from "./helpers/admin-session";
 
 /**
  * Phase 3 media flow end to end: the admin uploads a logo, the project stores its storage path
@@ -43,6 +44,8 @@ function onePixelPng(rgb: [number, number, number]): Buffer {
   ]);
 }
 
+test.use({ storageState: ADMIN_STATE });
+
 test("uploaded logo is stored as a path, rendered publicly and protected from deletion", async ({
   page,
 }) => {
@@ -61,10 +64,7 @@ test("uploaded logo is stored as a path, rendered publicly and protected from de
   );
   let uploadedPath: string | undefined;
 
-  await page.goto("/tr/auth/login?next=%2Ftr%2Fadmin");
-  await page.locator("main").getByLabel("E-posta").fill(ADMIN.email);
-  await page.locator("main").getByLabel("Şifre").fill(ADMIN.password);
-  await page.locator("main").getByRole("button", { name: "Giriş Yap" }).click();
+  await page.goto("/tr/admin");
   await expect(page).toHaveURL(/\/tr\/admin$/);
 
   try {
@@ -139,10 +139,7 @@ test("experience logo uploaded in admin is shown on the list and detail pages", 
   );
   let uploadedPath: string | undefined;
 
-  await page.goto("/tr/auth/login?next=%2Ftr%2Fadmin");
-  await page.locator("main").getByLabel("E-posta").fill(ADMIN.email);
-  await page.locator("main").getByLabel("Şifre").fill(ADMIN.password);
-  await page.locator("main").getByRole("button", { name: "Giriş Yap" }).click();
+  await page.goto("/tr/admin");
   await expect(page).toHaveURL(/\/tr\/admin$/);
 
   try {

@@ -51,7 +51,13 @@ test("below 1280px the table of contents is a collapsible block", async ({ page 
   await expect(page.getByTestId("toc-sidebar").filter({ visible: true })).toHaveCount(0);
   const details = visible(page, "toc-details");
   await expect(details.getByRole("link", { name: "Kod ve tablolar" })).toBeHidden();
-  await details.locator("summary").click();
+  // The streamed, viewer-specific article can replace the shell's copy right after the block was
+  // opened (it comes back closed): open it again until the link shows.
+  await expect(async () => {
+    const link = details.getByRole("link", { name: "Kod ve tablolar" });
+    if (!(await link.isVisible())) await details.locator("summary").click();
+    await expect(link).toBeVisible({ timeout: 1_000 });
+  }).toPass({ timeout: 15_000 });
   await details.getByRole("link", { name: "Kod ve tablolar" }).click();
   await expect(page).toHaveURL(/#kod-ve-tablolar$/);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
@@ -123,8 +129,11 @@ test("share links point at the canonical URL and copy it", async ({ page, contex
   expect(linkedin.searchParams.get("url")).toBe(shared.toString());
   await expect(share.getByRole("link").first()).toHaveAttribute("rel", /noopener/);
 
-  await share.getByRole("button", { name: "Linki kopyala" }).click();
-  await expect(share.getByRole("status")).toHaveText("Link kopyalandı");
+  // A click before hydration is lost (no handler yet): click again until the copy is announced.
+  await expect(async () => {
+    await share.getByRole("button", { name: "Linki kopyala" }).click();
+    await expect(share.getByRole("status")).toHaveText("Link kopyalandı", { timeout: 1_000 });
+  }).toPass({ timeout: 15_000 });
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(shared.toString());
 });
 

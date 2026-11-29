@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
-import { ADMIN, clearRateLimits, sql } from "./helpers/supabase";
+import { clearRateLimits, sql } from "./helpers/supabase";
 import { seedGithubProject, watchCsp } from "./helpers/github-project";
+import { ADMIN_STATE } from "./helpers/admin-session";
 
 /**
  * Phase 5 acceptance on a built site with the production CSP: a GitHub project's README (real
@@ -112,42 +113,43 @@ test("dates hydrate without mismatch in the visitor's time zone", async ({ brows
   }
 });
 
-test("admin project list shows the sync panel and GitHub projects cannot be deleted", async ({
-  page,
-}) => {
-  await clearRateLimits();
-  const slug = `e2e-gh-admin-${randomUUID().slice(0, 8)}`;
-  const [project] = await sql<{ id: string }>(
-    `INSERT INTO public."Project" (id, slug, source, "githubFullName", published, "syncStatus", "syncError", "updatedAt")
-     VALUES (gen_random_uuid()::text, $1, 'GITHUB', 'Decuayer/' || $1, true, 'ERROR', 'GitHub /repos -> 502', now())
-     RETURNING id`,
-    [slug],
-  );
-  try {
-    await page.goto("/tr/auth/login?next=%2Ftr%2Fadmin%2Fprojects");
-    await page.locator("main").getByLabel("E-posta").fill(ADMIN.email);
-    await page.locator("main").getByLabel("Şifre").fill(ADMIN.password);
-    await page.locator("main").getByRole("button", { name: "Giriş Yap" }).click();
-    await expect(page).toHaveURL(/\/tr\/admin\/projects$/);
+test.describe("as admin", () => {
+  test.use({ storageState: ADMIN_STATE });
 
-    await expect(page.getByText("GitHub senkronizasyonu")).toBeVisible();
-    await expect(page.getByRole("button", { name: "Şimdi senkronize et" })).toBeEnabled();
-
-    const row = page.locator("div[data-slot=card]").filter({ hasText: `/${slug}` });
-    await expect(row.getByText("Senkron hatası")).toBeVisible();
-    await expect(row.getByText("GitHub /repos -> 502")).toBeVisible();
-    await expect(row.getByRole("button", { name: "Sil" })).toHaveCount(0);
-    await expect(row.getByRole("button", { name: "README'yi yeniden işle" })).toBeVisible();
-
-    await row.getByRole("button", { name: "Yayından Kaldır" }).click();
-    // A server action and list refresh; slower than 5 s when the whole suite runs in parallel.
-    await expect(row.getByText("Taslak")).toBeVisible({ timeout: 15_000 });
-    const [state] = await sql<{ published: boolean }>(
-      `SELECT published FROM public."Project" WHERE id = $1`,
-      [project!.id],
+  test("admin project list shows the sync panel and GitHub projects cannot be deleted", async ({
+    page,
+  }) => {
+    await clearRateLimits();
+    const slug = `e2e-gh-admin-${randomUUID().slice(0, 8)}`;
+    const [project] = await sql<{ id: string }>(
+      `INSERT INTO public."Project" (id, slug, source, "githubFullName", published, "syncStatus", "syncError", "updatedAt")
+       VALUES (gen_random_uuid()::text, $1, 'GITHUB', 'Decuayer/' || $1, true, 'ERROR', 'GitHub /repos -> 502', now())
+       RETURNING id`,
+      [slug],
     );
-    expect(state!.published).toBe(false);
-  } finally {
-    await sql(`DELETE FROM public."Project" WHERE id = $1`, [project!.id]);
-  }
+    try {
+      await page.goto("/tr/admin/projects");
+      await expect(page).toHaveURL(/\/tr\/admin\/projects$/);
+
+      await expect(page.getByText("GitHub senkronizasyonu")).toBeVisible();
+      await expect(page.getByRole("button", { name: "Şimdi senkronize et" })).toBeEnabled();
+
+      const row = page.locator("div[data-slot=card]").filter({ hasText: `/${slug}` });
+      await expect(row.getByText("Senkron hatası")).toBeVisible();
+      await expect(row.getByText("GitHub /repos -> 502")).toBeVisible();
+      await expect(row.getByRole("button", { name: "Sil" })).toHaveCount(0);
+      await expect(row.getByRole("button", { name: "README'yi yeniden işle" })).toBeVisible();
+
+      await row.getByRole("button", { name: "Yayından Kaldır" }).click();
+      // A server action and list refresh; slower than 5 s when the whole suite runs in parallel.
+      await expect(row.getByText("Taslak")).toBeVisible({ timeout: 15_000 });
+      const [state] = await sql<{ published: boolean }>(
+        `SELECT published FROM public."Project" WHERE id = $1`,
+        [project!.id],
+      );
+      expect(state!.published).toBe(false);
+    } finally {
+      await sql(`DELETE FROM public."Project" WHERE id = $1`, [project!.id]);
+    }
+  });
 });

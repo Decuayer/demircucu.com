@@ -1,23 +1,20 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { ADMIN, clearRateLimits } from "./helpers/supabase";
+import { ADMIN_STATE } from "./helpers/admin-session";
 
 /** Admin on phones (phase 8): the sidebar becomes a menu in a sheet. */
 
-async function login(page: Page) {
-  await clearRateLimits();
-  await page.goto("/tr/auth/login?next=%2Ftr%2Fadmin");
-  await page.locator("main").getByLabel("E-posta").fill(ADMIN.email);
-  await page.locator("main").getByLabel("Şifre").fill(ADMIN.password);
-  await page.locator("main").getByRole("button", { name: "Giriş Yap" }).click();
-  await expect(page).toHaveURL(/\/tr\/admin$/);
+/** An admin page with the shared admin session (e2e/auth.setup.ts); the URL check proves it. */
+async function openAdmin(page: Page, path = "/tr/admin") {
+  await page.goto(path);
+  await expect(page).toHaveURL(new RegExp(`${path}$`));
 }
 
 test.describe("phone", () => {
   test.use({ viewport: { width: 375, height: 812 } });
 
   test("the admin menu opens in a sheet, navigates and closes", async ({ page }) => {
-    await login(page);
+    await openAdmin(page);
     await expect(page.getByTestId("admin-current-section")).toHaveText("Genel bakış");
     const menu = page.getByRole("button", { name: "Admin menüsü" });
     await expect(menu).toBeVisible();
@@ -54,8 +51,10 @@ test.describe("phone", () => {
   });
 });
 
+test.use({ storageState: ADMIN_STATE });
+
 test("on desktop the sidebar is shown and the mobile bar is not", async ({ page }) => {
-  await login(page);
+  await openAdmin(page);
   await expect(page.getByRole("button", { name: "Admin menüsü" })).toBeHidden();
   await expect(page.getByRole("navigation", { name: "Admin menüsü" })).toBeVisible();
 });

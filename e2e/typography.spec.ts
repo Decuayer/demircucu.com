@@ -45,14 +45,17 @@ for (const [width, h1, display] of [
     await page.setViewportSize({ width, height: 900 });
     for (const path of await pagePaths()) {
       await page.goto(path);
-      expect(await fontSize(page, "main h1"), path).toBeCloseTo(h1, 0);
+      // Polled: a streamed page can swap its h1 between locating and measuring.
+      await expect.poll(() => fontSize(page, "main h1"), { message: path }).toBeCloseTo(h1, 0);
       expect(
         await page.evaluate(() => document.documentElement.scrollWidth),
         `${path} scrolls sideways`,
       ).toBeLessThanOrEqual(width);
     }
     await page.goto("/tr");
-    expect(await fontSize(page, "main h1"), "home hero").toBeCloseTo(display, 0);
+    await expect
+      .poll(() => fontSize(page, "main h1"), { message: "home hero" })
+      .toBeCloseTo(display, 0);
   });
 }
 
@@ -94,8 +97,10 @@ async function lineLengths(page: Page): Promise<number[]> {
 test("article text keeps a readable line length and rhythm", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(POST);
-  const lengths = await lineLengths(page);
-  expect(lengths.length).toBeGreaterThan(0);
+  // Polled like the other measurements: the streamed article can replace the shell's copy while
+  // it is being measured, which yields no lines at all.
+  let lengths: number[] = [];
+  await expect.poll(async () => (lengths = await lineLengths(page)).length).toBeGreaterThan(0);
   for (const length of lengths) {
     expect(length).toBeGreaterThanOrEqual(45);
     expect(length).toBeLessThanOrEqual(75);
@@ -103,14 +108,18 @@ test("article text keeps a readable line length and rhythm", async ({ page }) =>
 
   const prose = page.getByTestId("prose").filter({ visible: true }).first();
   expect(await prose.evaluate((node) => getComputedStyle(node).fontSize)).toBe("17px");
-  const heading = await prose
-    .locator("h2")
-    .nth(1)
-    .evaluate((node) => {
-      const style = getComputedStyle(node);
-      return { top: parseFloat(style.marginTop), bottom: parseFloat(style.marginBottom) };
-    });
-  expect(heading.top).toBeGreaterThanOrEqual(heading.bottom * 2);
+  // Polled: the streamed article can replace the shell's copy between locating and measuring.
+  await expect
+    .poll(() =>
+      prose
+        .locator("h2")
+        .nth(1)
+        .evaluate((node) => {
+          const style = getComputedStyle(node);
+          return parseFloat(style.marginTop) / parseFloat(style.marginBottom);
+        }),
+    )
+    .toBeGreaterThanOrEqual(2);
 
   // Links are underlined; wide tables scroll inside the column.
   await expect(prose.locator("a").first()).toHaveCSS("text-decoration-line", "underline");

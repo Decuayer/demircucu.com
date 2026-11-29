@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
-import { ADMIN, clearRateLimits, sql } from "./helpers/supabase";
+import { clearRateLimits, sql } from "./helpers/supabase";
+import { ADMIN_STATE } from "./helpers/admin-session";
 
 /**
  * An admin edit expires the project cache tags, so the public (cached, prerendered) page shows
@@ -8,6 +9,8 @@ import { ADMIN, clearRateLimits, sql } from "./helpers/supabase";
  * docs/security-review.md); the test therefore allows a few reloads, and fails if the page never
  * updates. Re-check strict read-your-own-writes on a Vercel Preview.
  */
+test.use({ storageState: ADMIN_STATE });
+
 test("admin edit is visible on the public page immediately", async ({ page }) => {
   await clearRateLimits();
   const [project] = await sql<{ id: string; titleTr: string }>(
@@ -18,10 +21,7 @@ test("admin edit is visible on the public page immediately", async ({ page }) =>
   // Warm the cache.
   await page.goto("/tr/projects/sample-project");
 
-  await page.goto("/tr/auth/login?next=%2Ftr%2Fadmin");
-  await page.locator("main").getByLabel("E-posta").fill(ADMIN.email);
-  await page.locator("main").getByLabel("Şifre").fill(ADMIN.password);
-  await page.locator("main").getByRole("button", { name: "Giriş Yap" }).click();
+  await page.goto("/tr/admin");
   await expect(page).toHaveURL(/\/tr\/admin$/);
 
   try {

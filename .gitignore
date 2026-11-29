@@ -54,3 +54,6 @@ links.md
 
 # Phase 8 design audit screenshots and gallery (local only)
 /audit-screenshots
+
+# Saved E2E sessions (e2e/auth.setup.ts)
+/e2e/.auth/

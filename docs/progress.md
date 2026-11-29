@@ -1,6 +1,6 @@
 # İlerleme Notları (devir notu)
 
-Son güncelleme: 2026-11-29 (Faz 9: #33, #34, #35 merge; PR 4 admin #36 açık). Görev dokümanı: `docs/claude-code-task.md`
+Son güncelleme: 2026-11-29 (Faz 9: #33–#35 merge; #36 admin ve PR 5 E2E kararlılığı açık). Görev dokümanı: `docs/claude-code-task.md`
 (gitignored). Bu dosya oturumlar arası devir içindir. Secret değeri **içermez**; sadece hangi
 dosyada veya ortamda olduklarını belirtir.
 
@@ -437,6 +437,22 @@ uzak branch silindi (hepsi `main`'deydi).
   profil sayfalarını, toast mesajlarını ve `t(...) || "..."` yedeklerini de tarıyor; biçim
   örnekleri ve "GitHub URL" gibi marka etiketleri serbest. Liste tablo düzeni sonraya. Ekran
   görüntüleri `docs/design-audit/admin/`.
+- **PR 5 (`feat/e2e-stability`):** Playwright projeleri: `setup` (E2E admin'i bir kez gerçek giriş
+  formuyla girer, oturumu `e2e/.auth/admin.json`'a yazar; git'e girmez), `admin` (admin oturumu
+  kullanan 10 spec, en fazla 3 worker, `setup`'a bağlı) ve `chromium` (geri kalanı, bağımlılık
+  yok; Preview çalıştırması `setup`'ı hiç tetiklemez). Admin testleri formu doldurmak yerine
+  `test.use({ storageState: ADMIN_STATE })` ile açılır (`e2e/helpers/admin-session.ts`); karışık
+  dosyalarda yalnızca admin testleri bir `describe` içinde. Hiçbir test admin'den çıkış yapmaz;
+  paylaşılan oturum tüm çalıştırma boyunca geçerli. Yerelde varsayılan worker `50%`. Sabit
+  beklemeler: analitikte DNT ve admin negatif kontrolleri 1,5 sn yerine beacon'ın 204 yanıtını
+  bekliyor (sunucu yazmayı planlamadan döndüğü için yanıt gelince sonuç kesin); kalan iki
+  bekleme kasıtlı süre (sayfada kalma süresi, Preview'da önbellek süresinin dolması). Tam paralel
+  çalıştırmada bulunan kararsızlıklar: etiket editörü kayıttan hemen sonra eski veriyle
+  açılabiliyordu ve bir sonraki kayıt eski değeri geri yazabilirdi (gerçek hata; editör `key`'i
+  artık düzenlenen alanların özeti); akışla gelen sayfada ölçüm yapan tipografi testleri
+  `expect.poll` ile; admin testindeki anonim ziyaretçi bağlamı `test.use` oturumunu miras
+  alıyordu (açık boş `storageState`). Sonuç: yerelde 7 worker ile art arda 3 çalıştırma, 2 ve 14
+  worker ile birer çalıştırma, hepsi 131/131 (1 atlanan), yeniden deneme kapalı.
 
 ## 3. Dokümandan sapmalar (onaylandı veya bu fazda raporlandı)
 
@@ -592,6 +608,16 @@ loglarıyla doğrulanmalı (Vercel bölgesi `icn1`, Seul'e yakın).
 
 ### Açık konular
 
+- **`pdf-csp` E2E tek seferlik hatası (izleniyor, 2026-11-29):** PR 5'in yerel ölçümlerinde
+  sekiz tam paralel çalıştırmanın birinde `e2e/pdf-csp.spec.ts` "the pdf.js worker may compile
+  WebAssembly; pages may not" bir kez düştü; ayrıntısı kaydedilmemişti. Aynı spec 7 worker ile 15
+  kez tekrarlandığında (45 çalıştırma) ve üç tam çalıştırmada tekrar etmedi. Yerelde artık
+  başarısız testin trace'i saklanıyor (`retain-on-failure`), CI'da ilk yeniden denemenin trace'i
+  alınıyor. **Teşhis (aynı gün, trace ile):** 14 worker'lık stres çalıştırmasında iki `pdf-csp`
+  testi ve `images` testi 30 sn test süresini aştı (yeni tohumlanan projenin ilk `page.goto`'su,
+  ardından "request context disposed"). Mantık hatası değil, aşırı paralellikte zaman aşımı;
+  varsayılan 7 worker'da ve CI'da (2 worker) görülmedi. İzlenmeye devam ediyor; gerekirse bu
+  testlere `test.slow()` verilecek.
 - **Custom SMTP (Resend önerildi):** ertelendi; kayıt sisteminin geleceğiyle birlikte karar
   verilecek. O zamana kadar production'da doğrulama ve şifre sıfırlama e-postaları yalnızca
   Supabase takım üyelerine gider (dahili servis, saatte 2 e-posta).
@@ -615,13 +641,8 @@ loglarıyla doğrulanmalı (Vercel bölgesi `icn1`, Seul'e yakın).
   8. Temizlik: `getFeaturedPosts` **silindi** (PR 3); `app/api/track/route.ts` 2026-12-27'den sonra.
 - **Faz 9:**
   - Coverage hedefleri (lib ≥ %85, genel ≥ %70).
-  - E2E kararlılığı: yerelde tam paralel (tüm worker'lar) çalıştırmada ağır admin testleri yük
-    kaynaklı zaman aşımına düşüyor (10 sayfada axe, GitHub yayından kaldırma; PR #24'te süre
-    verildi). `admin-media` deneyim logosu testi Faz 4'ten beri kararsız (yükte 15 sn sınırını
-    aşabiliyor). CI'da 2 worker + 2 retry ile sorun yok. Faz 9'da: ağır admin testlerinin
-    hazırlığını (giriş, veri) `storageState` / fixture ile paylaşmak, sabit beklemeleri olay
-    tabanlı beklemelere çevirmek, yerel varsayılan worker sayısını sınırlamak veya ağır admin
-    testlerini ayrı bir projede seri çalıştırmak.
+  - E2E kararlılığı: **çözüldü** (PR 5; paylaşılan admin oturumu, admin projesi 3 worker, olay
+    tabanlı beklemeler, bulunan kararsızlıklar giderildi).
 
 ### Bilinen riskler
 

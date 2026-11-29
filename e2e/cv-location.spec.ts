@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
-import { ADMIN, clearRateLimits, sql } from "./helpers/supabase";
+import { sql } from "./helpers/supabase";
+import { ADMIN_STATE } from "./helpers/admin-session";
 
 /**
  * Phase 8: the admin uploads a CV (PDF) in the settings and sets an experience location; the
@@ -11,13 +12,10 @@ const PDF = Buffer.from(
   "%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[]/Count 0>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n",
 );
 
-async function login(page: Page) {
-  await clearRateLimits();
-  await page.goto("/tr/auth/login?next=%2Ftr%2Fadmin");
-  await page.locator("main").getByLabel("E-posta").fill(ADMIN.email);
-  await page.locator("main").getByLabel("Şifre").fill(ADMIN.password);
-  await page.locator("main").getByRole("button", { name: "Giriş Yap" }).click();
-  await expect(page).toHaveURL(/\/tr\/admin$/);
+/** An admin page with the shared admin session (e2e/auth.setup.ts); the URL check proves it. */
+async function openAdmin(page: Page, path = "/tr/admin") {
+  await page.goto(path);
+  await expect(page).toHaveURL(new RegExp(`${path}$`));
 }
 
 const cvPath = async () =>
@@ -51,8 +49,10 @@ async function expectEventually(page: Page, path: string, check: () => Promise<b
     .toBe(true);
 }
 
+test.use({ storageState: ADMIN_STATE });
+
 test("CV upload and experience location reach the public pages", async ({ page }) => {
-  await login(page);
+  await openAdmin(page);
 
   // CV (Turkish only).
   await page.goto("/tr/admin/settings");

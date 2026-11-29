@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { ADMIN, clearRateLimits, sql } from "./helpers/supabase";
+import { sql } from "./helpers/supabase";
+import { ADMIN_STATE } from "./helpers/admin-session";
 
 /**
  * Phase 8 fixes from the design audit (docs/design-audit.md): accessible names, form labels,
@@ -29,13 +30,10 @@ async function violations(page: Page) {
   );
 }
 
-async function login(page: Page) {
-  await clearRateLimits();
-  await page.goto("/tr/auth/login?next=%2Ftr%2Fadmin");
-  await page.locator("main").getByLabel("E-posta").fill(ADMIN.email);
-  await page.locator("main").getByLabel("Şifre").fill(ADMIN.password);
-  await page.locator("main").getByRole("button", { name: "Giriş Yap" }).click();
-  await expect(page).toHaveURL(/\/tr\/admin$/);
+/** An admin page with the shared admin session (e2e/auth.setup.ts); the URL check proves it. */
+async function openAdmin(page: Page, path = "/tr/admin") {
+  await page.goto(path);
+  await expect(page).toHaveURL(new RegExp(`${path}$`));
 }
 
 test.describe("404 pages", () => {
@@ -90,7 +88,7 @@ test.describe("mobile", () => {
 
 test.describe("admin", () => {
   // A browser in another time zone and locale than the server (UTC): dates must still hydrate.
-  test.use({ timezoneId: "America/Los_Angeles", locale: "en-US" });
+  test.use({ timezoneId: "America/Los_Angeles", locale: "en-US", storageState: ADMIN_STATE });
 
   test("admin pages have named controls, labelled fields and no hydration errors", async ({
     page,
@@ -99,7 +97,7 @@ test.describe("admin", () => {
     test.setTimeout(90_000);
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
-    await login(page);
+    await openAdmin(page);
     const [post] = await sql<{ id: string }>(
       `SELECT id FROM public."BlogPost" WHERE slug = 'hello-world'`,
     );

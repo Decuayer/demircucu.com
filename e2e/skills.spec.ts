@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
-import { ADMIN, clearRateLimits, sql } from "./helpers/supabase";
+import { clearRateLimits, sql } from "./helpers/supabase";
+import { ADMIN_STATE } from "./helpers/admin-session";
 
 /**
  * Phase 4 tag system end to end: the skill tree, clickable chips, alias redirects, list filters
@@ -43,68 +44,69 @@ test("project list filters by skill subtree and can be cleared", async ({ page }
   await expect(page.getByText(/etiketiyle filtrelendi/)).toHaveCount(0);
 });
 
-test("admin creates a tag from the selector and it appears on the public page", async ({
-  page,
-}) => {
-  await clearRateLimits();
-  const run = Date.now().toString(36);
-  const slug = `e2e-tags-${run}`;
-  const tagName = `Elixir ${run}`;
-  const tagSlug = `elixir-${run}`;
-  const [project] = await sql<{ id: string }>(
-    `INSERT INTO public."Project" (id, slug, "titleTr", "titleEn", "summaryTr", "summaryEn", "updatedAt")
-     VALUES (gen_random_uuid()::text, $1, 'Etiket testi', 'Tag test', 'Özet', 'Summary', now())
-     RETURNING id`,
-    [slug],
-  );
+test.describe("as admin", () => {
+  test.use({ storageState: ADMIN_STATE });
 
-  await page.goto("/tr/auth/login?next=%2Ftr%2Fadmin");
-  await page.locator("main").getByLabel("E-posta").fill(ADMIN.email);
-  await page.locator("main").getByLabel("Şifre").fill(ADMIN.password);
-  await page.locator("main").getByRole("button", { name: "Giriş Yap" }).click();
-  await expect(page).toHaveURL(/\/tr\/admin$/);
-
-  try {
-    await page.goto(`/tr/admin/projects/${project!.id}/edit`);
-    await page.waitForLoadState("networkidle");
-    const search = page.getByPlaceholder("Etiket ara (ad, slug veya alias)");
-    // Existing tag found through an alias.
-    await search.fill("next-js");
-    await page.getByRole("option", { name: /Next\.js/ }).click();
-    // New tag through the create dialog.
-    await search.fill(tagName);
-    await page.getByRole("option", { name: `"${tagName}" etiketini oluştur` }).click();
-    const dialog = page.getByRole("dialog");
-    await expect(dialog.getByLabel("Ad", { exact: true })).toHaveValue(tagName);
-    await dialog.getByRole("button", { name: "Oluştur" }).click();
-    await expect(page.getByRole("list", { name: "Seçili etiketler" })).toContainText(tagName);
-    await page.locator("form button[type=submit]").click();
-    await expect(page).toHaveURL(/\/tr\/admin\/projects$/);
-
-    const rows = await sql<{ slug: string; source: string }>(
-      `SELECT t.slug, pt.source FROM public."ProjectTag" pt JOIN public."Tag" t ON t.id = pt."tagId"
-       WHERE pt."projectId" = $1 ORDER BY t.slug`,
-      [project!.id],
+  test("admin creates a tag from the selector and it appears on the public page", async ({
+    page,
+  }) => {
+    await clearRateLimits();
+    const run = Date.now().toString(36);
+    const slug = `e2e-tags-${run}`;
+    const tagName = `Elixir ${run}`;
+    const tagSlug = `elixir-${run}`;
+    const [project] = await sql<{ id: string }>(
+      `INSERT INTO public."Project" (id, slug, "titleTr", "titleEn", "summaryTr", "summaryEn", "updatedAt")
+       VALUES (gen_random_uuid()::text, $1, 'Etiket testi', 'Tag test', 'Özet', 'Summary', now())
+       RETURNING id`,
+      [slug],
     );
-    expect(rows).toEqual([
-      { slug: tagSlug, source: "MANUAL" },
-      { slug: "nextjs", source: "MANUAL" },
-    ]);
 
-    await expect
-      .poll(
-        async () => {
-          await page.goto(`/tr/projects/${slug}`);
-          return page
-            .getByRole("link", { name: tagName })
-            .getAttribute("href")
-            .catch(() => null);
-        },
-        { timeout: 15_000, intervals: [250, 500, 1000] },
-      )
-      .toBe(`/tr/skills/${tagSlug}`);
-  } finally {
-    await sql(`DELETE FROM public."Project" WHERE id = $1`, [project!.id]);
-    await sql(`DELETE FROM public."Tag" WHERE slug = $1`, [tagSlug]);
-  }
+    await page.goto("/tr/admin");
+    await expect(page).toHaveURL(/\/tr\/admin$/);
+
+    try {
+      await page.goto(`/tr/admin/projects/${project!.id}/edit`);
+      await page.waitForLoadState("networkidle");
+      const search = page.getByPlaceholder("Etiket ara (ad, slug veya alias)");
+      // Existing tag found through an alias.
+      await search.fill("next-js");
+      await page.getByRole("option", { name: /Next\.js/ }).click();
+      // New tag through the create dialog.
+      await search.fill(tagName);
+      await page.getByRole("option", { name: `"${tagName}" etiketini oluştur` }).click();
+      const dialog = page.getByRole("dialog");
+      await expect(dialog.getByLabel("Ad", { exact: true })).toHaveValue(tagName);
+      await dialog.getByRole("button", { name: "Oluştur" }).click();
+      await expect(page.getByRole("list", { name: "Seçili etiketler" })).toContainText(tagName);
+      await page.locator("form button[type=submit]").click();
+      await expect(page).toHaveURL(/\/tr\/admin\/projects$/);
+
+      const rows = await sql<{ slug: string; source: string }>(
+        `SELECT t.slug, pt.source FROM public."ProjectTag" pt JOIN public."Tag" t ON t.id = pt."tagId"
+         WHERE pt."projectId" = $1 ORDER BY t.slug`,
+        [project!.id],
+      );
+      expect(rows).toEqual([
+        { slug: tagSlug, source: "MANUAL" },
+        { slug: "nextjs", source: "MANUAL" },
+      ]);
+
+      await expect
+        .poll(
+          async () => {
+            await page.goto(`/tr/projects/${slug}`);
+            return page
+              .getByRole("link", { name: tagName })
+              .getAttribute("href")
+              .catch(() => null);
+          },
+          { timeout: 15_000, intervals: [250, 500, 1000] },
+        )
+        .toBe(`/tr/skills/${tagSlug}`);
+    } finally {
+      await sql(`DELETE FROM public."Project" WHERE id = $1`, [project!.id]);
+      await sql(`DELETE FROM public."Tag" WHERE slug = $1`, [tagSlug]);
+    }
+  });
 });

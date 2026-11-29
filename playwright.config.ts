@@ -37,6 +37,23 @@ const supabase = localSupabase();
  * production build made with NEXT_PUBLIC_APP_URL=http://localhost:3100 (`npm run e2e:build`).
  * Browser matrix (WebKit, mobile viewports) and axe are added in later phases.
  */
+/** The suite starts its own server against the local Supabase stack (not a Preview run). */
+const LOCAL_STACK = !process.env.E2E_BASE_URL;
+
+/** Specs that use the shared admin session (e2e/helpers/admin-session.ts). */
+const ADMIN_SPECS = [
+  "a11y-errors",
+  "admin-cache",
+  "admin-header",
+  "admin-media",
+  "admin-mobile",
+  "admin-unsaved",
+  "analytics",
+  "cv-location",
+  "github-project",
+  "skills",
+].map((name) => new RegExp(`[\\/]${name}\\.spec\\.ts$`));
+
 export default defineConfig({
   testDir: "./e2e",
   // Local Supabase fixtures (admin account) are only needed when the suite starts its own server.
@@ -44,7 +61,8 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
-  workers: process.env.CI ? 2 : undefined,
+  // Locally at most half the cores (the server under test shares the machine with the browsers).
+  workers: process.env.CI ? 2 : "50%",
   reporter: process.env.CI ? [["html", { open: "never" }], ["github"]] : [["list"]],
   use: {
     baseURL: BASE_URL,
@@ -55,10 +73,36 @@ export default defineConfig({
           "x-vercel-set-bypass-cookie": "true",
         }
       : undefined,
-    trace: "on-first-retry",
+    // CI retries and traces the retry; locally there are no retries, so keep the trace of a failure
+    // (a one-off failure in a parallel run can then still be diagnosed).
+    trace: process.env.CI ? "on-first-retry" : "retain-on-failure",
     screenshot: "only-on-failure",
   },
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  projects: [
+    {
+      name: "chromium",
+      testIgnore: LOCAL_STACK ? ADMIN_SPECS : undefined,
+      use: { ...devices["Desktop Chrome"] },
+    },
+    // Only against the local stack: Preview runs (E2E_BASE_URL) have no local Supabase, and even
+    // loading auth.setup.ts would query it (e2e/helpers/supabase.ts).
+    ...(LOCAL_STACK
+      ? [
+          // Signs the E2E admin in once (e2e/auth.setup.ts) for the admin project.
+          { name: "setup", testMatch: /auth\.setup\.ts$/ },
+          {
+            // Specs with admin pages: heavy (every admin page renders per request, axe over ten
+            // pages, uploads, GitHub mocks). At most three run at once, so a fully parallel local
+            // run does not starve the server and time them out.
+            name: "admin",
+            testMatch: ADMIN_SPECS,
+            dependencies: ["setup"],
+            workers: 3,
+            use: { ...devices["Desktop Chrome"] },
+          },
+        ]
+      : []),
+  ],
   webServer: process.env.E2E_BASE_URL
     ? undefined
     : {
