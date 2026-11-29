@@ -1,25 +1,26 @@
 # İlerleme Notları (devir notu)
 
-Son güncelleme: 2026-11-28 (Faz 8 kapanışı: PR #30 ve kapanış dokümanı merge bekliyor). Görev dokümanı: `docs/claude-code-task.md`
+Son güncelleme: 2026-11-29 (Faz 9: PR 1 proje kartı ve detayı açık). Görev dokümanı: `docs/claude-code-task.md`
 (gitignored). Bu dosya oturumlar arası devir içindir. Secret değeri **içermez**; sadece hangi
 dosyada veya ortamda olduklarını belirtir.
 
 ## 1. Durum özeti
 
-| Faz / iş                         | Durum                                                                     | Branch / PR                                                                     |
-| -------------------------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| Faz 0: Keşif                     | Tamamlandı, onaylandı                                                     | (PR #1 açıklamasında)                                                           |
-| Faz 1: Test altyapısı ve araçlar | Tamamlandı, **merge edildi**                                              | `chore/phase-1-test-infra`, PR #1                                               |
-| Hotfix: DB bağlantı havuzu       | Tamamlandı, **merge edildi**, production'da doğrulandı                    | `fix/db-connection-pool`, PR #2                                                 |
-| Faz 2: Güvenlik ve auth          | Tamamlandı, **merge edildi** (PR #3), production'da doğrulandı            | `feat/phase-2-security-auth`                                                    |
-| Frankfurt taşıması               | **İptal** (kullanıcı kararı): Seul + Vercel `icn1` kalıyor                | —                                                                               |
-| Faz 3: Veri modeli               | **Kapandı**: PR #5 (genişletme) ve PR #6 (daraltma) merge, prod           | `feat/phase-3-*`                                                                |
-| Faz 4: Etiket / skill sistemi    | **Kapandı**: PR #8 merge, `migrate-tags --apply` prod'da                  | `feat/phase-4-tags`, PR #8                                                      |
-| Faz 5: GitHub entegrasyonu       | **Kapandı** (2026-11-25): PR #10, #11, #12 merge; prod'da doğrulandı      | `feat/phase-5-github`, `fix/phase-5-pdf-legacy-dates`, `fix/pdf-safari-streams` |
-| Faz 6: Görsel ve performans      | **Kapandı** (2026-11-25): PR #14, #15 merge; prod'da doğrulandı           | `feat/phase-6-images-perf`, PR #14; `docs/phase-6-close`, PR #15                |
-| Faz 7: Analitik ve dashboard     | **Kapandı** (2026-11-26): PR #16, #17 merge; prod'da doğrulandı           | `feat/phase-7-analytics`, `chore/vercel-schedules`                              |
-| Faz 8: Tasarım denetimi          | **Kapanıyor** (2026-11-28): 8A #18; 8B #19–#30, kapanış PR #30 merge'üyle | `feat/phase-8-*`, `docs/phase-8-close`                                          |
-| Faz 9–10                         | Başlamadı                                                                 | —                                                                               |
+| Faz / iş                         | Durum                                                                | Branch / PR                                                                     |
+| -------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| Faz 0: Keşif                     | Tamamlandı, onaylandı                                                | (PR #1 açıklamasında)                                                           |
+| Faz 1: Test altyapısı ve araçlar | Tamamlandı, **merge edildi**                                         | `chore/phase-1-test-infra`, PR #1                                               |
+| Hotfix: DB bağlantı havuzu       | Tamamlandı, **merge edildi**, production'da doğrulandı               | `fix/db-connection-pool`, PR #2                                                 |
+| Faz 2: Güvenlik ve auth          | Tamamlandı, **merge edildi** (PR #3), production'da doğrulandı       | `feat/phase-2-security-auth`                                                    |
+| Frankfurt taşıması               | **İptal** (kullanıcı kararı): Seul + Vercel `icn1` kalıyor           | —                                                                               |
+| Faz 3: Veri modeli               | **Kapandı**: PR #5 (genişletme) ve PR #6 (daraltma) merge, prod      | `feat/phase-3-*`                                                                |
+| Faz 4: Etiket / skill sistemi    | **Kapandı**: PR #8 merge, `migrate-tags --apply` prod'da             | `feat/phase-4-tags`, PR #8                                                      |
+| Faz 5: GitHub entegrasyonu       | **Kapandı** (2026-11-25): PR #10, #11, #12 merge; prod'da doğrulandı | `feat/phase-5-github`, `fix/phase-5-pdf-legacy-dates`, `fix/pdf-safari-streams` |
+| Faz 6: Görsel ve performans      | **Kapandı** (2026-11-25): PR #14, #15 merge; prod'da doğrulandı      | `feat/phase-6-images-perf`, PR #14; `docs/phase-6-close`, PR #15                |
+| Faz 7: Analitik ve dashboard     | **Kapandı** (2026-11-26): PR #16, #17 merge; prod'da doğrulandı      | `feat/phase-7-analytics`, `chore/vercel-schedules`                              |
+| Faz 8: Tasarım denetimi          | **Kapandı** (2026-11-28): 8A #18; 8B #19–#30; kapanış dokümanı #32   | `feat/phase-8-*`                                                                |
+| Faz 9: CI/CD ve kalite kapıları  | Sürüyor (2026-11-29): 9 küçük PR, sıra aşağıda                       | `feat/project-cards`, …                                                         |
+| Faz 10                           | Başlamadı                                                            | —                                                                               |
 
 ## 2. Tamamlanan işler
 
@@ -386,6 +387,26 @@ sayfaları.
   form koruma yapmaz. Kapsam: blog, proje, deneyim, ayarlar, etiket paneli. Ortak `Button`
   `destructive` dark zemini `/10` (4,21 → ~5,4:1; admin silme düğmeleri de düzeldi). Yeni yazıda
   "güncellendi" yerine "eklendi" mesajı. Ekran görüntüleri `docs/design-audit/unsaved/`.
+
+### Faz 9 (küçük PR'lar)
+
+Kararlar (kullanıcı, 2026-11-29): 1a coverage unit + integration birleşik; `lib` ≥ %85, "genel" ≥ %70
+`lib`, `components`, `app/actions` ve route handler'lar üzerinden (sayfa ve client UI dosyaları E2E
+ile test edilir, dışarıda); 2b Lighthouse CI önce yalnızca rapor (değerler oturunca zorunlu hale
+getirme ayrıca önerilecek); 3a Chromium tam paket, WebKit ve mobilde smoke + public + a11y kapısı;
+4a `release-please` ve görsel regresyon yok; 5b admin'de yalnızca header ve metinler (liste tablo
+düzeni sonraya). `'wasm-unsafe-eval'` yalnızca doküman sayfasında açılabilir. Sıra: 1 proje kartı ve
+detayı, 2 doküman sayfası CSP, 3 public küçükler, 4 admin, 5 E2E kararlılığı, 6 tarayıcılar ve a11y
+kapısı, 7 Lighthouse CI (rapor), 8 coverage, 9 repo güvenliği ve süreç. Faz 8'de birleşmiş 29 eski
+uzak branch silindi (hepsi `main`'deydi).
+
+- **PR 1 (`feat/project-cards`, bulgu 7 ve 8):** kapak seçimi `lib/data/project-covers.ts`'e taşındı
+  (`withCovers`; ana sayfa ve proje listesi aynı); ortak `components/projects/project-cover.tsx`.
+  Liste kartı: 16:9 kapak (admin görseli → README'nin ilk görseli → baş harfler + dil), kartın
+  tamamı tek link (başlık linki karta yayılır), GitHub ve canlı site ikonları ayrı ve üstte,
+  "Projeyi Görüntüle" kaldırıldı, sıfır yıldız gösterilmez. Detay: sıfır yıldız/fork gizli, tek
+  dilli projede çubuk yerine tek satır (`LanguageBar`), link yoksa boş düğme satırı yok.
+  Kullanılmayan `getFeaturedProjects` silindi. Ekran görüntüleri `docs/design-audit/projects/`.
 
 ## 3. Dokümandan sapmalar (onaylandı veya bu fazda raporlandı)
 
