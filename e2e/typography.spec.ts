@@ -108,8 +108,9 @@ test("article text keeps a readable line length and rhythm", async ({ page }) =>
   }
 
   const prose = page.getByTestId("prose").filter({ visible: true }).first();
-  expect(await prose.evaluate((node) => getComputedStyle(node).fontSize)).toBe("17px");
-  // Polled: the streamed article can replace the shell's copy between locating and measuring.
+  // Polled: the streamed article can replace the shell's copy between locating and measuring (a
+  // detached node reports no font size).
+  await expect.poll(() => prose.evaluate((node) => getComputedStyle(node).fontSize)).toBe("17px");
   await expect
     .poll(() =>
       prose
