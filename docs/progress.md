@@ -498,7 +498,13 @@ uzak branch silindi (hepsi `main`'deydi).
   100, Best Practices 96, SEO 66 (aynı neden); performans gürültülü (aynı sayfanın üç ölçümünde LCP
   1,2–4,3 sn, bir çalıştırmada blog CLS 0,253, sonrakinde 0). Ölçümden önce her sayfa iki kez
   istenerek sunucu önbelleği ısıtılıyor; `upload-artifact` gizli `.lighthouseci/` klasörünü
-  `include-hidden-files: true` ile yüklüyor. Zorunlu yapma önerisi birkaç çalıştırmadan sonra.
+  `include-hidden-files: true` ile yüklüyor. Isınmadan sonra dört sayfa 99–100; **blog yazısı
+  tutarlı biçimde CLS ~0,245 ve LCP ~4 sn** (CI'da üç çalıştırmanın ikisinde). Lighthouse nedeni
+  "Web font loaded" (`#post-content`): Next'in Geist yedeği `Arial` ölçülerine göre ayarlanıyor;
+  Ubuntu'da Arial yok, yedek başka fonta düşüyor ve Geist gelince uzun makale yeniden diziliyor
+  (Mac'te Arial olduğu için fontlar geciktirilse de yerelde 0,002). Arial'sız Android/Linux
+  cihazlarda gerçek kullanıcıda da olabilir. Font görüntüleme bir tasarım kararı olduğundan
+  düzeltme kullanıcıya seçenekli sunuldu. Zorunlu yapma önerisi bundan sonra.
 
 ## 3. Dokümandan sapmalar (onaylandı veya bu fazda raporlandı)
 
