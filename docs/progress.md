@@ -1,6 +1,6 @@
 # İlerleme Notları (devir notu)
 
-Son güncelleme: 2026-11-30 (Faz 9 kapandı: #33–#42 merge). Görev dokümanı: `docs/claude-code-task.md`
+Son güncelleme: 2026-11-30 (Faz 9 kapandı: #33–#42, #50; Faz 10 PR 0 açık). Görev dokümanı: `docs/claude-code-task.md`
 (gitignored). Bu dosya oturumlar arası devir içindir. Secret değeri **içermez**; sadece hangi
 dosyada veya ortamda olduklarını belirtir.
 
@@ -569,6 +569,23 @@ küçükler, #36 admin, #37 E2E kararlılığı, #38 tarayıcılar ve a11y kapı
 - **Açık kalanlar:** admin liste tablo düzeni (5b); `app/api/track/route.ts` 2026-12-27'den sonra
   silinecek; `app/actions/github.ts` ve `app/actions/auth.ts` coverage boşlukları; `pdf-csp` ve
   `admin-media` aşırı paralellikte zaman aşımı (izleniyor).
+
+#### Faz 10
+
+Kararlar (kullanıcı, 2026-11-30): 1a kod MIT, içerik (yazılar, görseller, CV) tüm hakları saklı;
+2a paket adı `demircucu-web`, `private: true`; 3a README İngilizce; 4a ekran görüntüleri canlı
+siteden, yalnızca public sayfalar, kullanıcı içeriği tamamladığını söyleyince; 5 CodeQL'in 8
+yanlış alarmı gerekçeyle kapatılır. Dependabot PR'ları kullanıcı merge eder; her biri için öneri
+sunulur. Sıra: PR 0 Faz 9 temizliği, PR 1 `docs/architecture.md`, PR 2 README (+ ekran
+görüntüleri), PR 3 LICENSE / SECURITY / CONTRIBUTING / CHANGELOG / `.env.example`, PR 4 son rapor.
+
+- **PR 0 (`chore/phase-9-cleanup`):** CodeQL #1 (ReDoS, `vitest.config.mts`) ve #8 (dosya yarışı,
+  `scripts/lighthouse.ts`) düzeltildi; 8 yanlış alarm gerekçeyle kapatıldı
+  (`docs/security-review.md` → "CodeQL triage"). `dependabot.yml`: `@types/node` major'ları yok
+  sayılıyor (çalışma zamanı Node 24). Dependabot PR'larının iki ortak kırmızısı giderildi:
+  coverage, `lib/rate-limit` `prune()`'unun %1 olasılıkla çalışmasına bağlıydı (ratchet şanslı bir
+  ölçüme oturmuştu; prune artık testte zorla çalıştırılıyor); Shiki'nin yeni sürümü WASM'ı
+  `Blob.stream()` ile yüklüyor, jsdom'da yok: README render testi Node ortamında.
 
 ## 3. Dokümandan sapmalar (onaylandı veya bu fazda raporlandı)
 
