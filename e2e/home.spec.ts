@@ -22,9 +22,18 @@ for (const width of [1440, 768, 375]) {
     const items = page.getByTestId("home-projects").locator(":scope > li");
     const count = await items.count();
     test.skip(count === 0, "no featured projects in this database");
-    const xs = new Set<number>();
-    for (let i = 0; i < count; i++) xs.add(Math.round((await items.nth(i).boundingBox())!.x));
-    const columns = xs.size;
+    // Measured in one pass and polled: the streamed page can replace an item between locating
+    // and measuring it one by one.
+    let columns = 0;
+    await expect
+      .poll(async () => {
+        const xs = await items.evaluateAll((nodes) =>
+          nodes.map((node) => Math.round(node.getBoundingClientRect().x)),
+        );
+        columns = new Set(xs).size;
+        return xs.length;
+      })
+      .toBe(count);
     // Every row is full: the item count is a multiple of the column count.
     expect(count % columns, `${count} items in ${columns} columns`).toBe(0);
   });

@@ -70,3 +70,14 @@ test("unknown slugs never reach the sitemap", async ({ request }) => {
   const body = await sitemap.text();
   for (const path of unknownPaths) expect(body).not.toContain(path.split("/").pop()!);
 });
+
+/**
+ * Paths with a dot skip the proxy (it leaves files alone) and reach the `[locale]` segment as a
+ * "locale": they must be a 404 (no favicon file exists), never a 500 from a locale-aware function
+ * given "favicon.ico" as a language tag (lib/seo/site.ts).
+ */
+for (const path of ["/favicon.ico", "/llms.txt", "/x.txt/projects"]) {
+  test(`${path} is a 404, not a server error`, async ({ request }) => {
+    expect((await request.get(path)).status()).toBe(404);
+  });
+}
