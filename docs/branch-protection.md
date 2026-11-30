@@ -51,8 +51,10 @@ forever. Rename the check in the ruleset in the same change.
 2. **New checks as required** (after they have run once on a pull request, so GitHub knows the
    names): `Dependency review` and `Secret scan (gitleaks)` from `security.yml`. CodeQL is
    enforced through rule 1 rather than as status checks.
-3. **Dependabot alerts and security updates** (Settings > Advanced Security): currently off.
-   Version updates (`.github/dependabot.yml`) work without them; alerts list known
+3. **Dependency graph, Dependabot alerts and security updates** (Settings > Advanced Security):
+   currently off. The dependency graph comes first: `Dependency review` fails with "Dependency
+   review is not supported on this repository" until it is on (seen on PR #42; re-run the check
+   afterwards). Version updates (`.github/dependabot.yml`) work without alerts; alerts list known
    vulnerabilities in the current dependencies (`npm audit` reports 9 on 2026-11-30, see
    `docs/security-review.md`) and security updates open fixes for them.
 4. **Private vulnerability reporting** (Settings > Advanced Security): currently off. The issue
