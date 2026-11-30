@@ -1,0 +1,48 @@
+name: Security
+
+# Supply chain and secret checks on every pull request (and secrets on main too):
+# - dependency review: a pull request may not add a dependency with a known high or critical
+#   vulnerability (only what the pull request changes; existing findings are Dependabot's job);
+# - gitleaks: no credentials in the history (the whole history, a few seconds).
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: security-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  dependency-review:
+    name: Dependency review
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/dependency-review-action@v4
+        with:
+          fail-on-severity: high
+
+  gitleaks:
+    name: Secret scan (gitleaks)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      # The released image at a fixed version, run directly: no third-party action, no licence
+      # key, and findings are redacted in the log. The checkout belongs to the runner's user, so
+      # git inside the container is told to trust it.
+      - name: gitleaks
+        run: >-
+          docker run --rm -v "$PWD:/repo:ro"
+          -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/repo
+          zricethezav/gitleaks:v8.28.0
+          git /repo --redact --no-banner --exit-code 1
