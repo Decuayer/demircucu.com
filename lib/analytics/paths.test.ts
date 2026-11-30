@@ -62,3 +62,13 @@ describe("isUntrackedArea", () => {
     expect(isUntrackedArea("/tr/blog/admin")).toBe(false);
   });
 });
+
+describe("query strings and fragments", () => {
+  it("are never part of the stored path (a form sent before hydration put its fields there)", () => {
+    const result = classifyPath(
+      "/tr/contact?name=Ada&email=ada%40example.com&message=merhaba&password=secret#top",
+    );
+    expect(result?.path).toBe("/contact");
+    expect(classifyPath("/en/blog/x?utm_source=share")?.path).toBe("/blog/x");
+  });
+});
