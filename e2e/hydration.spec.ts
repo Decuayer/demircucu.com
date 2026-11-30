@@ -56,3 +56,27 @@ test("copy link waits until the page is interactive", async ({ page, context }) 
   );
   await expect(copy).toBeEnabled({ timeout: 30_000 });
 });
+
+test("header controls wait until the page is interactive, without fading", async ({
+  page,
+  context,
+}) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  await holdScripts(context);
+  await page.goto("/tr", { waitUntil: "commit" });
+  const header = page.locator("header");
+  const controls = [
+    header.getByRole("button", { name: "Tema" }),
+    header.getByRole("button", { name: "Switch to English" }),
+    header.getByRole("button", { name: "Menüyü aç" }),
+  ];
+  for (const control of controls) {
+    await expect(control).toBeVisible({ timeout: 30_000 });
+    await expect(control).toBeDisabled();
+    // The header looks the same while loading (decision (b)): no disabled fade.
+    expect(await control.evaluate((node) => getComputedStyle(node).opacity)).toBe("1");
+  }
+  for (const control of controls) await expect(control).toBeEnabled({ timeout: 30_000 });
+  await controls[2]!.click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+});
