@@ -40,9 +40,19 @@ const supabase = localSupabase();
 /** The suite starts its own server against the local Supabase stack (not a Preview run). */
 const LOCAL_STACK = !process.env.E2E_BASE_URL;
 
+/**
+ * WebKit runs in CI (Ubuntu). Locally only with E2E_WEBKIT=1: Playwright's WebKit build crashes
+ * on start (segfault) on some macOS releases (seen on macOS 26.0.1 with Playwright 1.65).
+ */
+const WEBKIT = !!process.env.CI || process.env.E2E_WEBKIT === "1";
+
+/** Specs that also run on WebKit, Pixel 7 and iPhone 14. */
+const CROSS_BROWSER_SPECS = [/[\\/]smoke\.spec\.ts$/, /[\\/]a11y-gate\.spec\.ts$/];
+
 /** Specs that use the shared admin session (e2e/helpers/admin-session.ts). */
 const ADMIN_SPECS = [
   "a11y-errors",
+  "admin-a11y",
   "admin-cache",
   "admin-header",
   "admin-media",
@@ -90,6 +100,21 @@ export default defineConfig({
       ? [
           // Signs the E2E admin in once (e2e/auth.setup.ts) for the admin project.
           { name: "setup", testMatch: /auth\.setup\.ts$/ },
+          // Other engines and phones (decision 3a): smoke and the accessibility gate only;
+          // Chromium on the desktop runs everything.
+          ...(
+            [
+              ["webkit", "Desktop Safari"],
+              ["mobile-chrome", "Pixel 7"],
+              ["mobile-safari", "iPhone 14"],
+            ] as const
+          )
+            .filter(([, device]) => WEBKIT || devices[device].defaultBrowserType !== "webkit")
+            .map(([name, device]) => ({
+              name,
+              testMatch: CROSS_BROWSER_SPECS,
+              use: { ...devices[device] },
+            })),
           {
             // Specs with admin pages: heavy (every admin page renders per request, axe over ten
             // pages, uploads, GitHub mocks). At most three run at once, so a fully parallel local

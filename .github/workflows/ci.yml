@@ -170,7 +170,8 @@ jobs:
         run: npm run test:supabase
       - run: npm run e2e:prepare
       - run: npm run e2e:build
-      - run: npx playwright install --with-deps chromium
+      # WebKit for the Safari and iPhone projects (smoke and the accessibility gate).
+      - run: npx playwright install --with-deps chromium webkit
       - run: npm run test:e2e
       - uses: actions/upload-artifact@v4
         if: failure()
