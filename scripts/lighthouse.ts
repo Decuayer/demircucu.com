@@ -87,6 +87,14 @@ async function main() {
   });
   try {
     await waitFor(`${BASE}/tr`);
+    // Warm the server's caches first: the first request of a page renders it, and on a shared CI
+    // machine that alone moved LCP between 1.2 and 4.3 s across the three runs of one page.
+    type Rc = { ci: { collect: { url: string[] } } };
+    const rc = (await import("../lighthouserc.cjs")) as Rc | { default: Rc };
+    const urls = ("default" in rc ? rc.default : rc).ci.collect.url;
+    for (let round = 0; round < 2; round++) {
+      for (const url of urls) await fetch(url).then((response) => response.text());
+    }
     mkdirSync(".lighthouseci", { recursive: true });
     execFileSync("npx", ["lhci", "collect"], { stdio: "inherit" });
     // Warnings only (lighthouserc.cjs): prints what is below budget, exits 0.
