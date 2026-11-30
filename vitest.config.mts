@@ -1,6 +1,16 @@
+import { globSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
+
+/**
+ * Client UI ("use client" components) is left out of coverage (decision 1a): E2E covers it in a
+ * real browser, and jsdom numbers for it would be noise. A leading comment may come first.
+ */
+const CLIENT_DIRECTIVE = /^\s*(?:(?:\/\/[^\n]*\n|\/\*[\s\S]*?\*\/)\s*)*["']use client["']/;
+const clientComponents = globSync("components/**/*.{ts,tsx}").filter((file) =>
+  CLIENT_DIRECTIVE.test(readFileSync(file, "utf8")),
+);
 
 export default defineConfig({
   plugins: [react()],
@@ -58,21 +68,36 @@ export default defineConfig({
       },
     ],
     coverage: {
+      // Unit and integration tests together (`npm run test:coverage`). Scope (phase 9, decision
+      // 1a, docs/testing.md): lib, server components, server actions and route handlers. Pages,
+      // layouts and client UI are covered by E2E instead.
       provider: "v8",
-      reporter: ["text", "html", "json-summary", "lcov"],
-      include: ["lib/**/*.{ts,tsx}", "app/**/*.{ts,tsx}", "components/**/*.{ts,tsx}"],
-      exclude: ["**/*.test.{ts,tsx}", "**/*.d.ts", "lib/generated/**", "components/ui/**"],
-      // Coverage ratchet: CI fails if coverage drops below these floors. Local runs
-      // (not CI) raise them automatically when coverage improves; commit the updated values.
-      // Target floors (lib >= 85%, overall >= 70%) are enforced in phase 9.
+      reporter: ["text-summary", "html", "json-summary", "lcov"],
+      include: [
+        "lib/**/*.{ts,tsx}",
+        "components/**/*.{ts,tsx}",
+        "app/actions/**/*.ts",
+        "app/**/route.ts",
+      ],
+      exclude: [
+        "**/*.test.{ts,tsx}",
+        "**/*.d.ts",
+        "lib/generated/**",
+        "components/ui/**",
+        ...clientComponents,
+      ],
+      // Targets (decision 1a): lib >= 85 % and everything in scope >= 70 % of lines. The floors
+      // below are a ratchet above those targets: CI fails when coverage drops under them, and
+      // local runs (not CI) raise them when coverage improves; commit the updated values.
       thresholds: {
         autoUpdate: process.env.CI
           ? false
           : (newThreshold: number) => Math.floor(newThreshold * 100) / 100,
-        lines: 36.35,
-        statements: 36.78,
-        functions: 33.13,
-        branches: 37.28,
+        lines: 86.74,
+        statements: 85.42,
+        functions: 83.86,
+        branches: 79.56,
+        "lib/**": { lines: 89.44, statements: 88.12, functions: 86.33, branches: 80.48 },
       },
     },
   },
