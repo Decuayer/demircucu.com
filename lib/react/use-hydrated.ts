@@ -15,3 +15,10 @@ export function useHydrated(): boolean {
     () => false,
   );
 }
+
+/**
+ * For header controls that are on every page: disabled until hydration like the others, but
+ * without the faded disabled look, so the header does not flicker on each load (user decision
+ * (b), 2026-12-01). Add to the button's classes next to `disabled={!hydrated}`.
+ */
+export const KEEP_LOOK_WHILE_LOADING = "disabled:opacity-100";

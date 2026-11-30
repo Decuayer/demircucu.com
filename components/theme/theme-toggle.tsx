@@ -1,10 +1,11 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
 import { useTheme } from "next-themes";
 import { useTranslations } from "next-intl";
 import { Monitor, Moon, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { KEEP_LOOK_WHILE_LOADING, useHydrated } from "@/lib/react/use-hydrated";
+import { cn } from "@/lib/utils";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -19,32 +20,23 @@ const OPTIONS = [
   { value: "system", icon: Monitor },
 ] as const;
 
-const subscribe = () => () => {};
-
-/** The stored theme is only known in the browser; render a neutral icon until then. */
-function useMounted() {
-  return useSyncExternalStore(
-    subscribe,
-    () => true,
-    () => false,
-  );
-}
-
 export function ThemeToggle() {
   const t = useTranslations("theme");
   const { theme, resolvedTheme, setTheme } = useTheme();
-  const mounted = useMounted();
+  // The stored theme is only known in the browser: a neutral icon, and no menu, until then.
+  const mounted = useHydrated();
   const Icon = !mounted ? Monitor : resolvedTheme === "dark" ? Moon : Sun;
   const current = mounted ? (theme ?? "system") : "system";
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
+        disabled={!mounted}
         render={
           <Button
             variant="ghost"
             size="icon"
-            className="text-muted-foreground hover:text-foreground"
+            className={cn("text-muted-foreground hover:text-foreground", KEEP_LOOK_WHILE_LOADING)}
             aria-label={t("label")}
           />
         }
