@@ -60,3 +60,6 @@ links.md
 
 # Lighthouse CI results (npm run lighthouse)
 /.lighthouseci/
+
+# Local Claude Code settings
+/.claude/
