@@ -248,6 +248,12 @@ high or critical advisory fails. Dependabot (`.github/dependabot.yml`) proposes 
 updates; its alerts and security updates are switched on by the maintainer
 (`docs/branch-protection.md`).
 
+**2026-12-01:** the `minimatch` finding is fixed: `shadcn` 4.23.1 brings `ts-morph` 28 and
+`minimatch` 11.0.10 (GHSA-g3hv-75wg-m249 fixed in 11.0.1). `npm audit` is down to 5 entries, the
+two accepted advisories (`effect` via Prisma, `postcss-selector-parser` via
+`@tailwindcss/typography`). Dependabot's own pull request for it (#43) could not be used: it was
+tied to the update entry #51 changed, and closing it made Dependabot ignore that release.
+
 ### Rationale
 
 - **`effect`.** Only a dependency of the Prisma CLI configuration loader; not imported by
