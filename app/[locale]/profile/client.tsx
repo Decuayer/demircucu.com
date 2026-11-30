@@ -1,5 +1,6 @@
 "use client";
 
+import { ReadyFieldset } from "@/components/ready-fieldset";
 import type { Profile } from "@prisma/client";
 import { useTranslations } from "next-intl";
 import { useTransition } from "react";
@@ -69,32 +70,34 @@ export default function ProfileClient({ user }: { user: Profile }) {
           </CardHeader>
           <CardContent>
             <form onSubmit={handleProfileSubmit} className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="email">{t("email")}</Label>
-                <Input
-                  id="email"
-                  defaultValue={user.email}
-                  disabled
-                  className="bg-accent/30 opacity-50"
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="name">{t("name")}</Label>
-                <Input
-                  id="name"
-                  name="name"
-                  defaultValue={user.name ?? ""}
-                  required
-                  className="bg-accent/30"
-                />
-              </div>
-              <Button
-                disabled={isPending}
-                type="submit"
-                className="border-0 bg-primary text-primary-foreground"
-              >
-                {isPending ? t("updating") : t("save")}
-              </Button>
+              <ReadyFieldset className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="email">{t("email")}</Label>
+                  <Input
+                    id="email"
+                    defaultValue={user.email}
+                    disabled
+                    className="bg-accent/30 opacity-50"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="name">{t("name")}</Label>
+                  <Input
+                    id="name"
+                    name="name"
+                    defaultValue={user.name ?? ""}
+                    required
+                    className="bg-accent/30"
+                  />
+                </div>
+                <Button
+                  disabled={isPending}
+                  type="submit"
+                  className="border-0 bg-primary text-primary-foreground"
+                >
+                  {isPending ? t("updating") : t("save")}
+                </Button>
+              </ReadyFieldset>
             </form>
           </CardContent>
         </Card>
@@ -108,35 +111,37 @@ export default function ProfileClient({ user }: { user: Profile }) {
           </CardHeader>
           <CardContent>
             <form onSubmit={handlePasswordSubmit} className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="password">{t("newPassword")}</Label>
-                <Input
-                  id="password"
-                  name="password"
-                  type="password"
-                  required
-                  className="bg-accent/30"
-                  placeholder="••••••••"
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="confirm">{t("confirmPassword")}</Label>
-                <Input
-                  id="confirm"
-                  name="confirm"
-                  type="password"
-                  required
-                  className="bg-accent/30"
-                  placeholder="••••••••"
-                />
-              </div>
-              <Button
-                disabled={isPending}
-                type="submit"
-                className="border-0 bg-primary text-primary-foreground"
-              >
-                {isPending ? t("updating") : t("updatePassword")}
-              </Button>
+              <ReadyFieldset className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="password">{t("newPassword")}</Label>
+                  <Input
+                    id="password"
+                    name="password"
+                    type="password"
+                    required
+                    className="bg-accent/30"
+                    placeholder="••••••••"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="confirm">{t("confirmPassword")}</Label>
+                  <Input
+                    id="confirm"
+                    name="confirm"
+                    type="password"
+                    required
+                    className="bg-accent/30"
+                    placeholder="••••••••"
+                  />
+                </div>
+                <Button
+                  disabled={isPending}
+                  type="submit"
+                  className="border-0 bg-primary text-primary-foreground"
+                >
+                  {isPending ? t("updating") : t("updatePassword")}
+                </Button>
+              </ReadyFieldset>
             </form>
           </CardContent>
         </Card>

@@ -1,5 +1,6 @@
 "use client";
 
+import { ReadyFieldset } from "@/components/ready-fieldset";
 import { useState, useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Mail } from "lucide-react";
@@ -33,15 +34,17 @@ export function ForgotPasswordForm() {
     <>
       {message && <FormAlert tone={message.tone}>{message.text}</FormAlert>}
       <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-        <IconField
-          id="email"
-          label={t("email")}
-          icon={Mail}
-          type="email"
-          autoComplete="email"
-          required
-        />
-        <SubmitButton pending={pending}>{t("sendResetLink")}</SubmitButton>
+        <ReadyFieldset className="space-y-4">
+          <IconField
+            id="email"
+            label={t("email")}
+            icon={Mail}
+            type="email"
+            autoComplete="email"
+            required
+          />
+          <SubmitButton pending={pending}>{t("sendResetLink")}</SubmitButton>
+        </ReadyFieldset>
       </form>
       <div className="text-center text-sm">
         <Link href="/auth/login" className="text-link hover:underline">

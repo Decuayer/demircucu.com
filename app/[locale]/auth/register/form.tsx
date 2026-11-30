@@ -1,5 +1,6 @@
 "use client";
 
+import { ReadyFieldset } from "@/components/ready-fieldset";
 import { useState, useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Lock, Mail, User } from "lucide-react";
@@ -65,47 +66,49 @@ export function RegisterForm() {
     <>
       {error && <FormAlert tone="error">{error}</FormAlert>}
       <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-        <IconField
-          id="name"
-          label={t("name")}
-          icon={User}
-          autoComplete="name"
-          maxLength={80}
-          required
-          error={fieldError("name")}
-        />
-        <IconField
-          id="email"
-          label={t("email")}
-          icon={Mail}
-          type="email"
-          autoComplete="email"
-          required
-          error={fieldError("email")}
-        />
-        <IconField
-          id="password"
-          label={t("password")}
-          icon={Lock}
-          type="password"
-          autoComplete="new-password"
-          minLength={PASSWORD_MIN_LENGTH}
-          required
-          error={fieldError("password")}
-        />
-        <p className="text-xs text-muted-foreground">
-          {t("passwordRequirements", { min: PASSWORD_MIN_LENGTH })}
-        </p>
-        <IconField
-          id="confirmPassword"
-          label={t("confirmPassword")}
-          icon={Lock}
-          type="password"
-          autoComplete="new-password"
-          required
-          error={fieldError("confirmPassword")}
-        />
-        <SubmitButton pending={pending}>{t("registerButton")}</SubmitButton>
+        <ReadyFieldset className="space-y-4">
+          <IconField
+            id="name"
+            label={t("name")}
+            icon={User}
+            autoComplete="name"
+            maxLength={80}
+            required
+            error={fieldError("name")}
+          />
+          <IconField
+            id="email"
+            label={t("email")}
+            icon={Mail}
+            type="email"
+            autoComplete="email"
+            required
+            error={fieldError("email")}
+          />
+          <IconField
+            id="password"
+            label={t("password")}
+            icon={Lock}
+            type="password"
+            autoComplete="new-password"
+            minLength={PASSWORD_MIN_LENGTH}
+            required
+            error={fieldError("password")}
+          />
+          <p className="text-xs text-muted-foreground">
+            {t("passwordRequirements", { min: PASSWORD_MIN_LENGTH })}
+          </p>
+          <IconField
+            id="confirmPassword"
+            label={t("confirmPassword")}
+            icon={Lock}
+            type="password"
+            autoComplete="new-password"
+            required
+            error={fieldError("confirmPassword")}
+          />
+          <SubmitButton pending={pending}>{t("registerButton")}</SubmitButton>
+        </ReadyFieldset>
       </form>
       <div className="text-center text-sm text-muted-foreground">
         {t("hasAccount")}{" "}

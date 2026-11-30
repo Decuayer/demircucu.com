@@ -1,5 +1,6 @@
 "use client";
 
+import { ReadyFieldset } from "@/components/ready-fieldset";
 import { useActionErrorMessage } from "@/lib/actions/use-action-error";
 import type { AdminSiteSettings } from "@/lib/types/content";
 import { useState, useTransition } from "react";
@@ -336,7 +337,7 @@ export default function AdminSettingsClient({ initialSettings }: AdminSettingsCl
   };
 
   return (
-    <div className="max-w-4xl space-y-6">
+    <ReadyFieldset className="max-w-4xl space-y-6">
       <div className="flex items-center justify-between">
         <h1 className="enter flex items-center gap-3 text-2xl font-bold">
           <Settings className="h-6 w-6 text-link" />
@@ -924,6 +925,6 @@ export default function AdminSettingsClient({ initialSettings }: AdminSettingsCl
           </Card>
         </TabsContent>
       </Tabs>
-    </div>
+    </ReadyFieldset>
   );
 }
