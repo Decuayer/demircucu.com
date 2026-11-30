@@ -494,7 +494,11 @@ uzak branch silindi (hepsi `main`'deydi).
   düşüyor, `stripGreeting` içindeki `toLocaleLowerCase` geçersiz dil koduyla `RangeError` verip 500
   dönüyordu (prod'da da: `www.demircucu.com/favicon.ico` → 500, her tarayıcı ziyaretinde).
   `seoContext` artık bilinmeyen dilde `notFound()` (404); smoke testli. Ayrıca ana sayfa ızgara
-  testi akış yarışına karşı tek geçişte ölçüyor.
+  testi akış yarışına karşı tek geçişte ölçüyor. CI'daki ilk iki çalıştırma: Accessibility
+  100, Best Practices 96, SEO 66 (aynı neden); performans gürültülü (aynı sayfanın üç ölçümünde LCP
+  1,2–4,3 sn, bir çalıştırmada blog CLS 0,253, sonrakinde 0). Ölçümden önce her sayfa iki kez
+  istenerek sunucu önbelleği ısıtılıyor; `upload-artifact` gizli `.lighthouseci/` klasörünü
+  `include-hidden-files: true` ile yüklüyor. Zorunlu yapma önerisi birkaç çalıştırmadan sonra.
 
 ## 3. Dokümandan sapmalar (onaylandı veya bu fazda raporlandı)
 
