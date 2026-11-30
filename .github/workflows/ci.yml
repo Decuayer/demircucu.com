@@ -37,8 +37,8 @@ jobs:
       DATABASE_URL: postgresql://postgres:postgres@localhost:54329/postgres
       SHADOW_DATABASE_URL: postgresql://postgres:postgres@localhost:54329/demircucu_shadow
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -58,8 +58,8 @@ jobs:
     name: Unit tests
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -81,8 +81,8 @@ jobs:
     env:
       TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:54329/demircucu_test
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -103,7 +103,7 @@ jobs:
               ...["lines", "statements", "functions", "branches"].map(row), ""].join("\n");
             fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, md);
           '
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: coverage
@@ -125,8 +125,8 @@ jobs:
     env:
       ADMIN_DATABASE_URL: postgresql://postgres:postgres@localhost:54329/demircucu_dev
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -171,8 +171,8 @@ jobs:
       # above them before anything opens connections.
       - name: Keep ephemeral ports away from the Supabase ports
         run: sudo sysctl -w net.ipv4.ip_local_port_range="60000 65000"
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -193,7 +193,7 @@ jobs:
       - name: Lighthouse (report only)
         continue-on-error: true
         run: npm run lighthouse
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: lighthouse
@@ -202,7 +202,7 @@ jobs:
           include-hidden-files: true
           if-no-files-found: ignore
           retention-days: 14
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: playwright-report
