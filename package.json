@@ -36,6 +36,7 @@
     "test:supabase": "vitest run --project supabase",
     "e2e:prepare": "tsx scripts/e2e-prepare.ts",
     "e2e:build": "tsx scripts/e2e-build.ts",
+    "lighthouse": "tsx scripts/lighthouse.ts",
     "db:migrate:staging": "tsx scripts/migrate-staging.ts"
   },
   "dependencies": {
@@ -98,6 +99,7 @@
     "@axe-core/playwright": "^4.14.1",
     "@commitlint/cli": "^21.2.4",
     "@commitlint/config-conventional": "^21.2.4",
+    "@lhci/cli": "0.16.1",
     "@playwright/test": "^1.65.1",
     "@tailwindcss/postcss": "^4",
     "@testing-library/dom": "^10.4.2",

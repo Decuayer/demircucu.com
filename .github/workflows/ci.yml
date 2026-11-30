@@ -173,6 +173,18 @@ jobs:
       # WebKit for the Safari and iPhone projects (smoke and the accessibility gate).
       - run: npx playwright install --with-deps chromium webkit
       - run: npm run test:e2e
+      # Lighthouse, report only (decision 2b): five pages, mobile, median of three runs. It never
+      # fails the job; the scores go to the job summary and the reports to an artifact.
+      - name: Lighthouse (report only)
+        continue-on-error: true
+        run: npm run lighthouse
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lighthouse
+          path: .lighthouseci/
+          if-no-files-found: ignore
+          retention-days: 14
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
