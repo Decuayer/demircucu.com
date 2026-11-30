@@ -239,6 +239,15 @@ rehype-parse, rehype-sanitize, rehype-stringify, unist-util-visit; next-intl 4.1
 
 No new findings from the Phase 2 dependencies.
 
+Re-checked 2026-11-30 (phase 9): the same three advisories and nothing new. `npm audit` counts 9
+entries (3 high, 6 moderate) because it lists every package on each path (`prisma`,
+`@prisma/config`, `effect`; `@tailwindcss/typography`, `postcss-selector-parser`; `shadcn`,
+`ts-morph`, `@ts-morph/common`, `minimatch`). Since phase 9 every pull request also runs
+dependency review (`.github/workflows/security.yml`): a change that adds a dependency with a
+high or critical advisory fails. Dependabot (`.github/dependabot.yml`) proposes weekly grouped
+updates; its alerts and security updates are switched on by the maintainer
+(`docs/branch-protection.md`).
+
 ### Rationale
 
 - **`effect`.** Only a dependency of the Prisma CLI configuration loader; not imported by
@@ -257,6 +266,10 @@ that reaches the production server bundle is fixed, not accepted.
 
 gitleaks v8.28.0 over the full history (38 commits, 2026-11-24): no leaks. Local Supabase test keys
 are read from `supabase status` at runtime and never committed.
+
+Again on 2026-11-30 (gitleaks v8.28.0, 197 commits): no leaks. Since phase 9 the same scan runs on
+every pull request and push to `main` (`.github/workflows/security.yml`, redacted output), next
+to GitHub's secret scanning and push protection.
 
 ## Operational safeguards
 

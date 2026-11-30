@@ -93,6 +93,7 @@ jobs:
       - name: Coverage summary
         if: always()
         run: |
+          # shellcheck disable=SC2016 # the script is JavaScript; its ${} are template literals
           node -e '
             const fs = require("node:fs");
             if (!fs.existsSync("coverage/coverage-summary.json")) process.exit(0);

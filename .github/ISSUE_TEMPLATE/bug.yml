@@ -1,0 +1,30 @@
+name: Hata
+description: Sitede veya admin panelinde beklenmeyen bir davranış
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: Ne oldu?
+      description: Gördüğün davranış ve beklediğin davranış.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Nasıl tekrarlanır?
+      placeholder: |
+        1. /tr/blog sayfasını aç
+        2. ...
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Sayfa / ortam
+      description: Adres, tarayıcı ve cihaz (ör. Safari 26, iPhone; Production veya Preview).
+  - type: markdown
+    attributes:
+      value: >-
+        Güvenlik açıklarını burada bildirme: depo sayfasındaki Security sekmesinden
+        "Report a vulnerability" ile gizli bildir.
