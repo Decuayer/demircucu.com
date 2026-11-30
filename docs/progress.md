@@ -600,6 +600,11 @@ görüntüleri), PR 3 LICENSE / SECURITY / CONTRIBUTING / CHANGELOG / `.env.exam
   (`KEEP_LOOK_WHILE_LOADING` = `disabled:opacity-100`, `lib/react/use-hydrated.ts`); her
   sayfa açılışında başlık titremez. E2E: scriptler geciktirildiğinde devre dışı, opaklık 1, sonra
   etkin ve menü açılıyor.
+- **PR 1 (`docs/architecture.md`):** genel bakış (sistem diyagramı, teknoloji tablosu), dizin
+  yapısı, veri modeli (ER diyagramı, model grupları, RLS ve bağlantı havuzu), render ve önbellek
+  (PPR, `use cache` etiketleri), kimlik doğrulama ve yetki, GitHub senkronu, medya yükleme, analitik
+  ve teslim akışı; 7 Mermaid diyagramı kurulu `mermaid` ile ayrıştırılarak doğrulandı. Ayrıntılar
+  konu belgelerine bağlantılı.
 
 ## 3. Dokümandan sapmalar (onaylandı veya bu fazda raporlandı)
 
