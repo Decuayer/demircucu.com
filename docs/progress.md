@@ -504,7 +504,11 @@ uzak branch silindi (hepsi `main`'deydi).
   Ubuntu'da Arial yok, yedek başka fonta düşüyor ve Geist gelince uzun makale yeniden diziliyor
   (Mac'te Arial olduğu için fontlar geciktirilse de yerelde 0,002). Arial'sız Android/Linux
   cihazlarda gerçek kullanıcıda da olabilir. Font görüntüleme bir tasarım kararı olduğundan
-  düzeltme kullanıcıya seçenekli sunuldu. Zorunlu yapma önerisi bundan sonra.
+  kullanıcı seçenek 1'i seçti: Geist Sans ve Mono `display: "optional"` (font ilk ~100 ms'de
+  hazır değilse o görüntülemede sistem fontu kalır, kayma olmaz). Zorunlu yapma önerisi birkaç CI
+  ölçümünden sonra. Hidrasyon öncesi GET sızıntısı için prod salt okunur kontrol: `PageView`,
+  `OutboundClick`, `DailyStat` metin sütunlarında query string veya form alanı içeren kayıt 0
+  (`docs/security-review.md`); analitik yalnızca query'siz yolu ve host'ları saklıyor.
 
 ## 3. Dokümandan sapmalar (onaylandı veya bu fazda raporlandı)
 
