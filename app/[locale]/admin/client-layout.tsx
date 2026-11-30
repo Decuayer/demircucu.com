@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { useHydrated } from "@/lib/react/use-hydrated";
 
 const adminNavItems = [
   { href: "/admin", key: "dashboard", icon: LayoutDashboard },
@@ -91,10 +92,15 @@ function MobileAdminBar() {
   const t = useTranslations("admin");
   const [open, setOpen] = useState(false);
   const active = activeAdminItem(usePathname());
+  // A tap before the page is interactive would be lost; disabled until then, like the admin forms.
+  const hydrated = useHydrated();
   return (
     <div className="sticky top-16 z-40 flex items-center gap-3 border-b border-border bg-background/95 px-4 py-2 backdrop-blur md:hidden">
       <Sheet open={open} onOpenChange={setOpen}>
-        <SheetTrigger render={<Button variant="outline" size="sm" className="gap-2" />}>
+        <SheetTrigger
+          disabled={!hydrated}
+          render={<Button variant="outline" size="sm" className="gap-2" />}
+        >
           <Menu aria-hidden className="h-4 w-4" />
           {t("adminNav")}
         </SheetTrigger>

@@ -586,6 +586,15 @@ görüntüleri), PR 3 LICENSE / SECURITY / CONTRIBUTING / CHANGELOG / `.env.exam
   coverage, `lib/rate-limit` `prune()`'unun %1 olasılıkla çalışmasına bağlıydı (ratchet şanslı bir
   ölçüme oturmuştu; prune artık testte zorla çalıştırılıyor); Shiki'nin yeni sürümü WASM'ı
   `Blob.stream()` ile yüklüyor, jsdom'da yok: README render testi Node ortamında.
+- **minimatch (#52):** Dependabot'un #43'ü #51'in yapılandırma değişikliğiyle güncellenemez oldu;
+  kullanıcı kapatınca Dependabot o sürümü yok saydı. `shadcn` 4.23.1 elle yükseltildi (minimatch
+  11.0.10); ESLint major'ları yok sayılıyor. Kural: Dependabot PR'ı kapatılmadan önce yok sayma
+  etkisi kullanıcıya söylenir, yerine `@dependabot recreate` önerilir.
+- **Admin menü düğmesi (`fix/admin-menu-ready`):** `main`'de (#44 sonrası) `admin-mobile` testi bir
+  kez düştü: hidrasyondan önceki dokunuş kayboluyor. Düğme hazır olana kadar devre dışı (admin
+  formları gibi), E2E testli; axe ölçümü düğme etkinleşip geçişi bitince. Public başlıktaki mobil
+  menü, kullanıcı menüsü ve tema düğmesi de aynı türden; görsel etkisi nedeniyle kullanıcıya
+  soruldu.
 
 ## 3. Dokümandan sapmalar (onaylandı veya bu fazda raporlandı)
 
