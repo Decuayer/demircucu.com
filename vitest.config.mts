@@ -7,9 +7,25 @@ import react from "@vitejs/plugin-react";
  * Client UI ("use client" components) is left out of coverage (decision 1a): E2E covers it in a
  * real browser, and jsdom numbers for it would be noise. A leading comment may come first.
  */
-const CLIENT_DIRECTIVE = /^\s*(?:(?:\/\/[^\n]*\n|\/\*[\s\S]*?\*\/)\s*)*["']use client["']/;
+function isClientModule(source: string): boolean {
+  // Skips leading comments with plain string scanning (a regular expression for this backtracks
+  // badly on unusual input), then looks for the directive.
+  let rest = source.trimStart();
+  for (;;) {
+    if (rest.startsWith("//")) {
+      const end = rest.indexOf("\n");
+      rest = end < 0 ? "" : rest.slice(end + 1).trimStart();
+    } else if (rest.startsWith("/*")) {
+      const end = rest.indexOf("*/");
+      if (end < 0) return false;
+      rest = rest.slice(end + 2).trimStart();
+    } else {
+      return rest.startsWith('"use client"') || rest.startsWith("'use client'");
+    }
+  }
+}
 const clientComponents = globSync("components/**/*.{ts,tsx}").filter((file) =>
-  CLIENT_DIRECTIVE.test(readFileSync(file, "utf8")),
+  isClientModule(readFileSync(file, "utf8")),
 );
 
 export default defineConfig({

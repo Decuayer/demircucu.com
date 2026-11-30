@@ -5,7 +5,7 @@
  * GitHub Actions job summary when it runs there). Never fails on scores: budgets are warnings.
  */
 import { execFileSync, spawn } from "node:child_process";
-import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const PORT = 3100;
@@ -104,7 +104,8 @@ async function main() {
     writeFileSync(join(".lighthouseci", "summary.md"), markdown);
     console.log(`\n${markdown}`);
     const stepSummary = process.env.GITHUB_STEP_SUMMARY;
-    if (stepSummary && existsSync(stepSummary)) appendFileSync(stepSummary, markdown);
+    // Appended without checking first: Actions creates the file, and append creates it otherwise.
+    if (stepSummary) appendFileSync(stepSummary, markdown);
   } finally {
     server.kill("SIGTERM");
   }
