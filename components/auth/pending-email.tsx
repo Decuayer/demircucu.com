@@ -1,5 +1,6 @@
 "use client";
 
+import { ReadyFieldset } from "@/components/ready-fieldset";
 import { useState, useSyncExternalStore, useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Mail } from "lucide-react";
@@ -45,17 +46,19 @@ export function ResendConfirmationForm() {
     <>
       {message && <FormAlert tone={message.tone}>{message.text}</FormAlert>}
       <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-        <IconField
-          key={storedEmail}
-          id="email"
-          label={t("email")}
-          icon={Mail}
-          type="email"
-          autoComplete="email"
-          defaultValue={storedEmail}
-          required
-        />
-        <SubmitButton pending={pending}>{t("resendConfirmation")}</SubmitButton>
+        <ReadyFieldset className="space-y-4">
+          <IconField
+            key={storedEmail}
+            id="email"
+            label={t("email")}
+            icon={Mail}
+            type="email"
+            autoComplete="email"
+            defaultValue={storedEmail}
+            required
+          />
+          <SubmitButton pending={pending}>{t("resendConfirmation")}</SubmitButton>
+        </ReadyFieldset>
       </form>
     </>
   );

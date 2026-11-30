@@ -1,4 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
+import { waitForReady } from "./helpers/ready";
 import { expect, test, type Page } from "@playwright/test";
 import { ADMIN_STATE } from "./helpers/admin-session";
 
@@ -30,6 +31,7 @@ for (const [name, viewport] of [
     const back = banner(page).getByTestId("back-to-site");
     await expect(back).toHaveText("Siteye dön");
 
+    await waitForReady(page);
     const result = await new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
       .analyze();

@@ -1,5 +1,6 @@
 "use client";
 
+import { ReadyFieldset } from "@/components/ready-fieldset";
 import { formatDate } from "@/lib/format-date";
 import { useTranslations } from "next-intl";
 import { readingMinutes } from "@/lib/reading-time";
@@ -246,21 +247,23 @@ export default function BlogDetailClient({
                   </>
                 ) : (
                   <form onSubmit={handleCommentSubmit} className="space-y-4">
-                    <Textarea
-                      name="content"
-                      placeholder={t("writeComment")}
-                      className="resize-none bg-accent/30"
-                      rows={3}
-                      maxLength={2000}
-                      required
-                    />
-                    <Button
-                      type="submit"
-                      disabled={isPending}
-                      className="border-0 bg-primary text-primary-foreground"
-                    >
-                      {isPending ? t("submitting") : t("submitComment")}
-                    </Button>
+                    <ReadyFieldset className="space-y-4">
+                      <Textarea
+                        name="content"
+                        placeholder={t("writeComment")}
+                        className="resize-none bg-accent/30"
+                        rows={3}
+                        maxLength={2000}
+                        required
+                      />
+                      <Button
+                        type="submit"
+                        disabled={isPending}
+                        className="border-0 bg-primary text-primary-foreground"
+                      >
+                        {isPending ? t("submitting") : t("submitComment")}
+                      </Button>
+                    </ReadyFieldset>
                   </form>
                 )}
               </CardContent>

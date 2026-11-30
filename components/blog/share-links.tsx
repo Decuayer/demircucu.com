@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { Check, Link2, Share2 } from "lucide-react";
 import { LinkedinIcon, TwitterIcon } from "@/components/icons";
 import { shareLinks } from "@/lib/blog/share";
+import { useHydrated } from "@/lib/react/use-hydrated";
 import { cn } from "@/lib/utils";
 
 const noSubscribe = () => () => {};
@@ -30,6 +31,7 @@ export function ShareLinks({
   const [copied, setCopied] = useState<"ok" | "failed" | null>(null);
   const canShare = useSyncExternalStore(noSubscribe, nativeShareAvailable, () => false);
   const links = shareLinks(url, title);
+  const hydrated = useHydrated();
 
   useEffect(() => {
     if (!copied) return;
@@ -74,7 +76,16 @@ export function ShareLinks({
       >
         <LinkedinIcon aria-hidden className="h-4 w-4" />
       </a>
-      <button type="button" onClick={copy} aria-label={t("copyLink")} className={item}>
+      {/* Disabled until the page is interactive: a click before that would be lost silently. The
+          X and LinkedIn links work without JavaScript; the native share button only renders
+          in the browser. */}
+      <button
+        type="button"
+        onClick={copy}
+        disabled={!hydrated}
+        aria-label={t("copyLink")}
+        className={cn(item, "disabled:cursor-default disabled:opacity-50")}
+      >
         {copied === "ok" ? (
           <Check aria-hidden className="h-4 w-4 text-success" />
         ) : (

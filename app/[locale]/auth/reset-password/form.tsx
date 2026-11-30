@@ -1,5 +1,6 @@
 "use client";
 
+import { ReadyFieldset } from "@/components/ready-fieldset";
 import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { Lock } from "lucide-react";
@@ -57,29 +58,31 @@ export function ResetPasswordForm() {
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-          <IconField
-            id="password"
-            label={t("newPassword")}
-            icon={Lock}
-            type="password"
-            autoComplete="new-password"
-            minLength={PASSWORD_MIN_LENGTH}
-            required
-            error={fieldError("password")}
-          />
-          <p className="text-xs text-muted-foreground">
-            {t("passwordRequirements", { min: PASSWORD_MIN_LENGTH })}
-          </p>
-          <IconField
-            id="confirmPassword"
-            label={t("confirmPassword")}
-            icon={Lock}
-            type="password"
-            autoComplete="new-password"
-            required
-            error={fieldError("confirmPassword")}
-          />
-          <SubmitButton pending={pending}>{t("savePassword")}</SubmitButton>
+          <ReadyFieldset className="space-y-4">
+            <IconField
+              id="password"
+              label={t("newPassword")}
+              icon={Lock}
+              type="password"
+              autoComplete="new-password"
+              minLength={PASSWORD_MIN_LENGTH}
+              required
+              error={fieldError("password")}
+            />
+            <p className="text-xs text-muted-foreground">
+              {t("passwordRequirements", { min: PASSWORD_MIN_LENGTH })}
+            </p>
+            <IconField
+              id="confirmPassword"
+              label={t("confirmPassword")}
+              icon={Lock}
+              type="password"
+              autoComplete="new-password"
+              required
+              error={fieldError("confirmPassword")}
+            />
+            <SubmitButton pending={pending}>{t("savePassword")}</SubmitButton>
+          </ReadyFieldset>
         </form>
       )}
     </>

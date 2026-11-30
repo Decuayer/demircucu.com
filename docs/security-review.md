@@ -188,6 +188,15 @@ PUBLIC` (no-op on production, whose ACL is already owner-only); `ALTER DEFAULT P
 
 ## Other changes and findings
 
+- **Forms submitted before hydration (phase 9, 2026-11-30).** Forms that only had an `onSubmit`
+  handler fell back to a native GET when sent before React took the page over (slow connection,
+  scripts still loading). Measured with delayed scripts: the contact form put the visitor's name,
+  e-mail and message in the address bar (`/tr/contact?name=…&email=…&message=…`), i.e. in browser
+  history and request logs, and nothing was sent; the profile page's password form would do the
+  same with the new password. Sign-in and registration fields have no `name` and leaked nothing.
+  Fix: every such form is wrapped in `components/ready-fieldset.tsx`, disabled until the page is
+  interactive (`lib/react/use-hydrated.ts`), so it cannot be typed in or submitted before; tested
+  in `e2e/hydration.spec.ts` (the URL stays clean).
 - **Tag editing bug (pre-existing).** The tag selector derives slugs from names (`Next.js` ->
   `next-js`), missed the existing `nextjs` tag and then failed on the unique name: editing tagged
   content returned an error. The server now matches existing tags by slug or name

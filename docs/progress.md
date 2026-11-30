@@ -1,6 +1,6 @@
 # İlerleme Notları (devir notu)
 
-Son güncelleme: 2026-11-30 (Faz 9: #33–#37 merge; PR 6 tarayıcılar ve a11y kapısı açık). Görev dokümanı: `docs/claude-code-task.md`
+Son güncelleme: 2026-11-30 (Faz 9: #33–#38 merge; hidrasyon PR'ı açık, sonra PR 7). Görev dokümanı: `docs/claude-code-task.md`
 (gitignored). Bu dosya oturumlar arası devir içindir. Secret değeri **içermez**; sadece hangi
 dosyada veya ortamda olduklarını belirtir.
 
@@ -465,7 +465,22 @@ uzak branch silindi (hepsi `main`'deydi).
   her zaman, yerelde yalnızca `E2E_WEBKIT=1` ile: Playwright 1.65'in WebKit'i macOS 26.0.1'de
   açılırken segfault veriyor (yeniden kurulum düzeltmedi). Hidrasyondan önce yapılan tıklamalar
   gerçek kullanıcıda da kayboluyor (JS geciktirilerek ölçüldü: "Linki kopyala"); çözüm önerisi
-  kullanıcıya sunuldu.
+  kullanıcıya sunuldu. #38 merge (2026-11-30); CI'da WebKit `upgrade-insecure-requests` yönergesini
+  `localhost`'a da uyguladığı için E2E sitesi Safari'de script ve stilsiz açılıyordu: `http://` adreste
+  yönerge artık gönderilmiyor.
+- **Ara PR (`fix/hydration-ready`, kullanıcı kararı (a)):** `lib/react/use-hydrated.ts`
+  (`useSyncExternalStore`: sunucu HTML'inde ve hidrasyon sırasında `false`) ve
+  `components/ready-fieldset.tsx` (hazır olana kadar `disabled` + `aria-busy`; varsayılan
+  `display: contents`, `space-y-*` kullanan formlar sınıfı fieldset'e verir). "Linki kopyala"
+  hazır olana kadar devre dışı ("Paylaş…" zaten yalnızca tarayıcıda çiziliyor). Kapsam, ölçümle
+  bulunan risk nedeniyle kullanıcı listesinden geniş: tüm `onSubmit` formları (iletişim, giriş,
+  kayıt, şifre, e-posta bekleme, yorum, profil, admin blog/proje/deneyim) ve Ayarlar. JS'siz
+  gönderimde iletişim formu ad/e-posta/mesajı adres çubuğuna yazıyordu (profil şifre formu da
+  yazardı); `docs/security-review.md`. Etiket editörü yalnızca tıklamayla açıldığı için
+  sarılmadı. Testlerdeki hidrasyon `toPass` geçici çözümleri kaldırıldı (akış yarışları için olanlar
+  kaldı). axe denetimleri formların hazır olmasını ve süren CSS geçişlerinin bitmesini bekliyor
+  (`e2e/helpers/ready.ts`); testler `reducedMotion: "reduce"` ile çalışıyor (site giriş
+  animasyonlarını kapatır; yarıda kalan saydamlık yanlış kontrast hatası veriyordu).
 
 ## 3. Dokümandan sapmalar (onaylandı veya bu fazda raporlandı)
 

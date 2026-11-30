@@ -1,4 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
+import { waitForReady } from "./helpers/ready";
 import { expect, test, type Page } from "@playwright/test";
 import { sql } from "./helpers/supabase";
 
@@ -65,6 +66,7 @@ for (const scheme of ["light", "dark"] as const) {
       if (github) paths.push(`/tr/projects/${github.slug}`);
       for (const path of paths) {
         await page.goto(path);
+        await waitForReady(page);
         const result = await new AxeBuilder({ page })
           .withRules(["color-contrast", "heading-order"])
           .analyze();

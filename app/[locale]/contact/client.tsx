@@ -1,5 +1,6 @@
 "use client";
 
+import { ReadyFieldset } from "@/components/ready-fieldset";
 import { useActionErrorMessage } from "@/lib/actions/use-action-error";
 import type { PublicSiteSettings } from "@/lib/types/content";
 import { useTranslations } from "next-intl";
@@ -107,74 +108,79 @@ export default function ContactClient({ settings }: ContactClientProps) {
           <Card className="border-border/50 bg-card/50">
             <CardContent className="p-6 md:p-8">
               <form onSubmit={handleSubmit} className="space-y-6">
-                {/* Honeypot: invisible to people and screen readers, filled by naive bots. */}
-                <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
-                  <label htmlFor="contact-website">Website</label>
-                  <input
-                    id="contact-website"
-                    name="website"
-                    type="text"
-                    tabIndex={-1}
-                    autoComplete="off"
-                  />
-                </div>
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <ReadyFieldset className="space-y-6">
+                  {/* Honeypot: invisible to people and screen readers, filled by naive bots. */}
+                  <div
+                    aria-hidden="true"
+                    className="absolute -left-[9999px] h-0 w-0 overflow-hidden"
+                  >
+                    <label htmlFor="contact-website">Website</label>
+                    <input
+                      id="contact-website"
+                      name="website"
+                      type="text"
+                      tabIndex={-1}
+                      autoComplete="off"
+                    />
+                  </div>
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div className="space-y-2">
+                      <Label htmlFor="name">{t("name")}</Label>
+                      <Input
+                        id="name"
+                        name="name"
+                        required
+                        className="bg-accent/30"
+                        placeholder={t("namePlaceholder")}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="email">{t("email")}</Label>
+                      <Input
+                        id="email"
+                        name="email"
+                        type="email"
+                        required
+                        className="bg-accent/30"
+                        placeholder={t("emailPlaceholder")}
+                      />
+                    </div>
+                  </div>
                   <div className="space-y-2">
-                    <Label htmlFor="name">{t("name")}</Label>
+                    <Label htmlFor="subject">{t("subject")}</Label>
                     <Input
-                      id="name"
-                      name="name"
-                      required
+                      id="subject"
+                      name="subject"
                       className="bg-accent/30"
-                      placeholder={t("namePlaceholder")}
+                      placeholder={t("subjectPlaceholder")}
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="email">{t("email")}</Label>
-                    <Input
-                      id="email"
-                      name="email"
-                      type="email"
+                    <Label htmlFor="message">{t("message")}</Label>
+                    <Textarea
+                      id="message"
+                      name="message"
                       required
-                      className="bg-accent/30"
-                      placeholder={t("emailPlaceholder")}
+                      rows={6}
+                      className="resize-none bg-accent/30"
+                      placeholder={t("messagePlaceholder")}
                     />
                   </div>
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="subject">{t("subject")}</Label>
-                  <Input
-                    id="subject"
-                    name="subject"
-                    className="bg-accent/30"
-                    placeholder={t("subjectPlaceholder")}
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="message">{t("message")}</Label>
-                  <Textarea
-                    id="message"
-                    name="message"
-                    required
-                    rows={6}
-                    className="resize-none bg-accent/30"
-                    placeholder={t("messagePlaceholder")}
-                  />
-                </div>
-                <Button
-                  type="submit"
-                  disabled={loading}
-                  className="w-full border-0 bg-primary text-primary-foreground"
-                >
-                  {loading ? (
-                    <span className="animate-pulse">{t("sending")}</span>
-                  ) : (
-                    <>
-                      <Send className="mr-2 h-4 w-4" />
-                      {t("send")}
-                    </>
-                  )}
-                </Button>
+                  <Button
+                    type="submit"
+                    disabled={loading}
+                    className="w-full border-0 bg-primary text-primary-foreground"
+                  >
+                    {loading ? (
+                      <span className="animate-pulse">{t("sending")}</span>
+                    ) : (
+                      <>
+                        <Send className="mr-2 h-4 w-4" />
+                        {t("send")}
+                      </>
+                    )}
+                  </Button>
+                </ReadyFieldset>
               </form>
             </CardContent>
           </Card>

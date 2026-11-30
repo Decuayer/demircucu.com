@@ -1,5 +1,6 @@
 "use client";
 
+import { ReadyFieldset } from "@/components/ready-fieldset";
 import { useState, useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
@@ -40,33 +41,35 @@ export function LoginForm() {
     <>
       {error && <FormAlert tone="error">{error}</FormAlert>}
       <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-        <IconField
-          id="email"
-          label={t("email")}
-          icon={Mail}
-          type="email"
-          autoComplete="email"
-          required
-          placeholder="john@example.com"
-        />
-        <IconField
-          id="password"
-          label={t("password")}
-          icon={Lock}
-          type="password"
-          autoComplete="current-password"
-          required
-          placeholder="••••••••"
-        />
-        <div className="text-right">
-          <Link
-            href="/auth/forgot-password"
-            className="text-xs text-muted-foreground transition-colors hover:text-link"
-          >
-            {t("forgotPassword")}
-          </Link>
-        </div>
-        <SubmitButton pending={pending}>{t("loginButton")}</SubmitButton>
+        <ReadyFieldset className="space-y-4">
+          <IconField
+            id="email"
+            label={t("email")}
+            icon={Mail}
+            type="email"
+            autoComplete="email"
+            required
+            placeholder="john@example.com"
+          />
+          <IconField
+            id="password"
+            label={t("password")}
+            icon={Lock}
+            type="password"
+            autoComplete="current-password"
+            required
+            placeholder="••••••••"
+          />
+          <div className="text-right">
+            <Link
+              href="/auth/forgot-password"
+              className="text-xs text-muted-foreground transition-colors hover:text-link"
+            >
+              {t("forgotPassword")}
+            </Link>
+          </div>
+          <SubmitButton pending={pending}>{t("loginButton")}</SubmitButton>
+        </ReadyFieldset>
       </form>
       <div className="text-center text-sm text-muted-foreground">
         {t("noAccount")}{" "}

@@ -1,4 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
+import { waitForReady } from "./helpers/ready";
 import { expect, test, type Page } from "@playwright/test";
 import { sql } from "./helpers/supabase";
 import { ADMIN_STATE } from "./helpers/admin-session";
@@ -24,6 +25,7 @@ const FIXED_RULES = [
 ];
 
 async function violations(page: Page) {
+  await waitForReady(page);
   const result = await new AxeBuilder({ page }).withRules(FIXED_RULES).analyze();
   return result.violations.map(
     (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`,

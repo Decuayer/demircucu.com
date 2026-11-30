@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { sql } from "./helpers/supabase";
 import { ADMIN_STATE } from "./helpers/admin-session";
 
@@ -30,17 +30,6 @@ async function openPostForm(page: Page) {
   return title;
 }
 
-/**
- * The first edit after a page load: a value typed before React takes the page over is lost and
- * the form never turns dirty (seen on slower CI machines), so type again until the badge shows.
- */
-async function editUntilDirty(page: Page, field: Locator, value: string) {
-  await expect(async () => {
-    await field.fill(value);
-    await expect(page.getByTestId("unsaved-badge")).toBeVisible({ timeout: 1_000 });
-  }).toPass({ timeout: 15_000 });
-}
-
 const sidebar = (page: Page) => page.getByRole("navigation", { name: "Admin menüsü" });
 const dialog = (page: Page) => page.getByRole("alertdialog");
 
@@ -60,7 +49,7 @@ test("a changed form asks before a link or its cancel, and staying keeps the val
 }) => {
   await openAdmin(page);
   const title = await openPostForm(page);
-  await editUntilDirty(page, title, "Hello World, edited");
+  await title.fill("Hello World, edited");
   await expect(page.getByTestId("unsaved-badge")).toHaveText("Kaydedilmemiş değişiklikler");
 
   // Changing it back makes the form clean again.
@@ -104,7 +93,7 @@ test("a changed form asks before a link or its cancel, and staying keeps the val
 test("reloading or closing a changed form gets the browser's prompt", async ({ page }) => {
   await openAdmin(page);
   const title = await openPostForm(page);
-  await editUntilDirty(page, title, "Hello World, edited");
+  await title.fill("Hello World, edited");
   const prompt = page.waitForEvent("dialog");
   await page.close({ runBeforeUnload: true });
   const shown = await prompt;
@@ -115,7 +104,7 @@ test("reloading or closing a changed form gets the browser's prompt", async ({ p
 test("the back button leaves, and the form still has the values on return", async ({ page }) => {
   await openAdmin(page);
   const title = await openPostForm(page);
-  await editUntilDirty(page, title, "Hello World, kept");
+  await title.fill("Hello World, kept");
   await page.goBack();
   await expect(page).toHaveURL(/\/tr\/admin\/blog$/);
   await page.goForward();
@@ -132,7 +121,7 @@ test("saving settings clears the warning", async ({ page }) => {
   try {
     await page.goto("/tr/admin/settings");
     const field = page.getByLabel("Footer Açıklama (EN)");
-    await editUntilDirty(page, field, `E2E footer ${Date.now()}`);
+    await field.fill(`E2E footer ${Date.now()}`);
     await expect(page.getByTestId("unsaved-badge")).toBeVisible();
     await page.getByRole("button", { name: "Kaydet" }).click();
     await expect(page.getByText("Ayarlar başarıyla kaydedildi!")).toBeVisible();
@@ -158,7 +147,7 @@ test("the tag editor asks before another tag replaces its changes", async ({ pag
       page.locator("li").filter({ hasText: name }).getByRole("button").first().click();
     await pick("TypeScript");
     const description = page.getByLabel("Açıklama (EN)");
-    await editUntilDirty(page, description, "Typed JavaScript (E2E)");
+    await description.fill("Typed JavaScript (E2E)");
     await expect(page.getByTestId("unsaved-badge")).toBeVisible();
 
     await pick("Python");
@@ -184,4 +173,23 @@ test("the tag editor asks before another tag replaces its changes", async ({ pag
       before?.descriptionEn ?? null,
     ]);
   }
+});
+
+test("admin form fields are disabled until the form is interactive", async ({ page, context }) => {
+  // Scripts held back, as on a slow connection: a value typed before React takes the form over
+  // would not reach its state (nor the unsaved-changes guard).
+  await context.route(/\/_next\/static\/chunks\/.*\.js/, async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 3_000));
+    await route.continue();
+  });
+  const [post] = await sql<{ id: string }>(
+    `SELECT id FROM public."BlogPost" WHERE slug = 'hello-world'`,
+  );
+  await page.goto(`/tr/admin/blog/${post!.id}/edit`, { waitUntil: "commit" });
+  const title = page.getByLabel("Yazı Başlığı (EN) *");
+  await expect(title).toBeVisible({ timeout: 30_000 });
+  await expect(title).toBeDisabled();
+  await expect(title).toBeEnabled({ timeout: 30_000 });
+  await title.fill("Hello World, edited");
+  await expect(page.getByTestId("unsaved-badge")).toBeVisible();
 });

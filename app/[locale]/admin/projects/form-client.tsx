@@ -1,5 +1,6 @@
 "use client";
 
+import { ReadyFieldset } from "@/components/ready-fieldset";
 import { useActionErrorMessage } from "@/lib/actions/use-action-error";
 import { useState, useTransition } from "react";
 import { useParams, useRouter } from "next/navigation";
@@ -119,208 +120,214 @@ export default function ProjectFormClient({
 
   return (
     <form onSubmit={handleSubmit} className="max-w-5xl space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">{isEdit ? t("editProject") : t("addProject")}</h1>
-        <div className="flex items-center gap-3">
-          <UnsavedBadge dirty={dirty} />
-          <Button type="button" variant="outline" onClick={() => confirmLeave(() => router.back())}>
-            {t("cancel")}
-          </Button>
-          <Button
-            type="submit"
-            disabled={isPending}
-            className="border-0 bg-primary text-primary-foreground"
-          >
-            {isPending ? t("saving") : t("save")}
-          </Button>
+      <ReadyFieldset className="space-y-6">
+        <div className="flex items-center justify-between">
+          <h1 className="text-2xl font-bold">{isEdit ? t("editProject") : t("addProject")}</h1>
+          <div className="flex items-center gap-3">
+            <UnsavedBadge dirty={dirty} />
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => confirmLeave(() => router.back())}
+            >
+              {t("cancel")}
+            </Button>
+            <Button
+              type="submit"
+              disabled={isPending}
+              className="border-0 bg-primary text-primary-foreground"
+            >
+              {isPending ? t("saving") : t("save")}
+            </Button>
+          </div>
         </div>
-      </div>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        {/* Sol Kolon: Temel Bilgiler */}
-        <div className="space-y-6 lg:col-span-2">
-          <Card className="border-border/50 bg-card/50">
-            <CardHeader>
-              <CardTitle>{t("generalInfo")}</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              {isGithub && (
-                <p className="rounded-md border border-primary/40 bg-muted p-3 text-sm text-muted-foreground">
-                  {g("overrideHint", { repo: initialData?.githubFullName ?? "" })}
-                </p>
-              )}
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+          {/* Sol Kolon: Temel Bilgiler */}
+          <div className="space-y-6 lg:col-span-2">
+            <Card className="border-border/50 bg-card/50">
+              <CardHeader>
+                <CardTitle>{t("generalInfo")}</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                {isGithub && (
+                  <p className="rounded-md border border-primary/40 bg-muted p-3 text-sm text-muted-foreground">
+                    {g("overrideHint", { repo: initialData?.githubFullName ?? "" })}
+                  </p>
+                )}
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                  <div className="space-y-2">
+                    <Label htmlFor="titleTr">
+                      {t("projectTitle")} (TR){mark}
+                    </Label>
+                    <Input
+                      id="titleTr"
+                      value={titleTr}
+                      onChange={(e) => setTitleTr(e.target.value)}
+                      required={!isGithub}
+                      placeholder={repoName}
+                      className="bg-accent/30"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="titleEn">
+                      {t("projectTitle")} (EN){mark}
+                    </Label>
+                    <Input
+                      id="titleEn"
+                      value={titleEn}
+                      onChange={(e) => setTitleEn(e.target.value)}
+                      required={!isGithub}
+                      placeholder={repoName}
+                      className="bg-accent/30"
+                    />
+                  </div>
+                </div>
+
                 <div className="space-y-2">
-                  <Label htmlFor="titleTr">
-                    {t("projectTitle")} (TR){mark}
-                  </Label>
+                  <Label htmlFor="project-field-1">{t("slug")} *</Label>
                   <Input
-                    id="titleTr"
-                    value={titleTr}
-                    onChange={(e) => setTitleTr(e.target.value)}
-                    required={!isGithub}
-                    placeholder={repoName}
+                    id="project-field-1"
+                    value={slug}
+                    onChange={(e) => setSlug(e.target.value)}
+                    required
                     className="bg-accent/30"
                   />
                 </div>
-                <div className="space-y-2">
-                  <Label htmlFor="titleEn">
-                    {t("projectTitle")} (EN){mark}
-                  </Label>
-                  <Input
-                    id="titleEn"
-                    value={titleEn}
-                    onChange={(e) => setTitleEn(e.target.value)}
-                    required={!isGithub}
-                    placeholder={repoName}
-                    className="bg-accent/30"
-                  />
-                </div>
-              </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="project-field-1">{t("slug")} *</Label>
-                <Input
-                  id="project-field-1"
-                  value={slug}
-                  onChange={(e) => setSlug(e.target.value)}
-                  required
-                  className="bg-accent/30"
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                  <div className="space-y-2">
+                    <Label htmlFor="project-field-51">
+                      {t("summary")} (TR){mark}
+                    </Label>
+                    <Textarea
+                      id="project-field-51"
+                      value={summaryTr}
+                      onChange={(e) => setSummaryTr(e.target.value)}
+                      required={!isGithub}
+                      placeholder={repoDescription}
+                      className="bg-accent/30"
+                      rows={2}
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="project-field-52">
+                      {t("summary")} (EN){mark}
+                    </Label>
+                    <Textarea
+                      id="project-field-52"
+                      value={summaryEn}
+                      onChange={(e) => setSummaryEn(e.target.value)}
+                      required={!isGithub}
+                      placeholder={repoDescription}
+                      className="bg-accent/30"
+                      rows={2}
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="project-field-2">GitHub URL</Label>
+                    <Input
+                      id="project-field-2"
+                      value={githubUrl}
+                      onChange={(e) => setGithubUrl(e.target.value)}
+                      className="bg-accent/30"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="project-field-3">{t("liveUrl")}</Label>
+                    <Input
+                      id="project-field-3"
+                      value={liveUrl}
+                      onChange={(e) => setLiveUrl(e.target.value)}
+                      className="bg-accent/30"
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <Label>{t("coverImage")}</Label>
+                  <ImageUpload value={logo} onChange={setLogo} folder="projects" />
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="border-border/50 bg-card/50">
+              <CardHeader>
+                <CardTitle>{t("description")} (TR)</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <RichTextEditor
+                  content={descriptionTr}
+                  label={`${t("description")} (TR)`}
+                  onChange={setDescriptionTr}
+                  placeholder={t("examples.projectDetailsTr")}
                 />
-              </div>
+              </CardContent>
+            </Card>
 
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                <div className="space-y-2">
-                  <Label htmlFor="project-field-51">
-                    {t("summary")} (TR){mark}
-                  </Label>
-                  <Textarea
-                    id="project-field-51"
-                    value={summaryTr}
-                    onChange={(e) => setSummaryTr(e.target.value)}
-                    required={!isGithub}
-                    placeholder={repoDescription}
-                    className="bg-accent/30"
-                    rows={2}
-                  />
+            <Card className="border-border/50 bg-card/50">
+              <CardHeader>
+                <CardTitle>{t("description")} (EN)</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <RichTextEditor
+                  content={descriptionEn}
+                  label={`${t("description")} (EN)`}
+                  onChange={setDescriptionEn}
+                  placeholder={t("examples.projectDetailsEn")}
+                />
+              </CardContent>
+            </Card>
+
+            <Card className="border-border/50 bg-card/50">
+              <CardHeader>
+                <CardTitle>
+                  {t("files")} ({t("optional")})
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <FileUploader files={files} onChange={setFiles} folder="projects" />
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Sağ Kolon: Durum ve Etiketler */}
+          <div className="space-y-6">
+            <Card className="border-border/50 bg-card/50">
+              <CardHeader>
+                <CardTitle>{t("status")}</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="flex items-center space-x-2">
+                  <Switch id="project-field-4" checked={published} onCheckedChange={setPublished} />
+                  <Label htmlFor="project-field-4">{t("published")}</Label>
                 </div>
-                <div className="space-y-2">
-                  <Label htmlFor="project-field-52">
-                    {t("summary")} (EN){mark}
-                  </Label>
-                  <Textarea
-                    id="project-field-52"
-                    value={summaryEn}
-                    onChange={(e) => setSummaryEn(e.target.value)}
-                    required={!isGithub}
-                    placeholder={repoDescription}
-                    className="bg-accent/30"
-                    rows={2}
-                  />
+                <div className="flex items-center space-x-2 pt-2">
+                  <Switch id="project-field-5" checked={featured} onCheckedChange={setFeatured} />
+                  <Label htmlFor="project-field-5">{t("featured")}</Label>
                 </div>
-              </div>
+              </CardContent>
+            </Card>
 
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="project-field-2">GitHub URL</Label>
-                  <Input
-                    id="project-field-2"
-                    value={githubUrl}
-                    onChange={(e) => setGithubUrl(e.target.value)}
-                    className="bg-accent/30"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="project-field-3">{t("liveUrl")}</Label>
-                  <Input
-                    id="project-field-3"
-                    value={liveUrl}
-                    onChange={(e) => setLiveUrl(e.target.value)}
-                    className="bg-accent/30"
-                  />
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <Label>{t("coverImage")}</Label>
-                <ImageUpload value={logo} onChange={setLogo} folder="projects" />
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="border-border/50 bg-card/50">
-            <CardHeader>
-              <CardTitle>{t("description")} (TR)</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <RichTextEditor
-                content={descriptionTr}
-                label={`${t("description")} (TR)`}
-                onChange={setDescriptionTr}
-                placeholder={t("examples.projectDetailsTr")}
-              />
-            </CardContent>
-          </Card>
-
-          <Card className="border-border/50 bg-card/50">
-            <CardHeader>
-              <CardTitle>{t("description")} (EN)</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <RichTextEditor
-                content={descriptionEn}
-                label={`${t("description")} (EN)`}
-                onChange={setDescriptionEn}
-                placeholder={t("examples.projectDetailsEn")}
-              />
-            </CardContent>
-          </Card>
-
-          <Card className="border-border/50 bg-card/50">
-            <CardHeader>
-              <CardTitle>
-                {t("files")} ({t("optional")})
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <FileUploader files={files} onChange={setFiles} folder="projects" />
-            </CardContent>
-          </Card>
+            <Card className="border-border/50 bg-card/50">
+              <CardHeader>
+                <CardTitle>{t("technologies")}</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <TagSelector
+                  options={tagOptions}
+                  onOptionsChange={setTagOptions}
+                  value={tags}
+                  onChange={setTags}
+                />
+              </CardContent>
+            </Card>
+          </div>
         </div>
-
-        {/* Sağ Kolon: Durum ve Etiketler */}
-        <div className="space-y-6">
-          <Card className="border-border/50 bg-card/50">
-            <CardHeader>
-              <CardTitle>{t("status")}</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="flex items-center space-x-2">
-                <Switch id="project-field-4" checked={published} onCheckedChange={setPublished} />
-                <Label htmlFor="project-field-4">{t("published")}</Label>
-              </div>
-              <div className="flex items-center space-x-2 pt-2">
-                <Switch id="project-field-5" checked={featured} onCheckedChange={setFeatured} />
-                <Label htmlFor="project-field-5">{t("featured")}</Label>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="border-border/50 bg-card/50">
-            <CardHeader>
-              <CardTitle>{t("technologies")}</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <TagSelector
-                options={tagOptions}
-                onOptionsChange={setTagOptions}
-                value={tags}
-                onChange={setTags}
-              />
-            </CardContent>
-          </Card>
-        </div>
-      </div>
+      </ReadyFieldset>
     </form>
   );
 }
