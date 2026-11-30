@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { ADMIN_STATE } from "./helpers/admin-session";
+import { waitForReady } from "./helpers/ready";
 
 /** Admin on phones (phase 8): the sidebar becomes a menu in a sheet. */
 
@@ -12,6 +13,21 @@ async function openAdmin(page: Page, path = "/tr/admin") {
 
 test.describe("phone", () => {
   test.use({ viewport: { width: 375, height: 812 } });
+
+  test("the menu button waits until the page is interactive", async ({ page, context }) => {
+    // Scripts held back, as on a slow connection: a tap before then would open nothing.
+    await context.route(/\/_next\/static\/chunks\/.*\.js/, async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 3_000));
+      await route.continue();
+    });
+    await page.goto("/tr/admin", { waitUntil: "commit" });
+    const menu = page.getByRole("button", { name: "Admin menüsü" });
+    await expect(menu).toBeVisible({ timeout: 30_000 });
+    await expect(menu).toBeDisabled();
+    await expect(menu).toBeEnabled({ timeout: 30_000 });
+    await menu.click();
+    await expect(page.getByRole("dialog").getByRole("navigation")).toBeVisible();
+  });
 
   test("the admin menu opens in a sheet, navigates and closes", async ({ page }) => {
     await openAdmin(page);
@@ -36,6 +52,10 @@ test.describe("phone", () => {
 
     for (const path of ["/tr/admin", "/tr/admin/projects"]) {
       await page.goto(path);
+      // Measured once the menu button is enabled and its fade-in has finished (a half-faded
+      // button reads as low contrast).
+      await expect(menu).toBeEnabled();
+      await waitForReady(page);
       const result = await new AxeBuilder({ page })
         .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
         .analyze();
