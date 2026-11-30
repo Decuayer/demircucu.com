@@ -27,10 +27,24 @@ test("the table of contents sits beside the article and follows the reader", asy
   ]);
 
   // In the free space to the right of the text column.
-  const prose = (await visible(page, "prose").boundingBox())!;
-  const box = (await toc.boundingBox())!;
-  expect(box.x).toBeGreaterThanOrEqual(prose.x + prose.width);
-  expect(box.x + box.width).toBeLessThanOrEqual(1440);
+  // Measured together in the page and polled: the streamed article can replace either element
+  // between locating and measuring them one by one.
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const shown = (selector: string) =>
+          [...document.querySelectorAll<HTMLElement>(selector)].find(
+            (node) => node.offsetParent !== null,
+          );
+        const prose = shown('[data-testid="prose"]')?.getBoundingClientRect();
+        const toc = shown('[data-testid="toc-sidebar"]')?.getBoundingClientRect();
+        if (!prose || !toc) return "not rendered";
+        return toc.x >= prose.x + prose.width && toc.x + toc.width <= 1440
+          ? "beside"
+          : `toc ${toc.x}–${toc.x + toc.width}, prose ends ${prose.x + prose.width}`;
+      }),
+    )
+    .toBe("beside");
 
   // Jumping to a heading moves it under the header and marks it as the current section.
   await toc.getByRole("link", { name: "Kod ve tablolar" }).click();
