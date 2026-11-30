@@ -57,3 +57,6 @@ links.md
 
 # Saved E2E sessions (e2e/auth.setup.ts)
 /e2e/.auth/
+
+# Lighthouse CI results (npm run lighthouse)
+/.lighthouseci/

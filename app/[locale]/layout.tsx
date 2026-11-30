@@ -15,18 +15,21 @@ import { ThemeProvider } from "@/components/theme/theme-provider";
 import { getCurrentYear, getSiteSettings } from "@/lib/data/settings";
 import { getAppUrl } from "@/lib/env/app-url";
 
-// latin-ext carries the Turkish letters (ğ, ş, ı, İ). Swap: text shows in the fallback font
-// until Geist arrives. Mono appears only in code blocks, so it is not preloaded.
+// latin-ext carries the Turkish letters (ğ, ş, ı, İ). Optional: Geist is used only if it is ready
+// within the first ~100 ms (Sans is preloaded, so usually it is); otherwise that page view keeps
+// the system font and nothing reflows. With "swap", a late Geist reflowed long articles on devices
+// without Arial, the font Next sizes its fallback to (Lighthouse CLS ~0.25 on Linux). The next
+// page view finds Geist in the cache. Mono appears only in code blocks, so it is not preloaded.
 const geistSans = Geist({
   variable: "--font-sans",
   subsets: ["latin", "latin-ext"],
-  display: "swap",
+  display: "optional",
 });
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin", "latin-ext"],
-  display: "swap",
+  display: "optional",
   preload: false,
 });
 

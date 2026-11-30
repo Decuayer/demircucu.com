@@ -197,6 +197,12 @@ PUBLIC` (no-op on production, whose ACL is already owner-only); `ALTER DEFAULT P
   Fix: every such form is wrapped in `components/ready-fieldset.tsx`, disabled until the page is
   interactive (`lib/react/use-hydrated.ts`), so it cannot be typed in or submitted before; tested
   in `e2e/hydration.spec.ts` (the URL stays clean).
+  Exposure check (2026-11-30, read only, counts only): analytics never stored such values.
+  `PageView.path` is the pathname without query or fragment (`classifyPath`, unit tested), the
+  referrer and outbound links are kept as hosts, and UTM fields come only from `utm_*`. In
+  production, 0 of 81 `PageView`, 0 of 1 `OutboundClick` and 0 of 617 `DailyStat` rows had a
+  query string, form field name or `@` in any text column. Hosting request logs (short retention)
+  are outside the database and were not checked.
 - **Tag editing bug (pre-existing).** The tag selector derives slugs from names (`Next.js` ->
   `next-js`), missed the existing `nextjs` tag and then failed on the unique name: editing tagged
   content returned an error. The server now matches existing tags by slug or name
