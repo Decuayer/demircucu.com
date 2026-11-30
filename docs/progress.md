@@ -1,6 +1,6 @@
 # İlerleme Notları (devir notu)
 
-Son güncelleme: 2026-11-30 (Faz 9: #33–#41 merge; PR 9 repo güvenliği açık). Görev dokümanı: `docs/claude-code-task.md`
+Son güncelleme: 2026-11-30 (Faz 9 kapandı: #33–#42 merge). Görev dokümanı: `docs/claude-code-task.md`
 (gitignored). Bu dosya oturumlar arası devir içindir. Secret değeri **içermez**; sadece hangi
 dosyada veya ortamda olduklarını belirtir.
 
@@ -19,7 +19,7 @@ dosyada veya ortamda olduklarını belirtir.
 | Faz 6: Görsel ve performans      | **Kapandı** (2026-11-25): PR #14, #15 merge; prod'da doğrulandı      | `feat/phase-6-images-perf`, PR #14; `docs/phase-6-close`, PR #15                |
 | Faz 7: Analitik ve dashboard     | **Kapandı** (2026-11-26): PR #16, #17 merge; prod'da doğrulandı      | `feat/phase-7-analytics`, `chore/vercel-schedules`                              |
 | Faz 8: Tasarım denetimi          | **Kapandı** (2026-11-28): 8A #18; 8B #19–#30; kapanış dokümanı #32   | `feat/phase-8-*`                                                                |
-| Faz 9: CI/CD ve kalite kapıları  | Sürüyor (2026-11-29): 9 küçük PR, sıra aşağıda                       | `feat/project-cards`, …                                                         |
+| Faz 9: CI/CD ve kalite kapıları  | **Kapandı** (2026-11-30): #33–#42 merge; kapanış özeti aşağıda       | `feat/project-cards` … `chore/repo-security`, #33–#42                           |
 | Faz 10                           | Başlamadı                                                            | —                                                                               |
 
 ## 2. Tamamlanan işler
@@ -532,6 +532,44 @@ uzak branch silindi (hepsi `main`'deydi).
   sonra "Require code scanning results", yeni kontrolleri zorunlu yapmak, Dependabot uyarıları ve
   güvenlik güncellemeleri, private vulnerability reporting.
 
+#### Faz 9 kapanışı (2026-11-30)
+
+Dokuz PR ve bir ara PR, hepsi merge: #33 proje kartı ve detayı, #34 doküman sayfası CSP, #35 public
+küçükler, #36 admin, #37 E2E kararlılığı, #38 tarayıcılar ve a11y kapısı, #39 hidrasyon (ara PR),
+#40 Lighthouse (rapor), #41 coverage, #42 repo güvenliği.
+
+- **Kalite kapıları (zorunlu, `docs/branch-protection.md`):** lint/format/typecheck/şema, unit,
+  integration + birleşik coverage (`lib` satır %89,4, genel %86,7; ratchet), build, Supabase + E2E
+  (Chromium tam paket; WebKit, mobil Chrome ve Safari'de smoke + a11y kapısı; WCAG 2.2 AA ve
+  dokunma hedefi), Vercel, dependency review, gitleaks; CodeQL "Require code scanning results"
+  (Errors, High or higher). Ruleset ve güvenlik ayarları API'den tekrar okundu.
+- **Yolda bulunan gerçek hatalar:** hidrasyon öncesi formların GET ile alanları adres çubuğuna
+  yazması (#39; prod analitiğinde iz yok); nokta içeren yollarda 500, `/favicon.ico` dahil (#40);
+  blog yazısında font kaynaklı CLS ~0,25 (#40, `display: "optional"`); WebKit'te `localhost`'ta
+  `upgrade-insecure-requests` (#38).
+- **Lighthouse:** `main`'de 2 ölçüm (#41, #42 merge): beş sayfa Performance 98–100, Accessibility
+  100, Best Practices 96, SEO 66 (yalnızca prod olmayan build'deki `is-crawlable`), LCP ~1,2 sn,
+  CLS ≤ 0,001. Zorunlu yapma önerisi ~10 `main` ölçümü birikince ayrıca sunulacak.
+- **CodeQL'in `main`'deki ilk analizi: 10 açık "high" uyarı**, hepsi Faz 9 öncesi kod (PR'da
+  yalnızca yeni uyarılar gösterildiği için #42'de görünmedi; kural yalnızca yeni uyarıları
+  engeller). İnceleme (salt okunur): `js/redos` `vitest.config.mts` (#41'in `"use client"` regex'i,
+  yalnızca repo dosyaları; düzeltilecek) ve `js/file-system-race` `scripts/lighthouse.ts`
+  (`existsSync` + `appendFileSync`; düzeltilecek); 5 × `js/incomplete-multi-character-sanitization`
+  (`lib/blog/toc.ts`, `lib/projects/readme.ts`, `lib/home/hero.ts`, `lib/media/image.ts`, deneyim
+  detayı): etiket silme yalnızca metin çıkarmak, boşluk kontrolü ve SVG koklaması için, sonuç HTML
+  olarak basılmıyor (React kaçışlı ya da boolean); 1 × `js/xss-through-dom`
+  (`readme-view.tsx`, Mermaid SVG'si `securityLevel: "strict"` + DOMPurify ile temizlenmiş); 2 ×
+  `js/user-controlled-bypass` (auth callback'te `token_hash`/`code` dalı; doğrulamayı Supabase
+  yapıyor, testli). Öneri: küçük bir PR'da gerçek olanları düzelt, kalanları gerekçeyle "False positive" olarak kapat (kullanıcı onayıyla).
+- **Dependabot ilk turu (#43–#49, açık):** #43 `minimatch` + `shadcn` (güvenlik güncellemesi), #44
+  actions, #45 üretim grubu (16 paket; CI'da 2 kırmızı), #46 geliştirme grubu, #47 `@types/node`
+  26 (çalışma zamanı Node 24; major'ı yok sayılmalı), #48 `@vitejs/plugin-react` 6, #49 ESLint 10
+  (major'lar; `eslint-config-next` uyumu kontrol edilmeli). Merge kararı kullanıcıda; inceleme
+  ayrı iş.
+- **Açık kalanlar:** admin liste tablo düzeni (5b); `app/api/track/route.ts` 2026-12-27'den sonra
+  silinecek; `app/actions/github.ts` ve `app/actions/auth.ts` coverage boşlukları; `pdf-csp` ve
+  `admin-media` aşırı paralellikte zaman aşımı (izleniyor).
+
 ## 3. Dokümandan sapmalar (onaylandı veya bu fazda raporlandı)
 
 | Sapma                                                                   | Gerekçe                                                                            |
@@ -717,8 +755,8 @@ loglarıyla doğrulanmalı (Vercel bölgesi `icn1`, Seul'e yakın).
   7. Küçükler: chip sayaçları, "En çok okunanlar", boş durumlar **çözüldü** (PR 3); 375 px
      dokunma hedefleri ölçümle doğrulandı (PR 6, `target-size`).
   8. Temizlik: `getFeaturedPosts` **silindi** (PR 3); `app/api/track/route.ts` 2026-12-27'den sonra.
-- **Faz 9:**
-  - Coverage hedefleri (lib ≥ %85, genel ≥ %70).
+- **Faz 9:** kapandı (2026-11-30), özet "Faz 9 kapanışı"nda.
+  - Coverage hedefleri (lib ≥ %85, genel ≥ %70): **aşıldı** (#41).
   - E2E kararlılığı: **çözüldü** (PR 5; paylaşılan admin oturumu, admin projesi 3 worker, olay
     tabanlı beklemeler, bulunan kararsızlıklar giderildi).
 
