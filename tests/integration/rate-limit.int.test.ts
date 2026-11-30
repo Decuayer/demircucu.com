@@ -50,6 +50,26 @@ describe("rate limiter (Postgres)", () => {
     expect((await consume(policy, "5.5.5.5")).allowed).toBe(true);
   });
 
+  it("now and then removes buckets older than the retention period", async () => {
+    // Pruning runs on about 1 % of calls; forced here so the behaviour is tested (and coverage
+    // does not depend on chance).
+    await consume(policy, "old");
+    await prisma.rateLimitBucket.update({
+      where: { key: bucketKey(policy, "old") },
+      data: { windowStart: new Date(Date.now() - 26 * 60 * 60 * 1000) },
+    });
+    await consume(policy, "recent");
+    vi.spyOn(Math, "random").mockReturnValue(0);
+    await consume(policy, "trigger");
+    vi.mocked(Math.random).mockRestore();
+    await expect
+      .poll(async () => (await prisma.rateLimitBucket.findMany({ select: { key: true } })).length)
+      .toBe(2);
+    expect(
+      await prisma.rateLimitBucket.findUnique({ where: { key: bucketKey(policy, "old") } }),
+    ).toBeNull();
+  });
+
   it("stores hashed identifiers only", async () => {
     await consume(policy, "198.51.100.23");
     const rows = await prisma.rateLimitBucket.findMany();
