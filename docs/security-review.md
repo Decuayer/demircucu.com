@@ -262,6 +262,32 @@ updates; its alerts and security updates are switched on by the maintainer
 Re-run `npm audit` on every Prisma, Tailwind or shadcn upgrade and update this table. Any finding
 that reaches the production server bundle is fixed, not accepted.
 
+## CodeQL triage (2026-11-30)
+
+The first CodeQL analysis of `main` (phase 9, `security-extended` queries) opened 10 alerts, all
+"high", all in code from before phase 9. Pull request analyses only show alerts a pull request
+adds, and the ruleset's code scanning rule only blocks those, so none had been seen before.
+
+Fixed (phase 9 cleanup pull request):
+
+| Alert | Rule                  | Where                                    | Fix                                                                             |
+| ----- | --------------------- | ---------------------------------------- | ------------------------------------------------------------------------------- |
+| #1    | `js/redos`            | `vitest.config.mts` ("use client" regex) | Leading comments are skipped by string scanning; same 52 client files as before |
+| #8    | `js/file-system-race` | `scripts/lighthouse.ts` (job summary)    | No `existsSync` before `appendFileSync`                                         |
+
+Dismissed as false positives with the maintainer's approval, each with its reason on GitHub:
+
+| Alert   | Rule                                         | Where                                       | Why it is not exploitable                                                                                                                                                             |
+| ------- | -------------------------------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| #3, #5  | `js/incomplete-multi-character-sanitization` | experience detail, `lib/home/hero.ts`       | Tags are stripped only to decide whether rich text is empty; the result is a boolean and the sanitised HTML is what is rendered.                                                      |
+| #4, #7  | same                                         | `lib/blog/toc.ts`, `lib/projects/readme.ts` | Tags are stripped to get heading text for the outline, rendered by React (escaped); ids are `[a-z0-9-]`. The HTML itself is sanitised by rehype-sanitize.                             |
+| #6      | same                                         | `lib/media/image.ts`                        | Only sniffs whether bytes are SVG; SVGs are rasterised with sharp, never served as SVG. A missed sniff falls through to byte-level type detection and the allow-list.                 |
+| #2      | `js/xss-through-dom`                         | `components/projects/readme-view.tsx`       | Mermaid runs with `securityLevel: "strict"`, which sanitises its SVG with DOMPurify; sources are the owner's own sanitised READMEs.                                                   |
+| #9, #10 | `js/user-controlled-bypass`                  | `app/[locale]/auth/callback/route.ts`       | The user-provided `token_hash` / `code` only chooses which Supabase verification runs; Supabase validates it, failures go to login, `next` is checked by `safeNextPath`. Unit-tested. |
+
+New alerts on pull requests at "Errors" or security "High or higher" block the merge
+(`docs/branch-protection.md`); dismissals are reviewed here.
+
 ## Secret scanning
 
 gitleaks v8.28.0 over the full history (38 commits, 2026-11-24): no leaks. Local Supabase test keys

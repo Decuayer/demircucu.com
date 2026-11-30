@@ -18,6 +18,10 @@ updates:
       prefix-development: chore
       include: scope
     labels: [dependencies]
+    ignore:
+      # Types follow the Node.js runtime (.nvmrc, Vercel): a new major comes with a runtime upgrade.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
     groups:
       # Majors stay separate: each can need code changes and its own review.
       production:
