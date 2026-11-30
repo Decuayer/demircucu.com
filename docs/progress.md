@@ -1,6 +1,6 @@
 # İlerleme Notları (devir notu)
 
-Son güncelleme: 2026-11-30 (Faz 9: #33–#39 merge; PR 7 Lighthouse açık). Görev dokümanı: `docs/claude-code-task.md`
+Son güncelleme: 2026-11-30 (Faz 9: #33–#40 merge; PR 8 coverage açık). Görev dokümanı: `docs/claude-code-task.md`
 (gitignored). Bu dosya oturumlar arası devir içindir. Secret değeri **içermez**; sadece hangi
 dosyada veya ortamda olduklarını belirtir.
 
@@ -509,6 +509,18 @@ uzak branch silindi (hepsi `main`'deydi).
   ölçümünden sonra. Hidrasyon öncesi GET sızıntısı için prod salt okunur kontrol: `PageView`,
   `OutboundClick`, `DailyStat` metin sütunlarında query string veya form alanı içeren kayıt 0
   (`docs/security-review.md`); analitik yalnızca query'siz yolu ve host'ları saklıyor.
+- **PR 8 (`test/coverage-targets`, karar 1a):** `npm run test:coverage` artık unit + integration
+  birleşik. Kapsam `lib/**`, `components/**` ("use client" olanlar hariç; config yüklenirken
+  yönergeden bulunuyor), `app/actions/**` ve tüm route handler'lar; sayfalar, layout'lar ve
+  client UI E2E'de. Ölçüm (öncesi, aynı kapsam): `lib` satır %89,3, genel %83,3; hedefler zaten
+  aşılıyordu. Testi olmayan route handler'lara davranış testleri: GitHub webhook (imza, boyut,
+  sahip, `after`), cron (secret), yükleme imzası ve tamamlama (CSRF, admin, tür/boyut, `incoming/`
+  dışı yol, geçici nesnenin her durumda silinmesi), auth callback (site dışına yönlendirme yok),
+  analitik CSV (admin, `no-store`, CSV kaçışı). Sonrası: `lib` satır %89,4, genel satır %86,7,
+  statement %85,4, branch %79,6, function %83,9. Eşikler hedeflerin üstünde ratchet (`lib/**` ayrı
+  glob). CI'da coverage veritabanı olan "Integration tests" job'ında (iş özeti + `coverage`
+  artifact); "Unit tests" yalnızca unit. Kalan büyük boşluklar: `app/actions/github.ts` (63 satır)
+  ve `app/actions/auth.ts` (62 satır, Supabase auth çağrıları). Belge: `docs/testing.md`.
 
 ## 3. Dokümandan sapmalar (onaylandı veya bu fazda raporlandı)
 
