@@ -75,12 +75,18 @@ test("the progress bar fills as the article is read", async ({ page }) => {
   await page.goto(POST);
   const bar = page.getByTestId("reading-progress").last();
   await expect(bar).toHaveAttribute("data-progress", "0.00");
-  await page.evaluate(() => {
-    const prose = [...document.querySelectorAll<HTMLElement>("#post-content")].find(
-      (node) => node.offsetParent !== null,
-    )!;
-    window.scrollTo(0, prose.offsetTop + prose.offsetHeight / 2);
-  });
+  // Retried: while the streamed article replaces the shell's copy there is briefly no visible one.
+  await expect(async () => {
+    const scrolled = await page.evaluate(() => {
+      const prose = [...document.querySelectorAll<HTMLElement>("#post-content")].find(
+        (node) => node.offsetParent !== null,
+      );
+      if (!prose) return false;
+      window.scrollTo(0, prose.offsetTop + prose.offsetHeight / 2);
+      return true;
+    });
+    expect(scrolled).toBe(true);
+  }).toPass({ timeout: 15_000 });
   await expect
     .poll(async () => Number(await bar.getAttribute("data-progress")))
     .toBeGreaterThan(0.2);
