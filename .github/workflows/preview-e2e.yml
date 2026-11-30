@@ -44,11 +44,11 @@ jobs:
             https://*.vercel.app|https://*.vercel.app/) ;;
             *) echo "::error::Not a Vercel deployment URL: $E2E_BASE_URL"; exit 1 ;;
           esac
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         if: steps.bypass.outputs.ready == 'true'
         with:
           ref: ${{ github.event.deployment.sha }}
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         if: steps.bypass.outputs.ready == 'true'
         with:
           node-version-file: .nvmrc
@@ -59,7 +59,7 @@ jobs:
         if: steps.bypass.outputs.ready == 'true'
       - run: npx playwright test e2e/smoke.spec.ts e2e/security.spec.ts e2e/i18n-cache.spec.ts e2e/preview-admin-cache.spec.ts
         if: steps.bypass.outputs.ready == 'true'
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: preview-playwright-report
