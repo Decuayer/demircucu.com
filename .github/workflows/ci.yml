@@ -64,13 +64,7 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: npm run test:coverage
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: coverage
-          path: coverage/
-          retention-days: 14
+      - run: npm run test:unit
 
   integration:
     name: Integration tests
@@ -93,7 +87,27 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: npm run test:integration
+      # Coverage is measured over unit and integration tests together (phase 9, decision 1a), so
+      # it runs here, where the test database is; the unit job runs the unit tests on their own.
+      - run: npm run test:coverage
+      - name: Coverage summary
+        if: always()
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            if (!fs.existsSync("coverage/coverage-summary.json")) process.exit(0);
+            const t = require("./coverage/coverage-summary.json").total;
+            const row = (k) => `| ${k} | ${t[k].pct.toFixed(2)} % | ${t[k].covered} / ${t[k].total} |`;
+            const md = ["## Coverage (unit + integration)", "", "| | Covered | |", "| --- | --- | --- |",
+              ...["lines", "statements", "functions", "branches"].map(row), ""].join("\n");
+            fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, md);
+          '
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage
+          path: coverage/
+          retention-days: 14
 
   build:
     name: Build (read-only database)
