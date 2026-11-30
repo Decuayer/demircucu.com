@@ -86,6 +86,9 @@ export default defineConfig({
     // CI retries and traces the retry; locally there are no retries, so keep the trace of a failure
     // (a one-off failure in a parallel run can then still be diagnosed).
     trace: process.env.CI ? "on-first-retry" : "retain-on-failure",
+    // The site turns its entrance animations off for reduced motion (app/globals.css): tests see
+    // content in its final state (an axe run mid-fade reports false contrast failures).
+    reducedMotion: "reduce",
     screenshot: "only-on-failure",
   },
   projects: [

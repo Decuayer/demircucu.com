@@ -1,4 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
+import { waitForReady } from "./helpers/ready";
 import { expect, test, type Page } from "@playwright/test";
 
 /**
@@ -129,11 +130,9 @@ test("share links point at the canonical URL and copy it", async ({ page, contex
   expect(linkedin.searchParams.get("url")).toBe(shared.toString());
   await expect(share.getByRole("link").first()).toHaveAttribute("rel", /noopener/);
 
-  // A click before hydration is lost (no handler yet): click again until the copy is announced.
-  await expect(async () => {
-    await share.getByRole("button", { name: "Linki kopyala" }).click();
-    await expect(share.getByRole("status")).toHaveText("Link kopyalandı", { timeout: 1_000 });
-  }).toPass({ timeout: 15_000 });
+  // The button is disabled until the page is interactive, so the click waits for it.
+  await share.getByRole("button", { name: "Linki kopyala" }).click();
+  await expect(share.getByRole("status")).toHaveText("Link kopyalandı");
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(shared.toString());
 });
 
@@ -188,6 +187,7 @@ for (const scheme of ["light", "dark"] as const) {
           await expect(page.locator("main h1").filter({ visible: true })).toHaveCount(1);
           const details = page.getByTestId("toc-details").filter({ visible: true });
           if (await details.count()) await details.locator("summary").click();
+          await waitForReady(page);
           const result = await new AxeBuilder({ page })
             .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa", "best-practice"])
             .analyze();

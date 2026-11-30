@@ -1,4 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
+import { waitForReady } from "./helpers/ready";
 import { expect, test, type Page } from "@playwright/test";
 import { sql } from "./helpers/supabase";
 
@@ -122,6 +123,7 @@ for (const scheme of ["light", "dark"] as const) {
       ]) {
         await page.goto(path);
         await expect(page.locator("main h1").filter({ visible: true })).toHaveCount(1);
+        await waitForReady(page);
         const result = await new AxeBuilder({ page })
           .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa", "best-practice"])
           .analyze();

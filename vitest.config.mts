@@ -69,10 +69,10 @@ export default defineConfig({
         autoUpdate: process.env.CI
           ? false
           : (newThreshold: number) => Math.floor(newThreshold * 100) / 100,
-        lines: 36.24,
-        statements: 36.68,
-        functions: 32.88,
-        branches: 37.18,
+        lines: 36.34,
+        statements: 36.76,
+        functions: 33.09,
+        branches: 37.25,
       },
     },
   },

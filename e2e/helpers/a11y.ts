@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, type TestInfo } from "@playwright/test";
+import { waitForReady } from "./ready";
 
 /**
  * The accessibility gate (phase 9): WCAG 2.0, 2.1 and 2.2 A/AA fail the test; best-practice
@@ -10,6 +11,8 @@ import { expect, type Page, type TestInfo } from "@playwright/test";
 export const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
 export async function expectAccessible(page: Page, testInfo: TestInfo, label: string) {
+  // The interactive page is what is audited (forms are disabled until then; see waitForReady).
+  await waitForReady(page);
   const result = await new AxeBuilder({ page })
     .withTags([...WCAG_TAGS, "best-practice"])
     .options({ rules: { "target-size": { enabled: true } } })
