@@ -1,6 +1,6 @@
 # İlerleme Notları (devir notu)
 
-Son güncelleme: 2026-11-30 (Faz 9: #33–#38 merge; hidrasyon PR'ı açık, sonra PR 7). Görev dokümanı: `docs/claude-code-task.md`
+Son güncelleme: 2026-11-30 (Faz 9: #33–#39 merge; PR 7 Lighthouse açık). Görev dokümanı: `docs/claude-code-task.md`
 (gitignored). Bu dosya oturumlar arası devir içindir. Secret değeri **içermez**; sadece hangi
 dosyada veya ortamda olduklarını belirtir.
 
@@ -481,6 +481,20 @@ uzak branch silindi (hepsi `main`'deydi).
   kaldı). axe denetimleri formların hazır olmasını ve süren CSS geçişlerinin bitmesini bekliyor
   (`e2e/helpers/ready.ts`); testler `reducedMotion: "reduce"` ile çalışıyor (site giriş
   animasyonlarını kapatır; yarıda kalan saydamlık yanlış kontrast hatası veriyordu).
+- **PR 7 (`chore/lighthouse-report`, karar 2b):** `@lhci/cli` 0.16.1 (dev bağımlılığı; `npm audit`
+  `main` ile aynı, yeni bulgu yok). `lighthouserc.cjs`: 5 sayfa (ana sayfa, Hakkımda, projeler,
+  proje detayı, blog yazısı), mobil, 3 ölçüm, medyan; bütçeler (Performance 90, diğerleri 95, LCP
+  2,5 sn, CLS 0,1) yalnızca uyarı. `npm run lighthouse` (`scripts/lighthouse.ts`): E2E build'ini
+  yerel Supabase ile başlatır, ölçer, `.lighthouseci/summary.md` ve CI iş özetine tablo yazar;
+  sonuçlar dışarı gönderilmez (filesystem), CI'da artifact. CI'da E2E job'ının sonunda
+  `continue-on-error` adım: zorunlu kontrolü düşürmez. İlk yerel ölçüm: Performance ve
+  Accessibility 100, Best Practices 96, SEO 66 (yalnızca `is-crawlable`: prod olmayan build'de
+  robots taramayı engelliyor; prod'da geçer), LCP 1,2 sn, CLS 0. **Lighthouse'un bulduğu hata:**
+  `/favicon.ico`, `/llms.txt` ve nokta içeren her yol proxy'yi atlayıp `[locale]`'e "dil" olarak
+  düşüyor, `stripGreeting` içindeki `toLocaleLowerCase` geçersiz dil koduyla `RangeError` verip 500
+  dönüyordu (prod'da da: `www.demircucu.com/favicon.ico` → 500, her tarayıcı ziyaretinde).
+  `seoContext` artık bilinmeyen dilde `notFound()` (404); smoke testli. Ayrıca ana sayfa ızgara
+  testi akış yarışına karşı tek geçişte ölçüyor.
 
 ## 3. Dokümandan sapmalar (onaylandı veya bu fazda raporlandı)
 
