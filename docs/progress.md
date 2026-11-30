@@ -1,6 +1,6 @@
 # İlerleme Notları (devir notu)
 
-Son güncelleme: 2026-11-30 (Faz 9: #33–#40 merge; PR 8 coverage açık). Görev dokümanı: `docs/claude-code-task.md`
+Son güncelleme: 2026-11-30 (Faz 9: #33–#41 merge; PR 9 repo güvenliği açık). Görev dokümanı: `docs/claude-code-task.md`
 (gitignored). Bu dosya oturumlar arası devir içindir. Secret değeri **içermez**; sadece hangi
 dosyada veya ortamda olduklarını belirtir.
 
@@ -521,6 +521,16 @@ uzak branch silindi (hepsi `main`'deydi).
   glob). CI'da coverage veritabanı olan "Integration tests" job'ında (iş özeti + `coverage`
   artifact); "Unit tests" yalnızca unit. Kalan büyük boşluklar: `app/actions/github.ts` (63 satır)
   ve `app/actions/auth.ts` (62 satır, Supabase auth çağrıları). Belge: `docs/testing.md`.
+- **PR 9 (`chore/repo-security`):** `codeql.yml` (javascript-typescript ve actions,
+  `security-extended`, PR + `main` + haftalık), `security.yml` (PR'da dependency review, high ve
+  üstü; PR ve `main`'de gitleaks v8.28.0 docker imajı, tüm geçmiş, redakte), `dependabot.yml` (npm
+  ve github-actions, haftalık pazartesi, minor/patch gruplu, major ayrı, 7 gün cooldown),
+  `CODEOWNERS`, PR şablonu, issue şablonları (hata, öneri; boş issue kapalı; güvenlik bildirimi
+  gizli kanala). `.claude/` `.gitignore` ve `.prettierignore`'da. Geçmiş taraması: 197 commit,
+  sızıntı yok. `npm audit`: aynı 3 advisory (9 kayıt), yeni yok. `docs/branch-protection.md`:
+  ruleset API'den okunarak belgelendi; kullanıcının açacakları: CodeQL ilk `main` analizinden
+  sonra "Require code scanning results", yeni kontrolleri zorunlu yapmak, Dependabot uyarıları ve
+  güvenlik güncellemeleri, private vulnerability reporting.
 
 ## 3. Dokümandan sapmalar (onaylandı veya bu fazda raporlandı)
 
