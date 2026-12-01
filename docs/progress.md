@@ -600,11 +600,16 @@ görüntüleri), PR 3 LICENSE / SECURITY / CONTRIBUTING / CHANGELOG / `.env.exam
   (`KEEP_LOOK_WHILE_LOADING` = `disabled:opacity-100`, `lib/react/use-hydrated.ts`); her
   sayfa açılışında başlık titremez. E2E: scriptler geciktirildiğinde devre dışı, opaklık 1, sonra
   etkin ve menü açılıyor.
-- **PR 1 (`docs/architecture.md`):** genel bakış (sistem diyagramı, teknoloji tablosu), dizin
+- **PR 1 (`docs/architecture.md`, #55 merge):** genel bakış (sistem diyagramı, teknoloji tablosu), dizin
   yapısı, veri modeli (ER diyagramı, model grupları, RLS ve bağlantı havuzu), render ve önbellek
   (PPR, `use cache` etiketleri), kimlik doğrulama ve yetki, GitHub senkronu, medya yükleme, analitik
   ve teslim akışı; 7 Mermaid diyagramı kurulu `mermaid` ile ayrıştırılarak doğrulandı. Ayrıntılar
   konu belgelerine bağlantılı.
+- **Dependabot ikinci turu (`chore/deps-ignore-uuid`):** #56 `ua-parser-js` 2.x AGPL-3.0 (1.x MIT;
+  MIT kodla uyumsuz, ayrıca "Mac OS" → "macOS" analitik satırlarını böler) ve #57 TypeScript 7
+  (`typescript-eslint` < 6.1 destekliyor) için major `ignore` kuralı; #58 `@types/uuid` boş bir
+  stub, `uuid` kodda kullanılmıyor: ikisi de kaldırıldı. Merge sonrası Dependabot üçünü kendisi
+  kapatır (kapatma düğmesinin sürüm yok sayma etkisi yok).
 
 ## 3. Dokümandan sapmalar (onaylandı veya bu fazda raporlandı)
 
