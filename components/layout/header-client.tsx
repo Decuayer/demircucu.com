@@ -7,6 +7,7 @@ import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
+import { KEEP_LOOK_WHILE_LOADING, useHydrated } from "@/lib/react/use-hydrated";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 
 const navLinks = [
@@ -105,13 +106,14 @@ function BackToSite() {
 
 function LocaleSwitchButton({ onSwitch }: { onSwitch?: () => void }) {
   const t = useTranslations("nav");
+  const hydrated = useHydrated();
   return (
     <Button
       variant="ghost"
       size="icon"
       onClick={onSwitch}
-      disabled={!onSwitch}
-      className="text-muted-foreground hover:text-foreground"
+      disabled={!onSwitch || !hydrated}
+      className={cn("text-muted-foreground hover:text-foreground", KEEP_LOOK_WHILE_LOADING)}
     >
       <Globe className="h-4 w-4" />
       <span className="sr-only">{t("switchLanguage")}</span>
@@ -139,6 +141,7 @@ interface HeaderClientProps {
 export default function HeaderClient({ desktopAuth, mobileAuth }: HeaderClientProps) {
   const t = useTranslations("nav");
   const [mobileOpen, setMobileOpen] = useState(false);
+  const hydrated = useHydrated();
   const close = () => setMobileOpen(false);
 
   return (
@@ -178,11 +181,12 @@ export default function HeaderClient({ desktopAuth, mobileAuth }: HeaderClientPr
               site={
                 <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
                   <SheetTrigger
+                    disabled={!hydrated}
                     render={
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="lg:hidden"
+                        className={cn("lg:hidden", KEEP_LOOK_WHILE_LOADING)}
                         aria-label={t("openMenu")}
                       />
                     }

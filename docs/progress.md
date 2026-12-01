@@ -594,7 +594,12 @@ görüntüleri), PR 3 LICENSE / SECURITY / CONTRIBUTING / CHANGELOG / `.env.exam
   kez düştü: hidrasyondan önceki dokunuş kayboluyor. Düğme hazır olana kadar devre dışı (admin
   formları gibi), E2E testli; axe ölçümü düğme etkinleşip geçişi bitince. Public başlıktaki mobil
   menü, kullanıcı menüsü ve tema düğmesi de aynı türden; görsel etkisi nedeniyle kullanıcıya
-  soruldu.
+  soruldu. #53 merge.
+- **Başlık düğmeleri (`fix/public-triggers-ready`, karar (b)):** tema, dil değiştirme, mobil menü
+  ve kullanıcı menüsü hidrasyona kadar devre dışı ama soluk görünmüyor
+  (`KEEP_LOOK_WHILE_LOADING` = `disabled:opacity-100`, `lib/react/use-hydrated.ts`); her
+  sayfa açılışında başlık titremez. E2E: scriptler geciktirildiğinde devre dışı, opaklık 1, sonra
+  etkin ve menü açılıyor.
 
 ## 3. Dokümandan sapmalar (onaylandı veya bu fazda raporlandı)
 

@@ -12,6 +12,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { KEEP_LOOK_WHILE_LOADING, useHydrated } from "@/lib/react/use-hydrated";
+import { cn } from "@/lib/utils";
 import { signOut } from "@/app/actions/auth";
 
 export interface SessionUser {
@@ -23,11 +25,18 @@ export interface SessionUser {
 export function UserMenu({ user }: { user: SessionUser }) {
   const t = useTranslations("nav");
   const locale = useLocale();
+  const hydrated = useHydrated();
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        render={<Button variant="ghost" className="relative ml-2 h-8 w-8 rounded-full" />}
+        disabled={!hydrated}
+        render={
+          <Button
+            variant="ghost"
+            className={cn("relative ml-2 h-8 w-8 rounded-full", KEEP_LOOK_WHILE_LOADING)}
+          />
+        }
         aria-label={t("profile")}
       >
         <Avatar className="h-8 w-8 border border-border/50">
