@@ -94,6 +94,8 @@ test("reloading or closing a changed form gets the browser's prompt", async ({ p
   await openAdmin(page);
   const title = await openPostForm(page);
   await title.fill("Hello World, edited");
+  // The prompt is armed once the form knows it has changed (the badge shows the same state).
+  await expect(page.getByTestId("unsaved-badge")).toBeVisible();
   const prompt = page.waitForEvent("dialog");
   await page.close({ runBeforeUnload: true });
   const shown = await prompt;

@@ -1,4 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
+import { waitForReady } from "./helpers/ready";
 import { expect, test } from "@playwright/test";
 
 /**
@@ -61,6 +62,9 @@ for (const scheme of ["light", "dark"] as const) {
     test("the home page passes axe", async ({ page }) => {
       for (const path of ["/tr", "/en"]) {
         await page.goto(path);
+        // Measured once the streamed content (with the page's h1) is in and settled.
+        await expect(page.locator("main h1").filter({ visible: true })).toHaveCount(1);
+        await waitForReady(page);
         const result = await new AxeBuilder({ page })
           .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa", "best-practice"])
           .analyze();
