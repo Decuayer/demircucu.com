@@ -188,6 +188,9 @@ jobs:
       # WebKit for the Safari and iPhone projects (smoke and the accessibility gate).
       - run: npx playwright install --with-deps chromium webkit
       - run: npm run test:e2e
+      - name: E2E timing per project
+        if: always()
+        run: npx tsx scripts/e2e-timing.ts
       # Lighthouse, report only (decision 2b): five pages, mobile, median of three runs. It never
       # fails the job; the scores go to the job summary and the reports to an artifact.
       - name: Lighthouse (report only)
