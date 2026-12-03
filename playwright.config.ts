@@ -46,6 +46,9 @@ const LOCAL_STACK = !process.env.E2E_BASE_URL;
  */
 const WEBKIT = !!process.env.CI || process.env.E2E_WEBKIT === "1";
 
+/** Pull request scope (e2e/helpers/scope.ts): no WebKit or phone projects. */
+const PR_SCOPE = process.env.E2E_SCOPE === "pr";
+
 /** Specs that also run on WebKit, Pixel 7 and iPhone 14. */
 const CROSS_BROWSER_SPECS = [/[\\/]smoke\.spec\.ts$/, /[\\/]a11y-gate\.spec\.ts$/];
 
@@ -71,9 +74,14 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
-  // Locally at most half the cores (the server under test shares the machine with the browsers).
-  workers: process.env.CI ? 2 : "50%",
-  reporter: process.env.CI ? [["html", { open: "never" }], ["github"]] : [["list"]],
+  // Locally at most half the cores (the server under test shares the machine with the browsers);
+  // CI runners have four, shared with the server and the Supabase containers.
+  workers: process.env.CI ? 3 : "50%",
+  // CI also writes a JSON report: scripts/e2e-timing.ts turns it into per-project durations for
+  // the job summary.
+  reporter: process.env.CI
+    ? [["html", { open: "never" }], ["github"], ["json", { outputFile: "test-results/e2e.json" }]]
+    : [["list"]],
   use: {
     baseURL: BASE_URL,
     // Vercel Deployment Protection bypass for Preview runs (secret from CI, never committed).
@@ -112,6 +120,7 @@ export default defineConfig({
               ["mobile-safari", "iPhone 14"],
             ] as const
           )
+            .filter(() => !PR_SCOPE)
             .filter(([, device]) => WEBKIT || devices[device].defaultBrowserType !== "webkit")
             .map(([name, device]) => ({
               name,

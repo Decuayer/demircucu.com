@@ -51,3 +51,32 @@ stored, what is refused), not implementation details, so they survive refactorin
   locally only with `E2E_WEBKIT=1` (Playwright's WebKit crashes on macOS 26.0.1).
 - Accessibility gate: WCAG 2.0–2.2 A/AA plus target size on public, account and admin pages, both
   themes, phone and desktop widths (`e2e/a11y-gate.spec.ts`, `e2e/admin-a11y.spec.ts`).
+
+## CI E2E scope
+
+The E2E suite runs in two parallel shards (`E2E (shard 1/2)`, `E2E (shard 2/2)`, 3 workers each);
+the required check `Supabase (RLS, auth trigger) and E2E` is a small job that combines their
+results. The job `E2E scope` decides what a run covers:
+
+| Run                                                       | Scope                                                                                          |
+| --------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Pull request                                              | `E2E_SCOPE=pr`: Chromium and admin projects; admin accessibility in the light theme at 1440 px |
+| Pull request labelled `full-e2e`, or touching risky files | Full: adds WebKit, Pixel 7, iPhone 14 and the full admin accessibility matrix                  |
+| Push to `main`, nightly (02:00 UTC), manual run           | Full, plus Lighthouse (report only)                                                            |
+| Pull request changing only documentation                  | E2E shards skipped; the required check reports success                                         |
+
+- **Risky files** (their effect on other engines would not show in Chromium): `next.config.ts`,
+  `proxy.ts`, `lib/security/**`, `app/globals.css`, `postcss.config.mjs` (Tailwind),
+  `package.json`, `package-lock.json`, `app/[locale]/layout.tsx`, `components/layout/**`,
+  `components/theme/**`, and the E2E setup: `playwright.config.ts`, `.github/workflows/ci.yml`,
+  `e2e/smoke.spec.ts`, `e2e/a11y-gate.spec.ts`, `e2e/helpers/**`.
+- **Documentation**: `docs/**`, any `*.md`, `LICENSE`, `NOTICE`, `.github/ISSUE_TEMPLATE/**`.
+- Adding or removing the `full-e2e` label re-runs CI with the other scope.
+- A failure of the full matrix on `main` or nightly opens one issue labelled `e2e-main` with the
+  failed tests; later failures comment on it, and the next passing full run closes it.
+- Each shard writes per-project timing to its job summary; `E2E report` combines both
+  (`scripts/e2e-timing.ts`).
+- Browsers: pull requests install Chromium only, without apt (the runner image already has its
+  system libraries). The full scope installs WebKit's system packages through apt; the downloaded
+  packages are cached per runner image, and a run that takes over ten minutes is retried once on
+  `archive.ubuntu.com` (the runner's Azure mirror once delivered 152 MB at 90 kB/s).

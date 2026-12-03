@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { expectAccessible } from "./helpers/a11y";
 import { ADMIN_STATE } from "./helpers/admin-session";
+import { PR_SCOPE } from "./helpers/scope";
 import { sql } from "./helpers/supabase";
 
 /**
@@ -41,11 +42,15 @@ async function adminPaths(): Promise<string[]> {
   ];
 }
 
-for (const [scheme, width] of [
+// Pull requests check the light theme on a desktop; main and the nightly run add the dark theme
+// and the phone width (e2e/helpers/scope.ts).
+const MATRIX = [
   ["light", 1440],
   ["dark", 1440],
   ["light", 375],
-] as const) {
+] as const;
+
+for (const [scheme, width] of PR_SCOPE ? MATRIX.slice(0, 1) : MATRIX) {
   test.describe(`${scheme} theme, ${width}px`, () => {
     test.use({ colorScheme: scheme });
 

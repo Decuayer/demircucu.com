@@ -29,11 +29,15 @@ squash commit takes the pull request title, head branches are deleted after merg
 | `Unit tests`                           | `ci.yml`                                         |
 | `Integration tests`                    | `ci.yml` (also merged coverage, docs/testing.md) |
 | `Build (read-only database)`           | `ci.yml`                                         |
-| `Supabase (RLS, auth trigger) and E2E` | `ci.yml` (Lighthouse runs here, report only)     |
+| `Supabase (RLS, auth trigger) and E2E` | `ci.yml`: combines the two E2E shards            |
 | `Vercel`                               | Vercel GitHub app (Preview deployment)           |
 | `Vercel Preview Comments`              | Vercel GitHub app                                |
 | `Dependency review`                    | `security.yml` (pull requests only)              |
 | `Secret scan (gitleaks)`               | `security.yml`                                   |
+
+The E2E shards (`E2E (shard 1/2)`, `E2E (shard 2/2)`), `E2E scope`, `E2E report` and
+`Lighthouse (report only)` are not required: the combining job carries their result, and passes
+when only documentation changed (`docs/testing.md`, "CI E2E scope").
 
 CodeQL (`codeql.yml`) is not a required status check; it is enforced by the code scanning rule:
 a pull request cannot be merged while its analysis has a new CodeQL alert at those levels.
