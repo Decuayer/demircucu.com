@@ -49,7 +49,7 @@ projects synchronised from GitHub, an experience timeline, a skill tree and its 
   home and about pages.
 - Skill tree: every skill links to the projects, experience and posts that use it.
 - Contact form, privacy page, Open Graph images, sitemap and structured data.
-- Accessibility checked on every build: WCAG 2.2 AA including target size, in both themes, on
+- Accessibility checked automatically: WCAG 2.2 AA including target size, in both themes, on
   phones and desktops.
 
 **Admin panel** (`/admin`)
@@ -240,8 +240,8 @@ is on the site's privacy page.
 | Unit        | Vitest (jsdom, node)  | Domain logic, route handlers, server actions with mocks, components                       |
 | Integration | Vitest + PostgreSQL   | Server actions, cache invalidation, rate limits, tag rules, migrations on a real database |
 | Supabase    | Vitest + Supabase CLI | Row level security lockdown and the profile trigger                                       |
-| End to end  | Playwright            | Chromium in full; WebKit and phones for smoke tests and the accessibility gate            |
-| Performance | Lighthouse CI         | Five key pages, mobile, reported on every build                                           |
+| End to end  | Playwright            | Chromium in full; WebKit and phones for smoke tests and the accessibility gate on `main`  |
+| Performance | Lighthouse CI         | Five key pages, mobile, reported on `main` and nightly                                    |
 
 Coverage is measured over unit and integration tests together; the build fails below the floors
 (library code at least 85 % of lines, everything in scope at least 70 %). See
@@ -258,6 +258,10 @@ Coverage is measured over unit and integration tests together; the build fails b
   Production from `main`. The database region (Seoul) and the function region (`icn1`) match.
 - Builds never migrate the database. Migrations are applied separately: staging through its own
   workflow, production by hand after a backup and a dry run.
+- End-to-end tests run in two parallel shards. Pull requests run Chromium and the admin suite;
+  `main`, a nightly run and pull requests that touch headers, styles, layout or dependencies add
+  WebKit, phones and the full accessibility matrix, and a failure there opens an issue. Pull
+  requests that only change documentation skip them ([docs/testing.md](docs/testing.md)).
 - Dependabot opens grouped weekly updates, each tested like any other change.
 
 ## Security
