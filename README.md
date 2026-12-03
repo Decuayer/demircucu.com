@@ -15,6 +15,10 @@ projects synchronised from GitHub, an experience timeline, a skill tree and its 
 | ![Home page, light theme](docs/screenshots/home-light.png)         | ![Home page, dark theme](docs/screenshots/home-dark.png)   |
 | ![A project page, light theme](docs/screenshots/project-light.png) | ![A blog post, dark theme](docs/screenshots/blog-dark.png) |
 
+<p align="center">
+  <img src="docs/screenshots/home-phone-dark.png" alt="Home page on a phone, dark theme" width="300">
+</p>
+
 ## Contents
 
 - [Features](#features)
