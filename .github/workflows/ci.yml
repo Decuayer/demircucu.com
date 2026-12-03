@@ -262,9 +262,16 @@ jobs:
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ env.E2E_SCOPE }}
-      # WebKit only for the full scope (Safari and iPhone projects).
+      # Pull requests need Chromium only, whose system libraries the runner image already has
+      # (it ships Google Chrome): no apt step, which on a slow package mirror once took 20 minutes.
+      # The full scope adds WebKit for the Safari and iPhone projects, with its system packages.
       - name: Install browsers
-        run: npx playwright install --with-deps chromium ${{ env.E2E_SCOPE == 'full' && 'webkit' || '' }}
+        run: |
+          if [ "$E2E_SCOPE" = "full" ]; then
+            npx playwright install --with-deps chromium webkit
+          else
+            npx playwright install chromium
+          fi
       - run: npm run test:e2e -- --shard=${{ matrix.shard }}/2
       - name: E2E timing per project
         if: always()
