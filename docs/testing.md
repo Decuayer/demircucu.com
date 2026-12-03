@@ -76,3 +76,7 @@ results. The job `E2E scope` decides what a run covers:
   failed tests; later failures comment on it, and the next passing full run closes it.
 - Each shard writes per-project timing to its job summary; `E2E report` combines both
   (`scripts/e2e-timing.ts`).
+- Browsers: pull requests install Chromium only, without apt (the runner image already has its
+  system libraries). The full scope installs WebKit's system packages through apt; the downloaded
+  packages are cached per runner image, and a run that takes over ten minutes is retried once on
+  `archive.ubuntu.com` (the runner's Azure mirror once delivered 152 MB at 90 kB/s).

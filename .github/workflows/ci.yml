@@ -221,7 +221,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.docs_only != 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
@@ -262,16 +262,47 @@ jobs:
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ env.E2E_SCOPE }}
+      - name: Runner image
+        id: image
+        run: echo "id=$ImageOS-$ImageVersion" >> "$GITHUB_OUTPUT"
+      # WebKit's system packages (full scope) come from the runner's Ubuntu mirror, which was at
+      # times slow enough (152 MB at 90 kB/s) to hit the job timeout. The downloaded .deb files are
+      # cached per runner image and Playwright version, so apt usually installs without
+      # downloading.
+      - name: System packages cache (WebKit)
+        if: env.E2E_SCOPE == 'full'
+        uses: actions/cache@v6
+        with:
+          path: ~/apt-archives
+          key: apt-${{ steps.image.outputs.id }}-${{ hashFiles('package-lock.json') }}
+          restore-keys: apt-${{ steps.image.outputs.id }}-
       # Pull requests need Chromium only, whose system libraries the runner image already has
-      # (it ships Google Chrome): no apt step, which on a slow package mirror once took 20 minutes.
-      # The full scope adds WebKit for the Safari and iPhone projects, with its system packages.
+      # (it ships Google Chrome): no apt step at all. The full scope adds WebKit for the Safari and
+      # iPhone projects, with its system packages; if apt still takes over ten minutes, it is
+      # retried once on the main Ubuntu mirror.
       - name: Install browsers
         run: |
-          if [ "$E2E_SCOPE" = "full" ]; then
-            npx playwright install --with-deps chromium webkit
-          else
+          if [ "$E2E_SCOPE" != "full" ]; then
             npx playwright install chromium
+            exit 0
           fi
+          echo 'APT::Keep-Downloaded-Packages "true";' | sudo tee /etc/apt/apt.conf.d/99keep-debs >/dev/null
+          sudo rm -f /etc/apt/apt.conf.d/docker-clean
+          if ls ~/apt-archives/*.deb >/dev/null 2>&1; then
+            sudo cp ~/apt-archives/*.deb /var/cache/apt/archives/
+          fi
+          if ! timeout 600 npx playwright install --with-deps chromium webkit; then
+            echo "::warning::apt took over ten minutes; retrying on archive.ubuntu.com"
+            # timeout stops npx only; the apt-get it started would keep the package lock.
+            sudo pkill -f "apt-get" || true
+            sleep 5
+            sudo dpkg --configure -a || true
+            sudo sed -i 's#http://azure.archive.ubuntu.com#http://archive.ubuntu.com#g' \
+              /etc/apt/sources.list.d/*.sources /etc/apt/sources.list 2>/dev/null || true
+            timeout 900 npx playwright install --with-deps chromium webkit
+          fi
+          mkdir -p ~/apt-archives
+          cp /var/cache/apt/archives/*.deb ~/apt-archives/ 2>/dev/null || true
       - run: npm run test:e2e -- --shard=${{ matrix.shard }}/2
       - name: E2E timing per project
         if: always()
