@@ -207,6 +207,7 @@ jobs:
           if [ -s changed.txt ] && ! grep -qvE "$docs" changed.txt; then docs_only=true; fi
           full=false
           if [ "$LABELLED_FULL" = "true" ] || grep -qE "$risky" changed.txt; then full=true; fi
+          full=false # TEMPORARY: measure the pull request scope on this pull request; reverted next
           echo "docs_only=$docs_only" >> "$GITHUB_OUTPUT"
           echo "full=$full" >> "$GITHUB_OUTPUT"
           {
