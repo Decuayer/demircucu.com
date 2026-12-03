@@ -1,6 +1,6 @@
 # İlerleme Notları (devir notu)
 
-Son güncelleme: 2026-11-30 (Faz 9 kapandı: #33–#42, #50; Faz 10 PR 0 açık). Görev dokümanı: `docs/claude-code-task.md`
+Son güncelleme: 2026-12-04 (Faz 10: son rapor `docs/final-report.md`). Görev dokümanı: `docs/claude-code-task.md`
 (gitignored). Bu dosya oturumlar arası devir içindir. Secret değeri **içermez**; sadece hangi
 dosyada veya ortamda olduklarını belirtir.
 
@@ -642,41 +642,50 @@ görüntüleri), PR 3 LICENSE / SECURITY / CONTRIBUTING / CHANGELOG / `.env.exam
   `main`/gece tam matris hatasında tek `e2e-main` issue'su (sonrakiler yorum, geçince kapanır);
   `main` ve gece çalışmaları artık birbirini iptal etmiyor. Proje bazında süre tablosu iş
   özetinde (`scripts/e2e-timing.ts`). Belge: `docs/testing.md` → "CI E2E scope".
+- **#63 merge (CI hızlandırma).** PR kapsamında zorunlu E2E kontrolü ~13,4 dk → ~4,6 dk; tam kapsam
+  ~7,5 dk. Tam kapsamda runner'ın Ubuntu aynası iki kez 91 kB/s'ye düştü: WebKit apt paketleri
+  önbellekte, 10 dk'yı aşan kurulum `archive.ubuntu.com` ile bir kez yeniden deneniyor.
+- **PR 4 (`docs/final-report.md`):** fazların özeti, tamamlanma tanımı kontrolü, manuel adımlar,
+  gelecek işler. Canlı tarama (2026-12-04): sitemap'teki 145 sayfa (iki dil) hatasız. Bulunanlar:
+  yayında bir "Test" yazısı (`/tr/blog/Test`); `E2E_ADMIN_EMAIL` / `E2E_ADMIN_PASSWORD` secret'ları
+  tanımlı değil (Preview admin E2E'si kendini atlıyor). Eskimiş satırlar düzeltildi: sapma
+  tablosunda React ve coverage, `security-review.md`'de S1 ve bucket için "production pending" ve
+  var olmayan "Owner actions" bölümüne bağlantı.
 
 ## 3. Dokümandan sapmalar (onaylandı veya bu fazda raporlandı)
 
-| Sapma                                                                   | Gerekçe                                                                            |
-| ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| React 19.3 yerine 19.2.9                                                | 19.2.x en güncel kararlı patch                                                     |
-| `prisma format --check` yerine `prisma format` + `git diff --exit-code` | Prisma 7'de `--check` bayrağı yok                                                  |
-| Coverage hedefleri yerine ratchet                                       | Hedefler Faz 9'da zorunlu olacak                                                   |
-| Hardcoded UI metinleri dokunulan fazda i18n'e taşınıyor                 | Faz 8'de lint kuralı veya script                                                   |
-| `npm audit` bulguları kabul edildi                                      | Sadece dev/build zamanı; `docs/security-review.md`                                 |
-| Vercel bölgesi `icn1` (kalıcı)                                          | Production DB Seul'de kalıyor; Frankfurt taşıması iptal                            |
-| CSP nonce'suz (`'unsafe-inline'` script), SRI kısmi                     | PPR ile nonce mümkün değil; Next 16.4.6 SRI bazı chunk'larda `integrity` eklemiyor |
-| Upload limiti 5 MB yerine görsel 10 MB, PDF 25 MB (Faz 6)               | İmzalı doğrudan upload; limitler onaylı mirror limitleriyle aynı                   |
-| Bilinmeyen slug'da ilk istek soft 404 (200 + noindex)                   | Partial Prefetching'in fallback shell'i; kullanıcı kabul etti, testli              |
-| `aliases String[]` yerine `TagAlias` tablosu                            | Alias benzersizliği DB'de garanti                                                  |
-| `githubRepoId` `BigInt`                                                 | GitHub repo id'leri int32 sınırına yaklaşıyor                                      |
-| Engagement ayrı tablo değil, `PageView` alanları                        | Tek satır, daha basit sorgu                                                        |
-| `SkillCategory` yok; kategoriler `parentId` kök düğümleri               | Tek ağaç; etiket sayısı az                                                         |
-| `UnmappedTopic` kuyruğu yerine otomatik etiket                          | Kullanıcı kararı (Faz 4); düzeltme admin araçlarıyla                               |
-| Admin ağaçta sürükle-bırak yok                                          | Üst etiket seçimi + yukarı/aşağı; yeni bağımlılık gerekmez                         |
-| PAT yerine GitHub App (PAT yedek)                                       | Yeni repo anında gelir; kullanıcı kararı                                           |
-| `revalidateTag("skills")` yerine `tags`                                 | Faz 4'te etiket cache tag'i `tags` olarak adlandırıldı                             |
-| SVG mirror'da PNG'ye çevriliyor                                         | Public bucket'tan SVG servis etmek script riski taşır                              |
-| README'deki tek başına `user-attachments` URL'i link olarak kalıyor     | GitHub bunu video gömmesi olarak gösterir; video oynatıcı yok                      |
-| WebP/AVIF varyantı saklanmıyor                                          | `next/image` optimizer istek başına üretir ve önbelleğe alır; tek orijinal yeter   |
-| En uzun kenar 2560 yerine 2400 px                                       | Mirror ile aynı sabit (`MAX_IMAGE_EDGE`)                                           |
-| `LazyMotion`/`m` yerine framer-motion tamamen kaldırıldı                | Kullanım yalnızca giriş animasyonuydu; CSS ile JS'siz                              |
-| Kaydırmaya bağlı animasyon Firefox'ta yok                               | Scroll-driven animations desteklenmiyorsa içerik doğrudan görünür                  |
-| `@next/bundle-analyzer` yerine Lighthouse script baytları               | Turbopack'te analizör `next analyze`; yeni bağımlılık gerekmedi                    |
-| `priority` yerine `preload`                                             | Next 16'da `priority` deprecated                                                   |
-| `ua-parser-js` 2.x yerine 1.x (Faz 7)                                   | 2.x AGPL-3.0 lisanslı; 1.x MIT                                                     |
-| `PageView.isBot` yok; botlar hiç yazılmıyor                             | Bot trafiği istenmiyor; Faz 3 şeması bu alanı içermiyor                            |
-| Gün sınırları UTC                                                       | Günlük tuz ve cron UTC; dashboard'da belirtiliyor                                  |
-| Çok günlü tekil ziyaretçi = günlük tekillerin toplamı                   | Ziyaretçi kodu her gün değişiyor (gizlilik); arayüzde "yaklaşık"                   |
-| `viewCount` sıfırlanmıyor, günlük artıyor                               | Analitik öncesi sayaçlar korunuyor                                                 |
+| Sapma                                                                   | Gerekçe                                                                                |
+| ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| React 19.3 yerine 19.2.9 (Faz 1–9)                                      | 19.2.x o zamanın kararlı patch'i; #45 ile 19.3.1'e çıkıldı (2026-11-30), sapma kapandı |
+| `prisma format --check` yerine `prisma format` + `git diff --exit-code` | Prisma 7'de `--check` bayrağı yok                                                      |
+| Coverage hedefleri yerine ratchet (Faz 1–8)                             | Faz 9'da (#41) hedefler zorunlu oldu; ratchet hedeflerin üstünde, sapma kapandı        |
+| Hardcoded UI metinleri dokunulan fazda i18n'e taşınıyor                 | Faz 8'de lint kuralı veya script                                                       |
+| `npm audit` bulguları kabul edildi                                      | Sadece dev/build zamanı; `docs/security-review.md`                                     |
+| Vercel bölgesi `icn1` (kalıcı)                                          | Production DB Seul'de kalıyor; Frankfurt taşıması iptal                                |
+| CSP nonce'suz (`'unsafe-inline'` script), SRI kısmi                     | PPR ile nonce mümkün değil; Next 16.4.6 SRI bazı chunk'larda `integrity` eklemiyor     |
+| Upload limiti 5 MB yerine görsel 10 MB, PDF 25 MB (Faz 6)               | İmzalı doğrudan upload; limitler onaylı mirror limitleriyle aynı                       |
+| Bilinmeyen slug'da ilk istek soft 404 (200 + noindex)                   | Partial Prefetching'in fallback shell'i; kullanıcı kabul etti, testli                  |
+| `aliases String[]` yerine `TagAlias` tablosu                            | Alias benzersizliği DB'de garanti                                                      |
+| `githubRepoId` `BigInt`                                                 | GitHub repo id'leri int32 sınırına yaklaşıyor                                          |
+| Engagement ayrı tablo değil, `PageView` alanları                        | Tek satır, daha basit sorgu                                                            |
+| `SkillCategory` yok; kategoriler `parentId` kök düğümleri               | Tek ağaç; etiket sayısı az                                                             |
+| `UnmappedTopic` kuyruğu yerine otomatik etiket                          | Kullanıcı kararı (Faz 4); düzeltme admin araçlarıyla                                   |
+| Admin ağaçta sürükle-bırak yok                                          | Üst etiket seçimi + yukarı/aşağı; yeni bağımlılık gerekmez                             |
+| PAT yerine GitHub App (PAT yedek)                                       | Yeni repo anında gelir; kullanıcı kararı                                               |
+| `revalidateTag("skills")` yerine `tags`                                 | Faz 4'te etiket cache tag'i `tags` olarak adlandırıldı                                 |
+| SVG mirror'da PNG'ye çevriliyor                                         | Public bucket'tan SVG servis etmek script riski taşır                                  |
+| README'deki tek başına `user-attachments` URL'i link olarak kalıyor     | GitHub bunu video gömmesi olarak gösterir; video oynatıcı yok                          |
+| WebP/AVIF varyantı saklanmıyor                                          | `next/image` optimizer istek başına üretir ve önbelleğe alır; tek orijinal yeter       |
+| En uzun kenar 2560 yerine 2400 px                                       | Mirror ile aynı sabit (`MAX_IMAGE_EDGE`)                                               |
+| `LazyMotion`/`m` yerine framer-motion tamamen kaldırıldı                | Kullanım yalnızca giriş animasyonuydu; CSS ile JS'siz                                  |
+| Kaydırmaya bağlı animasyon Firefox'ta yok                               | Scroll-driven animations desteklenmiyorsa içerik doğrudan görünür                      |
+| `@next/bundle-analyzer` yerine Lighthouse script baytları               | Turbopack'te analizör `next analyze`; yeni bağımlılık gerekmedi                        |
+| `priority` yerine `preload`                                             | Next 16'da `priority` deprecated                                                       |
+| `ua-parser-js` 2.x yerine 1.x (Faz 7)                                   | 2.x AGPL-3.0 lisanslı; 1.x MIT                                                         |
+| `PageView.isBot` yok; botlar hiç yazılmıyor                             | Bot trafiği istenmiyor; Faz 3 şeması bu alanı içermiyor                                |
+| Gün sınırları UTC                                                       | Günlük tuz ve cron UTC; dashboard'da belirtiliyor                                      |
+| Çok günlü tekil ziyaretçi = günlük tekillerin toplamı                   | Ziyaretçi kodu her gün değişiyor (gizlilik); arayüzde "yaklaşık"                       |
+| `viewCount` sıfırlanmıyor, günlük artıyor                               | Analitik öncesi sayaçlar korunuyor                                                     |
 
 ## 4. Ortamlar
 
