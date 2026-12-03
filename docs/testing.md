@@ -54,7 +54,7 @@ stored, what is refused), not implementation details, so they survive refactorin
 
 ## CI E2E scope
 
-The E2E suite runs in two parallel shards (`E2E (shard 1/2)`, `E2E (shard 2/2)`, 3 workers each);
+The E2E suite runs in two parallel shards (`E2E shard (1)`, `E2E shard (2)`, 3 workers each);
 the required check `Supabase (RLS, auth trigger) and E2E` is a small job that combines their
 results. The job `E2E scope` decides what a run covers:
 

@@ -217,7 +217,9 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
   e2e:
-    name: E2E (shard ${{ matrix.shard }}/2)
+    # No matrix value in the name: GitHub appends it ("E2E shard (1)"), and a skipped matrix job
+    # (documentation-only pull requests) then shows "E2E shard" instead of the raw expression.
+    name: E2E shard
     needs: changes
     if: needs.changes.outputs.docs_only != 'true'
     runs-on: ubuntu-latest
