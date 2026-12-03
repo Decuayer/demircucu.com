@@ -275,5 +275,5 @@ requests; see [CONTRIBUTING.md](CONTRIBUTING.md).
 ## License
 
 The source code is released under the [MIT License](LICENSE). The content (blog posts, project
-descriptions, images, the CV and other personal material) is not covered by it: all rights
-reserved.
+and experience descriptions, images, logos, the CV and other personal material, including the
+screenshots in this repository) is not covered by it: all rights reserved. See [NOTICE](NOTICE).
