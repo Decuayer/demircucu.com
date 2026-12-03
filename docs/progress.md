@@ -609,7 +609,17 @@ görüntüleri), PR 3 LICENSE / SECURITY / CONTRIBUTING / CHANGELOG / `.env.exam
   MIT kodla uyumsuz, ayrıca "Mac OS" → "macOS" analitik satırlarını böler) ve #57 TypeScript 7
   (`typescript-eslint` < 6.1 destekliyor) için major `ignore` kuralı; #58 `@types/uuid` boş bir
   stub, `uuid` kodda kullanılmıyor: ikisi de kaldırıldı. Merge sonrası Dependabot üçünü kendisi
-  kapatır (kapatma düğmesinin sürüm yok sayma etkisi yok).
+  kapatır (kapatma düğmesinin sürüm yok sayma etkisi yok). #59 merge; #56–#58 Dependabot
+  tarafından kapatıldı. #60: iki E2E zamanlama yarışı (ana sayfa axe, beforeunload).
+- **PR 3 (`docs/repo-files`):** `LICENSE` (MIT; sonunda içeriğin kapsam dışı olduğu notu:
+  yazılar, görseller, CV, ekran görüntüleri tüm hakları saklı), `package.json` `license: MIT`,
+  `SECURITY.md` (GitHub private reporting, kapsam, yapılmaması gerekenler), `CONTRIBUTING.md`
+  (kurallar, commit ve PR akışı, push öncesi komutlar), `CHANGELOG.md` (Keep a Changelog, faz
+  bazında, PR numaralı). `.env.example`: test ve otomasyon değişkenleri eklendi; bulunan
+  tutarsızlık: `playwright.config.ts` `SUPABASE_TEST_URL` okuyordu, yardımcılar
+  `SUPABASE_TEST_API_URL`; tek ada indirildi. README (#61) bu PR'dan sonra merge edilecek;
+  ekran görüntüsü kararları (2026-12-04): `/en`, proje `aegis-dispatch`, ek olarak 375 px ana
+  sayfa (koyu); blog yazısı ve çekim zamanı kullanıcı söyleyince.
 
 ## 3. Dokümandan sapmalar (onaylandı veya bu fazda raporlandı)
 
