@@ -58,4 +58,4 @@ npm run test:e2e`).
 ## License
 
 By contributing you agree that your code contribution is released under the
-[MIT License](LICENSE). The site's content is not covered by it.
+[MIT License](LICENSE). The site's content is not covered by it; see [NOTICE](NOTICE).

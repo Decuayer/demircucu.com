@@ -9,8 +9,8 @@ pull requests. The format follows [Keep a Changelog](https://keepachangelog.com/
 ### Added
 
 - Architecture document with the data model and the main flows (#55).
-- README, license (MIT for the code; content all rights reserved), security policy, contributing
-  guide and this changelog.
+- README, license (MIT for the code) with a NOTICE that the content is all rights reserved,
+  security policy, contributing guide and this changelog.
 
 ### Changed
 

@@ -611,8 +611,9 @@ görüntüleri), PR 3 LICENSE / SECURITY / CONTRIBUTING / CHANGELOG / `.env.exam
   stub, `uuid` kodda kullanılmıyor: ikisi de kaldırıldı. Merge sonrası Dependabot üçünü kendisi
   kapatır (kapatma düğmesinin sürüm yok sayma etkisi yok). #59 merge; #56–#58 Dependabot
   tarafından kapatıldı. #60: iki E2E zamanlama yarışı (ana sayfa axe, beforeunload).
-- **PR 3 (`docs/repo-files`):** `LICENSE` (MIT; sonunda içeriğin kapsam dışı olduğu notu:
-  yazılar, görseller, CV, ekran görüntüleri tüm hakları saklı), `package.json` `license: MIT`,
+- **PR 3 (`docs/repo-files`):** `LICENSE` saf MIT metni (kullanıcı kararı (b): GitHub lisansı
+  tanısın); içeriğin kapsam dışı olduğu not `NOTICE`'ta ve README "License" bölümünde (yazılar,
+  görseller, CV, ekran görüntüleri tüm hakları saklı), `package.json` `license: MIT`,
   `SECURITY.md` (GitHub private reporting, kapsam, yapılmaması gerekenler), `CONTRIBUTING.md`
   (kurallar, commit ve PR akışı, push öncesi komutlar), `CHANGELOG.md` (Keep a Changelog, faz
   bazında, PR numaralı). `.env.example`: test ve otomasyon değişkenleri eklendi; bulunan
