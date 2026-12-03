@@ -1,0 +1,12 @@
+demircucu.com
+Copyright (c) 2026 Demir Cücü
+
+The source code in this repository is licensed under the MIT License (see LICENSE).
+
+The MIT License does not cover the site's content: blog posts, project and experience
+descriptions, images, logos, the CV and other personal material, whether stored in the
+database, in file storage or in this repository (for example under docs/screenshots). That
+content is Copyright (c) 2026 Demir Cücü, all rights reserved, and may not be reused without
+permission.
+
+Third-party packages are used under their own licenses, listed in package-lock.json.

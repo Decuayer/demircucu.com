@@ -1,0 +1,157 @@
+# Changelog
+
+Notable changes to demircucu.com. The site is deployed continuously from `main` and has no
+version numbers, so entries are grouped by phase of the 2026 overhaul, newest first, with their
+pull requests. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## Unreleased: Phase 10, documentation
+
+### Added
+
+- Architecture document with the data model and the main flows (#55).
+- README, license (MIT for the code) with a NOTICE that the content is all rights reserved,
+  security policy, contributing guide and this changelog.
+
+### Changed
+
+- Dependency updates held where they do not fit: TypeScript 7 and ESLint 10 until
+  typescript-eslint and eslint-config-next support them, `ua-parser-js` 2 (AGPL-3.0); the unused
+  `uuid` package removed (#52, #59).
+
+### Fixed
+
+- Header controls and the admin phone menu are disabled until the page is interactive, so an
+  early tap is not lost (#53, #54).
+- The `minimatch` advisory, through `shadcn` 4.23.1 (#52).
+
+## Phase 9: CI/CD and quality gates (2026-11-29 to 2026-11-30)
+
+### Added
+
+- Accessibility gate on every build: WCAG 2.2 AA including target size, both themes, phone and
+  desktop, Chromium, WebKit and phone browsers (#38).
+- Lighthouse report on five pages in CI (#40).
+- Merged unit and integration coverage with floors (library code 85 %, overall 70 %) and tests
+  for every route handler (#41).
+- CodeQL, dependency review, a gitleaks secret scan, Dependabot, issue and pull request templates
+  and CODEOWNERS (#42); the ruleset protecting `main` documented (#50).
+
+### Changed
+
+- Project cards with covers and a single link; project pages hide zero counts (#33).
+- Page titles without repeated pills, a footer link to experience, empty states (#35).
+- Admin header without the site menu; admin and profile texts translated (#36).
+- Faster, more stable end-to-end tests: shared admin session, event-based waits (#37, #60).
+- Geist shown only when it is ready, so a late font never reflows the page (#40).
+
+### Fixed
+
+- Forms are disabled until the page is interactive: submitted earlier, the contact and password
+  forms put their fields in the address bar (#39).
+- `/favicon.ico` and other paths with a dot returned 500 instead of 404 (#40).
+- The pdf.js worker alone may compile WebAssembly; the rest of the site may not (#34).
+- Two CodeQL findings in build tooling; coverage no longer depends on chance (#51).
+
+## Phase 8: design audit (2026-11-25 to 2026-11-28)
+
+### Added
+
+- Design audit with screenshots of every page (#18).
+- CV download per language and experience locations (#20).
+- Page metadata, Open Graph images, robots rules and structured data (#26).
+- Blog table of contents, reading progress, previous and next posts and share links (#29).
+- Warning before leaving an admin form with unsaved changes (#30).
+- Admin menu in a sheet on phones (#25).
+
+### Changed
+
+- Light and dark theme tokens with checked contrast, heading order (#22).
+- Home page redesign: introduction, project covers, featured skills (#23).
+- Experience timeline with durations, locations and summaries (#27).
+- Type scale, 4/8 px spacing and shared article styles (#28).
+- Analytics beacon moved to `/api/e`, a path ad blockers do not match (#24).
+
+### Fixed
+
+- Accessible names, localised 404 and error pages, an admin hydration error (#19).
+
+## Phase 7: analytics (2026-11-25)
+
+### Added
+
+- Cookieless, self-hosted analytics: page views, reading time and scroll depth, outbound clicks;
+  nightly aggregation; admin dashboard with CSV export (#16).
+
+### Changed
+
+- Nightly jobs run on Vercel Schedules (#17).
+
+## Phase 6: images and performance (2026-11-25)
+
+### Changed
+
+- Uploaded and mirrored images are resized and re-encoded with blur placeholders; served through
+  Next image optimisation; faster pages (#14).
+
+## Phase 5: GitHub integration (2026-11-24 to 2026-11-25)
+
+### Added
+
+- Projects synchronised from GitHub through a GitHub App: webhook, daily schedule and admin
+  control; README rendering with sanitising, Shiki and Mermaid; mirrored images; PDF documents
+  with an in-page viewer (#10).
+
+### Fixed
+
+- PDF viewer on Safari; time-zone-safe dates (#11, #12).
+
+## Phase 4: tags and skills (2026-11-24)
+
+### Added
+
+- One tag system for projects, experience and posts: tree, aliases, skill flags, skill pages;
+  existing tags migrated (#8).
+
+### Fixed
+
+- Company logos on experience pages (#9).
+
+## Phase 3: data model (2026-11-24)
+
+### Changed
+
+- Bilingual columns, media references as foreign keys to the media library, analytics tables;
+  applied in an expand and a contract migration (#5, #6).
+
+## Phase 2: security and authentication (2026-11-24)
+
+### Added
+
+- Supabase Auth with registration, password reset and e-mail confirmation; profiles created by a
+  database trigger (#3).
+- Rate limits for sign-in, registration, comments and contact; comment moderation (#3).
+- Content Security Policy and hardening headers (#3).
+
+### Security
+
+- Row level security on every table with no grants to the client roles; server-side
+  authorisation on every action; validated input; sanitised rich text (#3).
+
+### Changed
+
+- Cache Components with Partial Prerendering and tagged caches (#3).
+
+## Phase 0 and 1: groundwork (2026-11-23 to 2026-11-24)
+
+### Added
+
+- Test infrastructure (Vitest, Playwright), CI, lint and format rules, a baseline migration (#1).
+
+### Fixed
+
+- Database connections bounded for serverless after a connection exhaustion incident (#2).
+
+## Before the overhaul (2026-04-29 to 2026-11)
+
+The first version of the site: Next.js, Prisma and Supabase, a bilingual portfolio with projects,
+experience, a blog and an admin panel.
