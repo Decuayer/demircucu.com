@@ -621,6 +621,16 @@ görüntüleri), PR 3 LICENSE / SECURITY / CONTRIBUTING / CHANGELOG / `.env.exam
   `SUPABASE_TEST_API_URL`; tek ada indirildi. README (#61) bu PR'dan sonra merge edilecek;
   ekran görüntüsü kararları (2026-12-04): `/en`, proje `aegis-dispatch`, ek olarak 375 px ana
   sayfa (koyu); blog yazısı ve çekim zamanı kullanıcı söyleyince.
+- **PR 2 (`docs/readme`, #61):** İngilizce README (karar 3a, emojisiz): tanım, canlı site,
+  rozetler (CI, CodeQL, lisans, Node), ekran görüntüleri, özellikler, mimari diyagramı, teknoloji
+  tablosu, dizin yapısı, kurulum (yerel Supabase + test veritabanı, seed, `media` bucket'ı, yerel
+  admin), env tablosu, komutlar, GitHub senkronu, etiketler, analitik ve gizlilik, testler, CI/CD,
+  güvenlik, katkı, lisans (kod MIT, içerik `NOTICE`). Ekran görüntüleri (2026-12-04, canlı site,
+  `/en`, DNT ve GPC ile, analitiğe istek gitmedi): ana sayfa açık, koyu ve 375 px koyu;
+  AegisDispatch proje sayfası açık; `what-is-machine-learning` yazısı koyu. İlk çekimde görülen
+  içerik eksikleri (proje başlığı repo adıydı, proje logosu ve öne çıkan kapaklar yoktu)
+  kullanıcı tarafından admin'de düzeltildi, sonra yeniden çekildi. #62 merge; GitHub lisansı MIT
+  olarak tanıyor.
 
 ## 3. Dokümandan sapmalar (onaylandı veya bu fazda raporlandı)
 
