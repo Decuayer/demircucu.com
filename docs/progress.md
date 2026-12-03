@@ -632,6 +632,17 @@ görüntüleri), PR 3 LICENSE / SECURITY / CONTRIBUTING / CHANGELOG / `.env.exam
   kullanıcı tarafından admin'de düzeltildi, sonra yeniden çekildi. #62 merge; GitHub lisansı MIT
   olarak tanıyor.
 
+- **CI hızlandırma (`ci/e2e-timing`, kullanıcı onayı 2026-12-04):** ölçüm: E2E job'ı ~13,4 dk
+  (E2E ~7 dk, Lighthouse ~3,2 dk, kurulum ~3 dk); E2E'nin %46'sı WebKit ve telefon projeleri.
+  Uygulanan: E2E iki paralel parça (3 worker), parçaları birleştiren zorunlu kontrol aynı adla
+  (ruleset değişmedi); PR kapsamı Chromium + admin (admin a11y yalnızca açık 1440 px); WebKit,
+  telefonlar ve tam a11y matrisi `main`, gece (02:00 UTC), `full-e2e` etiketi ve riskli dosyalarda
+  (kullanıcı listesi + E2E kurulumunun kendisi); yalnızca belge değişen PR'larda E2E atlanır;
+  Lighthouse yalnızca `main` ve gece, ayrı job; `.next/cache` ve Playwright tarayıcı önbelleği;
+  `main`/gece tam matris hatasında tek `e2e-main` issue'su (sonrakiler yorum, geçince kapanır);
+  `main` ve gece çalışmaları artık birbirini iptal etmiyor. Proje bazında süre tablosu iş
+  özetinde (`scripts/e2e-timing.ts`). Belge: `docs/testing.md` → "CI E2E scope".
+
 ## 3. Dokümandan sapmalar (onaylandı veya bu fazda raporlandı)
 
 | Sapma                                                                   | Gerekçe                                                                            |

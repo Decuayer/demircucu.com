@@ -2,12 +2,20 @@ name: CI
 
 on:
   pull_request:
+    # `labeled` / `unlabeled`: adding or removing `full-e2e` changes the E2E scope.
+    types: [opened, synchronize, reopened, labeled, unlabeled]
   push:
     branches: [main]
+  # Nightly: the full E2E matrix and Lighthouse on main (02:00 UTC).
+  schedule:
+    - cron: "0 2 * * *"
+  workflow_dispatch:
 
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # Pull requests cancel their own older runs; main and the nightly run always finish, so every
+  # merge gets a full E2E result.
+  group: ci-${{ github.workflow }}-${{ github.event_name == 'schedule' && 'nightly' || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -160,10 +168,66 @@ jobs:
             echo "build_reader could write" && exit 1
           fi
 
-  supabase:
-    name: Supabase (RLS, auth trigger) and E2E
+  # Which E2E run this change needs (docs/testing.md, "CI E2E scope"):
+  # - docs_only: only documentation changed; the E2E shards are skipped and the required check
+  #   still reports success;
+  # - full: WebKit, the phone projects and the full accessibility matrices. Always on main and
+  #   nightly; on a pull request when it is labelled `full-e2e` or touches files whose effect on
+  #   other engines the Chromium run would not show (headers, CSP, global styles, layout, the
+  #   dependency tree, the E2E setup itself).
+  changes:
+    name: E2E scope
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 5
+    outputs:
+      docs_only: ${{ steps.scope.outputs.docs_only }}
+      full: ${{ steps.scope.outputs.full }}
+    steps:
+      - uses: actions/checkout@v7
+        if: github.event_name == 'pull_request'
+        with:
+          fetch-depth: 0
+      - id: scope
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.sha }}
+          LABELLED_FULL: ${{ contains(github.event.pull_request.labels.*.name, 'full-e2e') }}
+        run: |
+          if [ "$EVENT" != "pull_request" ]; then
+            echo "docs_only=false" >> "$GITHUB_OUTPUT"
+            echo "full=true" >> "$GITHUB_OUTPUT"
+            echo "Scope: full ($EVENT)" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git diff --name-only "$BASE" "$HEAD" > changed.txt
+          docs='^(docs/.*|.*\.md|LICENSE|NOTICE|\.github/ISSUE_TEMPLATE/.*)$'
+          risky='^(next\.config\.ts|proxy\.ts|lib/security/.*|app/globals\.css|postcss\.config\.mjs|package\.json|package-lock\.json|app/\[locale\]/layout\.tsx|components/layout/.*|components/theme/.*|playwright\.config\.ts|\.github/workflows/ci\.yml|e2e/smoke\.spec\.ts|e2e/a11y-gate\.spec\.ts|e2e/helpers/.*)$'
+          docs_only=false
+          if [ -s changed.txt ] && ! grep -qvE "$docs" changed.txt; then docs_only=true; fi
+          full=false
+          if [ "$LABELLED_FULL" = "true" ] || grep -qE "$risky" changed.txt; then full=true; fi
+          echo "docs_only=$docs_only" >> "$GITHUB_OUTPUT"
+          echo "full=$full" >> "$GITHUB_OUTPUT"
+          {
+            echo "Scope: docs_only=$docs_only, full=$full (label full-e2e: $LABELLED_FULL)"
+            echo
+            echo "Files that ask for the full matrix:"
+            grep -E "$risky" changed.txt | sed 's/^/- /' || echo "- none"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  e2e:
+    name: E2E (shard ${{ matrix.shard }}/2)
+    needs: changes
+    if: needs.changes.outputs.docs_only != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    env:
+      E2E_SCOPE: ${{ needs.changes.outputs.full == 'true' && 'full' || 'pr' }}
     steps:
       # The local Supabase ports (54321-54329) lie inside Linux's default ephemeral range
       # (32768-60999), so an outgoing connection of an earlier step can hold one of them and
@@ -182,17 +246,187 @@ jobs:
           npx supabase start
           -x realtime,imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
       - name: Supabase tests (RLS, grants, Data API, auth.users trigger)
+        if: matrix.shard == 1
         run: npm run test:supabase
       - run: npm run e2e:prepare
+      - name: Next.js build cache
+        uses: actions/cache@v6
+        with:
+          path: .next/cache
+          key: next-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ hashFiles('app/**', 'components/**', 'lib/**', 'messages/**', 'i18n/**', 'next.config.ts') }}
+          restore-keys: next-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
       - run: npm run e2e:build
-      # WebKit for the Safari and iPhone projects (smoke and the accessibility gate).
-      - run: npx playwright install --with-deps chromium webkit
-      - run: npm run test:e2e
-      # Lighthouse, report only (decision 2b): five pages, mobile, median of three runs. It never
-      # fails the job; the scores go to the job summary and the reports to an artifact.
-      - name: Lighthouse (report only)
-        continue-on-error: true
-        run: npm run lighthouse
+      - name: Playwright browsers cache
+        id: browsers
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ env.E2E_SCOPE }}
+      - name: Runner image
+        id: image
+        run: echo "id=$ImageOS-$ImageVersion" >> "$GITHUB_OUTPUT"
+      # WebKit's system packages (full scope) come from the runner's Ubuntu mirror, which was at
+      # times slow enough (152 MB at 90 kB/s) to hit the job timeout. The downloaded .deb files are
+      # cached per runner image and Playwright version, so apt usually installs without
+      # downloading.
+      - name: System packages cache (WebKit)
+        if: env.E2E_SCOPE == 'full'
+        uses: actions/cache@v6
+        with:
+          path: ~/apt-archives
+          key: apt-${{ steps.image.outputs.id }}-${{ hashFiles('package-lock.json') }}
+          restore-keys: apt-${{ steps.image.outputs.id }}-
+      # Pull requests need Chromium only, whose system libraries the runner image already has
+      # (it ships Google Chrome): no apt step at all. The full scope adds WebKit for the Safari and
+      # iPhone projects, with its system packages; if apt still takes over ten minutes, it is
+      # retried once on the main Ubuntu mirror.
+      - name: Install browsers
+        run: |
+          if [ "$E2E_SCOPE" != "full" ]; then
+            npx playwright install chromium
+            exit 0
+          fi
+          echo 'APT::Keep-Downloaded-Packages "true";' | sudo tee /etc/apt/apt.conf.d/99keep-debs >/dev/null
+          sudo rm -f /etc/apt/apt.conf.d/docker-clean
+          if ls ~/apt-archives/*.deb >/dev/null 2>&1; then
+            sudo cp ~/apt-archives/*.deb /var/cache/apt/archives/
+          fi
+          if ! timeout 600 npx playwright install --with-deps chromium webkit; then
+            echo "::warning::apt took over ten minutes; retrying on archive.ubuntu.com"
+            # timeout stops npx only; the apt-get it started would keep the package lock.
+            sudo pkill -f "apt-get" || true
+            sleep 5
+            sudo dpkg --configure -a || true
+            sudo sed -i 's#http://azure.archive.ubuntu.com#http://archive.ubuntu.com#g' \
+              /etc/apt/sources.list.d/*.sources /etc/apt/sources.list 2>/dev/null || true
+            timeout 900 npx playwright install --with-deps chromium webkit
+          fi
+          mkdir -p ~/apt-archives
+          cp /var/cache/apt/archives/*.deb ~/apt-archives/ 2>/dev/null || true
+      - run: npm run test:e2e -- --shard=${{ matrix.shard }}/2
+      - name: E2E timing per project
+        if: always()
+        run: node --no-warnings scripts/e2e-timing.ts
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: e2e-json-${{ matrix.shard }}
+          path: test-results/e2e.json
+          if-no-files-found: ignore
+          retention-days: 14
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright-report-${{ matrix.shard }}
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14
+
+  # The required status check (ruleset "main protection"): one result for both shards. Success
+  # when they passed, or when they were skipped because only documentation changed.
+  supabase:
+    name: Supabase (RLS, auth trigger) and E2E
+    needs: [changes, e2e]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          SCOPE: ${{ needs.changes.result }}
+          DOCS_ONLY: ${{ needs.changes.outputs.docs_only }}
+          E2E: ${{ needs.e2e.result }}
+        run: |
+          echo "scope job: $SCOPE, docs only: $DOCS_ONLY, E2E shards: $E2E"
+          if [ "$SCOPE" != "success" ]; then exit 1; fi
+          if [ "$DOCS_ONLY" = "true" ] && [ "$E2E" = "skipped" ]; then
+            echo "Only documentation changed: E2E skipped." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          [ "$E2E" = "success" ]
+
+  # Combined timing of both shards; on main and nightly, a failure of the full matrix opens one
+  # issue (labelled e2e-main) or comments on the open one, and a passing run closes it.
+  e2e-report:
+    name: E2E report
+    needs: e2e
+    if: always() && needs.e2e.result != 'skipped'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: e2e-json-*
+          path: reports
+      - name: Combined timing
+        run: node --no-warnings scripts/e2e-timing.ts reports/*/e2e.json
+      - name: Open, update or close the main failure issue
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RESULT: ${{ needs.e2e.result }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          EVENT: ${{ github.event_name }}
+          SHA: ${{ github.sha }}
+        run: |
+          gh label create e2e-main --color B60205 \
+            --description "Full E2E matrix failing on main or nightly" 2>/dev/null || true
+          open=$(gh issue list --label e2e-main --state open --json number --jq '.[0].number // empty')
+          if [ "$RESULT" = "success" ]; then
+            if [ -n "$open" ]; then
+              gh issue comment "$open" --body "Passing again on \`$EVENT\` ($SHA): $RUN_URL"
+              gh issue close "$open" --reason completed
+            fi
+            exit 0
+          fi
+          failed=$(node --no-warnings scripts/e2e-timing.ts --failures-only reports/*/e2e.json)
+          # shellcheck disable=SC2016 # the backticks are Markdown, not command substitution
+          body=$(printf 'Full E2E matrix failed on `%s` at %s.\n\nRun: %s\n\n%s\n' \
+            "$EVENT" "$SHA" "$RUN_URL" "$failed")
+          if [ -n "$open" ]; then
+            gh issue comment "$open" --body "$body"
+          else
+            gh issue create --label e2e-main --title "Full E2E matrix failing on main" --body "$body"
+          fi
+
+  # Lighthouse, report only (decision 2b): five pages, mobile, median of three runs, on main and
+  # nightly (not on pull requests: it took three minutes of every run). It never fails the
+  # workflow; scores go to the job summary and the reports to an artifact.
+  lighthouse:
+    name: Lighthouse (report only)
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    continue-on-error: true
+    steps:
+      - name: Keep ephemeral ports away from the Supabase ports
+        run: sudo sysctl -w net.ipv4.ip_local_port_range="60000 65000"
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Start local Supabase
+        run: >-
+          npx supabase start
+          -x realtime,imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+      - run: npm run e2e:prepare
+      - name: Next.js build cache
+        uses: actions/cache@v6
+        with:
+          path: .next/cache
+          key: next-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ hashFiles('app/**', 'components/**', 'lib/**', 'messages/**', 'i18n/**', 'next.config.ts') }}
+          restore-keys: next-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
+      - run: npm run e2e:build
+      - run: npm run lighthouse
       - uses: actions/upload-artifact@v7
         if: always()
         with:
@@ -201,12 +435,4 @@ jobs:
           # The results folder starts with a dot; upload-artifact skips hidden files otherwise.
           include-hidden-files: true
           if-no-files-found: ignore
-          retention-days: 14
-      - uses: actions/upload-artifact@v7
-        if: failure()
-        with:
-          name: playwright-report
-          path: |
-            playwright-report/
-            test-results/
           retention-days: 14
