@@ -17,7 +17,7 @@ function localSupabase(): { url?: string; secretKey?: string } {
   if (process.env.E2E_BASE_URL) return {};
   if (process.env.SUPABASE_TEST_SECRET_KEY) {
     return {
-      url: process.env.SUPABASE_TEST_URL ?? "http://127.0.0.1:54321",
+      url: process.env.SUPABASE_TEST_API_URL ?? "http://127.0.0.1:54321",
       secretKey: process.env.SUPABASE_TEST_SECRET_KEY,
     };
   }
