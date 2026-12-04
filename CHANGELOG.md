@@ -10,10 +10,13 @@ pull requests. The format follows [Keep a Changelog](https://keepachangelog.com/
 
 - Architecture document with the data model and the main flows (#55).
 - README, license (MIT for the code) with a NOTICE that the content is all rights reserved,
-  security policy, contributing guide and this changelog.
+  security policy, contributing guide and this changelog; the final report (`docs/final-report.md`).
 
 ### Changed
 
+- Pull request E2E in two shards with a pull request scope (about 4.6 instead of 13.4
+  minutes); WebKit, phones and the full accessibility matrix on `main`, nightly and for risky
+  changes; Lighthouse on `main` and nightly (#63).
 - Dependency updates held where they do not fit: TypeScript 7 and ESLint 10 until
   typescript-eslint and eslint-config-next support them, `ua-parser-js` 2 (AGPL-3.0); the unused
   `uuid` package removed (#52, #59).
