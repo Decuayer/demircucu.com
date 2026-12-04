@@ -18,6 +18,7 @@ const EXCLUDED = [
   "components/admin",
   "components/auth",
   "components/profile",
+  "components/community",
   "components/ui",
 ];
 

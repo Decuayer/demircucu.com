@@ -110,6 +110,10 @@ export function blogPosting(input: {
   image?: string | null;
   keywords?: string[];
   authorName: string;
+  /** A community author (not the site owner): a Person of their own, linked to their posts. */
+  communityAuthor?: { name: string; url?: string } | null;
+  /** The language the article is written in, when it is not the page's. */
+  inLanguage?: string | null;
   wordCount?: number;
 }): Thing {
   const url = absoluteUrl(input.base, input.path, input.locale);
@@ -123,10 +127,12 @@ export function blogPosting(input: {
     datePublished: new Date(input.datePublished).toISOString(),
     dateModified: new Date(input.dateModified ?? input.datePublished).toISOString(),
     image: input.image,
-    inLanguage: input.locale,
+    inLanguage: input.inLanguage ?? input.locale,
     keywords: input.keywords?.join(", "),
     wordCount: input.wordCount,
-    author: { "@type": "Person", "@id": personId(input.base), name: input.authorName },
+    author: input.communityAuthor
+      ? { "@type": "Person", name: input.communityAuthor.name, url: input.communityAuthor.url }
+      : { "@type": "Person", "@id": personId(input.base), name: input.authorName },
     publisher: { "@id": personId(input.base) },
     isPartOf: { "@id": websiteId(input.base) },
   });

@@ -14,7 +14,7 @@ export interface ActiveTagFilter {
 }
 
 /** Reports a query parameter; isolated in its own Suspense boundary (useSearchParams). */
-function ParamReader({
+export function ParamReader({
   param,
   onChange,
 }: {

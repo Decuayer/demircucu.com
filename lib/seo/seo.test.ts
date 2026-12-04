@@ -156,3 +156,35 @@ describe("json-ld", () => {
     expect(absoluteUrl(base, "/", "en")).toBe("https://www.demircucu.com/en");
   });
 });
+
+describe("single-language community posts", () => {
+  it("point canonical and hreflang to the post's own language", () => {
+    const meta = pageMetadata({ locale: "tr", path: "/blog/x", title: "T", contentLocale: "en" });
+    expect(meta.alternates).toEqual({
+      canonical: "/en/blog/x",
+      languages: { en: "/en/blog/x", "x-default": "/en/blog/x" },
+    });
+  });
+
+  it("name the community author and the article's language", () => {
+    const thing = blogPosting({
+      base,
+      locale: "tr",
+      path: "/blog/x",
+      headline: "Title",
+      datePublished: "2025-01-02T00:00:00Z",
+      authorName: "Demir Cücü",
+      inLanguage: "en",
+      communityAuthor: { name: "@ayse", url: "https://www.demircucu.com/tr/blog?author=ayse" },
+    });
+    expect(thing).toMatchObject({
+      inLanguage: "en",
+      author: {
+        "@type": "Person",
+        name: "@ayse",
+        url: "https://www.demircucu.com/tr/blog?author=ayse",
+      },
+    });
+    expect(JSON.stringify(thing)).not.toContain("Demir Cücü");
+  });
+});

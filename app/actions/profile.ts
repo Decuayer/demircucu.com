@@ -80,3 +80,12 @@ export async function resumeOnboardedSession(): Promise<ActionResult> {
     return toActionFailure(error, "resumeOnboardedSession");
   }
 }
+
+export async function completeEditorTour(): Promise<ActionResult> {
+  try {
+    await profiles.markEditorTourDone((await requireUser()).id);
+    return ok();
+  } catch (error) {
+    return toActionFailure(error, "completeEditorTour");
+  }
+}

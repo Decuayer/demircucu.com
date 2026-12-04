@@ -16,14 +16,18 @@ export function Prose({
   size = "default",
   className,
   id,
+  lang,
 }: {
   html: string;
   id?: string;
+  /** Language of the text when it differs from the page (single-language community posts). */
+  lang?: string;
   size?: "default" | "article";
   className?: string;
 }) {
   return (
     <div
+      lang={lang}
       id={id}
       data-testid="prose"
       data-size={size}

@@ -31,6 +31,7 @@ import { toast } from "sonner";
 import { addComment, toggleLike } from "@/app/actions/blog_interaction";
 import type { PublicPost } from "@/lib/types/content";
 import { TagChips } from "@/components/tags/tag-chips";
+import { PostAuthor } from "@/components/blog/post-author";
 import { PostNav, type NavPost } from "@/components/blog/post-nav";
 import { ReadingProgress } from "@/components/blog/reading-progress";
 import { ShareLinks } from "@/components/blog/share-links";
@@ -83,6 +84,9 @@ export default function BlogDetailClient({
   const errorMessage = useActionErrorMessage();
 
   const title = getTranslated(post, "title", locale);
+  // A community post is written in one language; marked when the page is in the other one.
+  const foreignLang =
+    post.contentLanguage && post.contentLanguage !== locale ? post.contentLanguage : undefined;
   const showToc = headings.length >= TOC_MIN_HEADINGS;
   const attachments = toAttachments(post.files);
   const initials = authorName
@@ -144,16 +148,30 @@ export default function BlogDetailClient({
           <article>
             <header className="mb-12">
               <TagChips tags={post.tags} locale={locale} className="mb-4" />
-              <h1 className="mb-6 text-h1 text-balance">{title}</h1>
+              <h1 className="mb-6 text-h1 text-balance" lang={foreignLang}>
+                {title}
+              </h1>
+              {foreignLang && post.contentLanguage && (
+                <p className="mb-4 text-sm text-muted-foreground" data-testid="written-in">
+                  {t("writtenIn", { language: t(`language.${post.contentLanguage}`) })}
+                </p>
+              )}
               <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
-                <div className="flex items-center gap-2">
-                  <Avatar className="h-8 w-8">
-                    <AvatarFallback className="bg-primary text-xs text-primary-foreground">
-                      {initials}
-                    </AvatarFallback>
-                  </Avatar>
-                  <span className="font-medium text-foreground">{authorName}</span>
-                </div>
+                {post.kind === "COMMUNITY" ? (
+                  <div className="flex items-center gap-2">
+                    <PostAuthor author={post.author} className="font-medium text-foreground" />
+                    <span className="text-xs">{t("communityPost")}</span>
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-2">
+                    <Avatar className="h-8 w-8">
+                      <AvatarFallback className="bg-primary text-xs text-primary-foreground">
+                        {initials}
+                      </AvatarFallback>
+                    </Avatar>
+                    <span className="font-medium text-foreground">{authorName}</span>
+                  </div>
+                )}
                 <Separator orientation="vertical" className="h-4" />
                 <div className="flex items-center gap-2">
                   <Calendar aria-hidden className="h-4 w-4" />
@@ -178,7 +196,13 @@ export default function BlogDetailClient({
             {showToc && <TocDetails headings={headings} className="mb-8 xl:hidden" />}
 
             {/* Article Content */}
-            <Prose id="post-content" html={contentHtml} size="article" className="mb-12" />
+            <Prose
+              id="post-content"
+              html={contentHtml}
+              size="article"
+              className="mb-12"
+              lang={foreignLang}
+            />
 
             {/* Files */}
             {attachments.length > 0 && (

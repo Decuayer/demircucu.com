@@ -180,3 +180,36 @@ owner key), for the admin clean-up tool.
   nothing references (no post or revision cover, avatar or rich-text usage) are listed for the
   admin. They are deleted only for the ids the admin confirms (`deleteUnusedUserImages`), each
   with an audit record; nothing is deleted automatically.
+
+## Screens
+
+**Writer** (`/<locale>/profile/posts`, part of the account settings):
+
+- **My posts:** the author's posts filtered by status (`?status=`), the editors' notes, the latest
+  revision's state, and the quota usage (submissions and revisions today, items in review, images
+  today, storage), each with a meter.
+- **Editor** (`/profile/posts/new`, `/profile/posts/<id>`): language (new posts only), title and
+  summary with counters, cover and content images from the author's own library or an upload
+  (`ImagePicker`; alternative text is required for content images), existing tags only (at most
+  10), the content in TipTap with the restricted set the server accepts
+  (`components/community/writer-editor.tsx`: headings 2-4, lists, quotes, code, https / mailto
+  links, images, rules), a preview tab, word count and reading time. Autosave a few seconds
+  after the last change (`autosaveMinIntervalSeconds`; the server refuses faster saves with
+  `autosaveTooSoon`, which the editor ignores), a status line, the unsaved-changes warning and a
+  checklist (title, summary, content, alternative texts, limits) before "Submit".
+- A published post opens read-only with "Start editing", which opens a revision; the live post
+  stays as it is until the revision is approved. Items in review can be withdrawn to edit again.
+- **Tour:** five steps (title, toolbar, content, status, submit) as Base UI popovers anchored to
+  the element they explain; keyboard reachable, Escape or "Skip" ends it. It opens once
+  (`Profile.editorTourCompletedAt`) and again from the help button. A short writing guide stays
+  at the bottom of the editor.
+
+**Reader** (`/blog`):
+
+- Community posts show the author's public name and avatar (`getPublicDisplayName`; no full
+  name with the username preference) and a language badge; owner posts the site owner.
+- Filters in the URL: source (`?from=owner|community`), author (`?author=<username>`) and tag. The
+  list stays prerendered; filters apply in the browser.
+- A community post is written in one language: on the other locale's page its title, summary
+  and body carry `lang`, a note names the language, canonical and hreflang point to the post's
+  own language, and `BlogPosting` names the author as a Person with a link to their posts.

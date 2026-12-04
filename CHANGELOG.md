@@ -4,6 +4,23 @@ Notable changes to demircucu.com. The site is deployed continuously from `main` 
 version numbers, so entries are grouped by phase of the 2026 overhaul, newest first, with their
 pull requests. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## Unreleased: community phase 3c, community editor and public blog
+
+### Added
+
+- My posts: posts by status with the editors' notes and quota meters; submit, withdraw and
+  delete from the list.
+- Community editor: restricted TipTap content, own images with required alternative text, cover,
+  existing tags, preview, word count, autosave with a status line, unsaved-changes warning, a
+  submission checklist, revisions of published posts, a first-use tour and a writing guide.
+- Public blog: community bylines (public name only) and language badges, source and author
+  filters, `lang` on single-language posts, canonical / hreflang to the post's language and the
+  community author in `BlogPosting`.
+
+### Changed
+
+- Public post data leaves out review fields and the editor document.
+
 ## Unreleased: community phase 3b, onboarding and profile settings
 
 ### Added
