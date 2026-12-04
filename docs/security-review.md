@@ -6,20 +6,20 @@ remediation and the test that guards it. Last full review: 2026-11-24 (Phase 2,
 
 ## Summary
 
-| #   | Finding                                               | Status                      | Remediation (Phase 2)                                                           | Guarded by                                                                      |
-| --- | ----------------------------------------------------- | --------------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| S1  | Tables reachable through the Supabase Data API        | Verified (partly mitigated) | RLS without policies + REVOKE + default privileges; Data API off (owner, panel) | `tests/integration/rls.int.test.ts`, `tests/supabase/rls.supabase.test.ts`      |
-| S2  | Session never refreshed, `middleware.ts` deprecated   | Verified                    | `proxy.ts`: next-intl + Supabase refresh, protected-route redirect              | `lib/auth/routes.test.ts`, `e2e/auth.spec.ts`                                   |
-| S3  | Unprotected reads exported from `"use server"` files  | Verified                    | Reads moved to `lib/data/*` (`server-only`); admin reads call `requireAdmin`    | `tests/integration/authz-matrix.int.test.ts`                                    |
-| S4  | Stored XSS through `dangerouslySetInnerHTML`          | Verified                    | One sanitizer (`lib/sanitize/html.ts`), applied on save and on render           | `lib/sanitize/html.test.ts`, authz-matrix "sanitizes rich text on save"         |
-| S5  | No input validation, mass assignment in settings      | Verified                    | zod schema per action, `.strict()` settings allowlist, error codes only         | `lib/actions/result.test.ts`, authz-matrix "error responses"                    |
-| S6  | Upload accepts any type, unvalidated folder           | Verified                    | Magic-byte type detection, allowlist, folder enum, per-type limits, CSRF check  | `lib/upload/policy.test.ts`, `lib/media/ingest.test.ts`, `e2e/security.spec.ts` |
-| S7  | No rate limiting or spam protection                   | Verified                    | Postgres fixed-window limiter, contact honeypot, slow failed sign-ins           | `tests/integration/rate-limit.int.test.ts`                                      |
-| S8  | Client-chosen `revalidatePath`, no comment moderation | Verified                    | Cache tags derived on the server, comment length limit, admin hide/delete       | `tests/integration/cache-invalidation.int.test.ts`                              |
-| S9  | Registration gaps (policy, orphans, flows)            | Verified                    | zod + password policy, `auth.users` trigger, callback, reset and verify pages   | `tests/supabase/profile-trigger.supabase.test.ts`, `e2e/auth.spec.ts`           |
-| S10 | No security headers / CSP                             | Verified                    | CSP (allowlist, no nonces) + SRI, HSTS, nosniff, Referrer/Permissions-Policy    | `lib/security/headers.test.ts`, `e2e/security.spec.ts`                          |
-| S11 | Service-role client created at import time            | Fixed in Phase 1            | Lazy, `server-only`; now also accepts the new `sb_secret_` keys                 | `lib/supabase/storage.test.ts`                                                  |
-| S12 | Unbounded `pg` pool in serverless                     | Fixed in PR #2, extended    | Pool max 3, build max 1, session pooler (5432) rejected at runtime              | `lib/db/pool-config.test.ts`, `tests/integration/db-pool.int.test.ts`           |
+| #   | Finding                                               | Status                   | Remediation (Phase 2)                                                           | Guarded by                                                                      |
+| --- | ----------------------------------------------------- | ------------------------ | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| S1  | Tables reachable through the Supabase Data API        | Verified                 | RLS without policies + REVOKE + default privileges; Data API off (owner, panel) | `tests/integration/rls.int.test.ts`, `tests/supabase/rls.supabase.test.ts`      |
+| S2  | Session never refreshed, `middleware.ts` deprecated   | Verified                 | `proxy.ts`: next-intl + Supabase refresh, protected-route redirect              | `lib/auth/routes.test.ts`, `e2e/auth.spec.ts`                                   |
+| S3  | Unprotected reads exported from `"use server"` files  | Verified                 | Reads moved to `lib/data/*` (`server-only`); admin reads call `requireAdmin`    | `tests/integration/authz-matrix.int.test.ts`                                    |
+| S4  | Stored XSS through `dangerouslySetInnerHTML`          | Verified                 | One sanitizer (`lib/sanitize/html.ts`), applied on save and on render           | `lib/sanitize/html.test.ts`, authz-matrix "sanitizes rich text on save"         |
+| S5  | No input validation, mass assignment in settings      | Verified                 | zod schema per action, `.strict()` settings allowlist, error codes only         | `lib/actions/result.test.ts`, authz-matrix "error responses"                    |
+| S6  | Upload accepts any type, unvalidated folder           | Verified                 | Magic-byte type detection, allowlist, folder enum, per-type limits, CSRF check  | `lib/upload/policy.test.ts`, `lib/media/ingest.test.ts`, `e2e/security.spec.ts` |
+| S7  | No rate limiting or spam protection                   | Verified                 | Postgres fixed-window limiter, contact honeypot, slow failed sign-ins           | `tests/integration/rate-limit.int.test.ts`                                      |
+| S8  | Client-chosen `revalidatePath`, no comment moderation | Verified                 | Cache tags derived on the server, comment length limit, admin hide/delete       | `tests/integration/cache-invalidation.int.test.ts`                              |
+| S9  | Registration gaps (policy, orphans, flows)            | Verified                 | zod + password policy, `auth.users` trigger, callback, reset and verify pages   | `tests/supabase/profile-trigger.supabase.test.ts`, `e2e/auth.spec.ts`           |
+| S10 | No security headers / CSP                             | Verified                 | CSP (allowlist, no nonces) + SRI, HSTS, nosniff, Referrer/Permissions-Policy    | `lib/security/headers.test.ts`, `e2e/security.spec.ts`                          |
+| S11 | Service-role client created at import time            | Fixed in Phase 1         | Lazy, `server-only`; now also accepts the new `sb_secret_` keys                 | `lib/supabase/storage.test.ts`                                                  |
+| S12 | Unbounded `pg` pool in serverless                     | Fixed in PR #2, extended | Pool max 3, build max 1, session pooler (5432) rejected at runtime              | `lib/db/pool-config.test.ts`, `tests/integration/db-pool.int.test.ts`           |
 
 ## Findings
 
@@ -37,10 +37,11 @@ remediation and the test that guards it. Last full review: 2026-11-24 (Phase 2,
   sequences, functions and the schema for `anon`/`authenticated`; `REVOKE ALL ON SCHEMA public FROM
 PUBLIC` (no-op on production, whose ACL is already owner-only); `ALTER DEFAULT PRIVILEGES`
   revoking future grants. Plain PostgreSQL (CI) has no client roles: only RLS is applied there.
-  Disabling the Data API is a panel step for the owner (see "Owner actions").
-- **State.** Local Supabase and staging: applied and verified with `scripts/verify-db-lockdown.ts`
-  (no table without RLS, client roles without usage or table privileges). Production: pending
-  approval.
+  Disabling the Data API is a panel step for the owner (done; manual steps in
+  `docs/final-report.md`, section 3).
+- **State.** Applied and verified with `scripts/verify-db-lockdown.ts` (no table without RLS,
+  client roles without usage or table privileges) on local Supabase, staging and production
+  (2026-11-24); the production Data API is off (`/rest/v1` answers 503).
 - **New tables.** The integration test fails for any table in `public` without RLS, so every future
   migration must enable it.
 
@@ -101,7 +102,8 @@ PUBLIC` (no-op on production, whose ACL is already owner-only); `ALTER DEFAULT P
   avatars (`lib/media/image-config.ts`), so `/_next/image` cannot be used as an open proxy.
 - `/api/upload` and `/api/upload/sign` check `Origin` against the host (CSRF) before authentication.
 - Storage-level second layer: `scripts/ensure-storage-bucket.ts` sets the bucket's MIME allowlist
-  and size limit. Applied on staging; production pending (owner action).
+  and size limit. Applied on staging and production (25 MB; every existing object within the
+  policy).
 - **Staging verification with `sb_secret_` key:** upload, public read (`200 image/png`,
   `public, max-age=31536000`) and delete succeeded (`scripts/verify-storage.ts`). The staging
   project had no `media` bucket (the old code created it on first upload); it was created by the
