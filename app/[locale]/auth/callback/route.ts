@@ -55,10 +55,10 @@ export async function GET(
     return failure;
   };
 
+  // Every path to a session goes through Supabase (verifyOtp or the PKCE code exchange); a
+  // provider's `?error=` answer carries neither and only names the failure in the record.
   let method: string;
-  if (url.searchParams.get("error")) {
-    return rejected(`provider:${url.searchParams.get("error_code") ?? "error"}`.slice(0, 100));
-  } else if (tokenHash && type && OTP_TYPES.has(type)) {
+  if (tokenHash && type && OTP_TYPES.has(type)) {
     const { error } = await supabase.auth.verifyOtp({
       token_hash: tokenHash,
       type: type as EmailOtpType,
@@ -70,7 +70,7 @@ export async function GET(
     if (error) return rejected(error.code ?? "code");
     method = data.user?.app_metadata.provider ?? "oauth";
   } else {
-    return failure;
+    return rejected(url.searchParams.has("error") ? "provider_error" : "missing_code");
   }
 
   const { data } = await supabase.auth.getUser();

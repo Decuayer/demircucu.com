@@ -121,12 +121,13 @@ export async function signUp(
 export async function signIn(input: unknown): Promise<ActionResult> {
   const startedAt = Date.now();
   try {
-    const data = signInSchema.parse(input);
+    // Kept apart: only the e-mail address goes into the (hashed) rate limit keys.
+    const { email, password } = signInSchema.parse(input);
     const ip = await clientIp();
     const limit = await consumeAll([
       [RATE_LIMITS.loginPerIp, ip],
-      [RATE_LIMITS.loginPerAccountIp, `${data.email}|${ip}`],
-      [RATE_LIMITS.loginPerAccount, data.email],
+      [RATE_LIMITS.loginPerAccountIp, `${email}|${ip}`],
+      [RATE_LIMITS.loginPerAccount, email],
     ]);
     if (!limit.allowed) {
       await waitUntil(startedAt, FAILED_SIGN_IN_MIN_MS);
@@ -134,7 +135,7 @@ export async function signIn(input: unknown): Promise<ActionResult> {
     }
 
     const client = await supabase();
-    const { data: session, error } = await client.auth.signInWithPassword(data);
+    const { data: session, error } = await client.auth.signInWithPassword({ email, password });
     if (error) {
       await recordEvent(
         ANONYMOUS_ACTOR,
