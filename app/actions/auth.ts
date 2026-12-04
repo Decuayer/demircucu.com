@@ -150,15 +150,17 @@ export async function signIn(input: unknown): Promise<ActionResult> {
       // Every other failure looks the same: no hint whether the account exists.
       return fail("invalidCredentials");
     }
-    const userId = session.user?.id;
-    if (userId) {
-      await recordEvent(await actorForUser(userId), {
-        action: "auth.login_succeeded",
-        targetType: "user",
-        targetId: userId,
-        metadata: { method: "password" },
-      });
-    }
+    // The actor is read from our database by the address, not from the sign-in response.
+    const actor = await prisma.profile.findUnique({
+      where: { email },
+      select: { id: true, role: true },
+    });
+    await recordEvent(actor ? actorOf(actor) : ANONYMOUS_ACTOR, {
+      action: "auth.login_succeeded",
+      targetType: "user",
+      targetId: actor?.id ?? null,
+      metadata: { method: "password", hasSession: Boolean(session.session) },
+    });
     return ok();
   } catch (error) {
     await waitUntil(startedAt, FAILED_SIGN_IN_MIN_MS);

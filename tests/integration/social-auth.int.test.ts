@@ -21,6 +21,8 @@ const fake = vi.hoisted(() => ({
   user: null as null | { id: string; email: string; user_metadata: Record<string, unknown> },
   signIn: { error: null as null | { code: string; status: number }, userId: "" },
   updateError: null as null | { code: string; status: number },
+  refreshError: null as null | { code: string; status: number },
+  resendError: null as null | { code: string; status: number },
   signUpError: null as null | { code: string; status: number },
 }));
 
@@ -53,7 +55,8 @@ vi.mock("@/lib/supabase/server", () => ({
           ? { data: { user: null, session: null }, error: fake.signIn.error }
           : { data: { user: { id: fake.signIn.userId }, session: {} }, error: null },
       ),
-      refreshSession: vi.fn(async () => ({ data: {}, error: null })),
+      refreshSession: vi.fn(async () => ({ data: {}, error: fake.refreshError })),
+      resend: vi.fn(async () => ({ data: {}, error: fake.resendError })),
       updateUser: vi.fn(async () => ({ data: {}, error: fake.updateError })),
       signOut: vi.fn(async () => ({ error: null })),
       resetPasswordForEmail: vi.fn(async () => ({ data: {}, error: null })),
@@ -94,6 +97,8 @@ beforeEach(async () => {
   fake.user = null;
   fake.signIn = { error: null, userId: SEED_USER_ID };
   fake.updateError = null;
+  fake.refreshError = null;
+  fake.resendError = null;
   fake.signUpError = null;
   supabaseAdmin.updates = [];
   auth.current = null;
@@ -506,5 +511,53 @@ describe("availability of one's own name", () => {
       (await availability.GET(new NextRequest("https://site.test/api/username/availability")))
         .status,
     ).toBe(400);
+  });
+});
+
+describe("remaining account paths", () => {
+  it("changes the username through the action once onboarding is done", async () => {
+    await asUser();
+    expect(await onboarding.changeUsername({ username: "Brand.New" })).toEqual({
+      success: true,
+      username: "brand.new",
+    });
+    expect(await onboarding.changeUsername({ username: "x" })).toMatchObject({
+      error: "invalidInput",
+    });
+  });
+
+  it("keeps onboarding successful when the session refresh fails", async () => {
+    auth.current = await freshUser("refresh-fail", "R");
+    fake.refreshError = { code: "session_not_found", status: 400 };
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    expect(
+      await onboarding.completeOnboarding({
+        username: "r.user",
+        displayNamePreference: "FULL_NAME",
+      }),
+    ).toMatchObject({ success: true });
+    expect(log).toHaveBeenCalled();
+  });
+
+  it("reports a claim update that throws as not updated", async () => {
+    supabaseAdmin.auth.admin.updateUserById.mockRejectedValueOnce(new TypeError("network"));
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    expect(await usernames.setOnboardedClaim("any", true)).toBe(false);
+  });
+
+  it("resends the confirmation e-mail and limits it", async () => {
+    expect(await authActions.resendConfirmation({ email: "r@example.test" }, "tr")).toEqual({
+      success: true,
+    });
+    fake.resendError = { code: "over_email_send_rate_limit", status: 429 };
+    expect(await authActions.resendConfirmation({ email: "r@example.test" }, "tr")).toEqual({
+      error: "rateLimited",
+    });
+    fake.resendError = null;
+    for (let i = 0; i < 3; i++)
+      await authActions.resendConfirmation({ email: "r@example.test" }, "tr");
+    expect(await authActions.resendConfirmation({ email: "r@example.test" }, "tr")).toEqual({
+      error: "rateLimited",
+    });
   });
 });
