@@ -62,3 +62,30 @@ export function sanitizeOptionalHtml(html: string | null | undefined): string | 
   if (html === null || html === undefined) return null;
   return sanitizeHtml(html);
 }
+
+/**
+ * Every link in users' content is untrusted: it always opens in a new tab and carries
+ * `rel="nofollow ugc noopener noreferrer"`, whatever the editor sent.
+ */
+function hardenUserLinks() {
+  return (tree: Root) => {
+    visit(tree, "element", (node: Element) => {
+      if (node.tagName !== "a") return;
+      node.properties.target = "_blank";
+      node.properties.rel = ["nofollow", "ugc", "noopener", "noreferrer"];
+    });
+  };
+}
+
+const userProcessor = unified()
+  .use(rehypeParse, { fragment: true })
+  .use(rehypeSanitize, RICH_TEXT_SCHEMA)
+  .use(hardenUserLinks)
+  .use(rehypeStringify)
+  .freeze();
+
+/** `sanitizeHtml` for content written by users (community posts). */
+export function sanitizeUserHtml(html: string | null | undefined): string {
+  if (!html) return "";
+  return String(userProcessor.processSync(html));
+}
