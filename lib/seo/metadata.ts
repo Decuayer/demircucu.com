@@ -68,6 +68,11 @@ export interface PageMetadataInput {
    * (default).
    */
   image?: "own" | { path: string };
+  /**
+   * The one language the content is written in (community posts): canonical and hreflang point
+   * to that locale's URL only; the other locale's page is a duplicate in another interface.
+   */
+  contentLocale?: string | null;
 }
 
 const iso = (value: Date | string | null | undefined) =>
@@ -93,7 +98,12 @@ export function pageMetadata(input: PageMetadataInput): Metadata {
   return {
     ...(input.title ? { title: input.title } : {}),
     ...(description ? { description } : {}),
-    alternates: { canonical: url, languages: languageAlternates(input.path) },
+    alternates: input.contentLocale
+      ? (() => {
+          const own = localizedPath(input.path, input.contentLocale);
+          return { canonical: own, languages: { [input.contentLocale]: own, "x-default": own } };
+        })()
+      : { canonical: url, languages: languageAlternates(input.path) },
     openGraph: {
       type,
       url,

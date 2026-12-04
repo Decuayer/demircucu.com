@@ -14,6 +14,7 @@ import { EmptyState } from "@/components/layout/empty-state";
 
 import type { PublicPost } from "@/lib/types/content";
 import { TagChips } from "@/components/tags/tag-chips";
+import { LanguageBadge, PostAuthor } from "@/components/blog/post-author";
 
 type BlogPostWithTags = PublicPost;
 
@@ -41,15 +42,35 @@ function PostCard({ post }: { post: BlogPostWithTags }) {
             <span>·</span>
             <time>{formatDate(post.createdAt, locale)}</time>
           </div>
-          <h2 className="text-h3 transition-colors group-hover:text-link">
-            {/* Stretched link: the whole card opens the post; tag chips sit above it. */}
+          <h2
+            className="text-h3 transition-colors group-hover:text-link"
+            lang={
+              post.contentLanguage && post.contentLanguage !== locale
+                ? post.contentLanguage
+                : undefined
+            }
+          >
+            {/* Stretched link: the whole card opens the post; tag chips and the author sit above it. */}
             <Link href={`/blog/${post.slug}`} className="after:absolute after:inset-0">
               {getTranslated(post, "title", locale)}
             </Link>
           </h2>
-          <p className="text-sm leading-relaxed text-muted-foreground">
+          <p
+            className="text-sm leading-relaxed text-muted-foreground"
+            lang={
+              post.contentLanguage && post.contentLanguage !== locale
+                ? post.contentLanguage
+                : undefined
+            }
+          >
             {getTranslated(post, "excerpt", locale)}
           </p>
+          {post.kind === "COMMUNITY" && (
+            <div className="flex items-center gap-2 text-muted-foreground">
+              <PostAuthor author={post.author} />
+              {post.contentLanguage && <LanguageBadge language={post.contentLanguage} />}
+            </div>
+          )}
           <TagChips tags={post.tags} locale={locale} chipClassName="text-xs" />
           <div className="flex items-center pt-1 text-sm font-medium text-link">
             {t("readMore")}{" "}

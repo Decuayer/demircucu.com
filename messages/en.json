@@ -182,7 +182,23 @@
     "nextPost": "Next post",
     "emptyTitle": "No posts found",
     "emptyFiltered": "No published posts with this tag.",
-    "emptyNone": "No posts published yet."
+    "emptyNone": "No posts published yet.",
+    "sources": {
+      "label": "Post source",
+      "all": "All",
+      "owner": "Demir's posts",
+      "community": "Community"
+    },
+    "byAuthor": "Written by {name}",
+    "clearAuthor": "Remove the author filter",
+    "postsBy": "Posts by {name}",
+    "language": {
+      "tr": "Turkish",
+      "en": "English"
+    },
+    "writtenIn": "This post is written in {language}.",
+    "communityPost": "Community post",
+    "deletedAuthor": "Deleted user"
   },
   "contact": {
     "title": "Contact",
@@ -1114,7 +1130,8 @@
       "activity": "My activity",
       "notifications": "Notifications",
       "security": "Security",
-      "danger": "Danger zone"
+      "danger": "Danger zone",
+      "posts": "My posts"
     },
     "save": "Save",
     "saving": "Saving…",
@@ -1189,6 +1206,183 @@
     "activity": {
       "likes": "Likes",
       "comments": "Comments"
+    }
+  },
+  "myPosts": {
+    "title": "My posts",
+    "new": "New post",
+    "empty": "You have no posts yet.",
+    "emptyFiltered": "You have no posts with this status.",
+    "filterLabel": "Filter by status",
+    "all": "All",
+    "status": {
+      "DRAFT": "Draft",
+      "PENDING_REVIEW": "In review",
+      "CHANGES_REQUESTED": "Changes requested",
+      "PUBLISHED": "Published",
+      "REJECTED": "Rejected",
+      "ARCHIVED": "Unpublished",
+      "SUPERSEDED": "Superseded",
+      "APPROVED": "Approved"
+    },
+    "edit": "Edit",
+    "view": "View",
+    "submit": "Submit for review",
+    "withdraw": "Withdraw",
+    "delete": "Delete",
+    "deleteConfirm": "Delete “{title}”? This cannot be undone.",
+    "cancel": "Cancel",
+    "untitled": "Untitled draft",
+    "reviewNote": "Editor's note",
+    "revision": "Revision {number}: {status}",
+    "updated": "Last updated {date}",
+    "submitted": "Your post has been submitted for review.",
+    "withdrawn": "Your post has been withdrawn.",
+    "deleted": "Your post has been deleted.",
+    "quota": {
+      "title": "Usage",
+      "postsToday": "Submissions today",
+      "revisionsToday": "Revisions today",
+      "pending": "Waiting for review",
+      "imagesToday": "Images today",
+      "storage": "Storage",
+      "of": "{used} / {limit}"
+    },
+    "language": {
+      "label": "Language of the post",
+      "hint": "A post is published in one language; it cannot be changed later.",
+      "tr": "Turkish",
+      "en": "English"
+    }
+  },
+  "writer": {
+    "newTitle": "New post",
+    "editTitle": "Edit post",
+    "revisionTitle": "Revision {number}",
+    "back": "Back to my posts",
+    "title": "Title",
+    "titlePlaceholder": "The title of your post",
+    "excerpt": "Summary",
+    "excerptPlaceholder": "A short description shown in lists and shares",
+    "count": "{count}/{max}",
+    "cover": "Cover image",
+    "coverHint": "Optional. Choose or upload one of your own images.",
+    "coverChoose": "Choose cover",
+    "coverRemove": "Remove cover",
+    "coverAlt": "Cover image preview",
+    "tags": "Tags",
+    "tagsHint": "Choose up to {max} existing tags.",
+    "tagsSearch": "Search tags",
+    "tagsNone": "No matching tags.",
+    "content": "Content",
+    "contentPlaceholder": "Start writing…",
+    "write": "Write",
+    "preview": "Preview",
+    "previewEmpty": "Nothing to preview.",
+    "stats": "{words} words · {minutes} min read",
+    "images": "{count}/{max} images",
+    "save": "Save draft",
+    "saving": "Saving…",
+    "saved": "Saved · {time}",
+    "autosaved": "Autosaved · {time}",
+    "unsaved": "Unsaved changes",
+    "autosaveFailed": "Autosave failed; save manually.",
+    "notSavedYet": "Not saved yet",
+    "submit": "Submit for review",
+    "submitted": "Your post has been submitted for review.",
+    "withdraw": "Withdraw",
+    "startRevision": "Start editing",
+    "startRevisionHint": "The published post stays as it is until the new version is approved.",
+    "readOnly": "This version cannot be edited now ({status}).",
+    "pendingHint": "In review. Withdraw it to edit.",
+    "checklist": {
+      "title": "Before submitting",
+      "titleDone": "Has a title",
+      "excerptDone": "Has a summary",
+      "contentDone": "Has content",
+      "altDone": "Every image has alternative text",
+      "limitsDone": "Within the limits"
+    },
+    "toolbar": {
+      "label": "Formatting",
+      "h2": "Heading 2",
+      "h3": "Heading 3",
+      "h4": "Heading 4",
+      "bold": "Bold",
+      "italic": "Italic",
+      "strike": "Strikethrough",
+      "code": "Inline code",
+      "bullet": "Bulleted list",
+      "ordered": "Numbered list",
+      "quote": "Quote",
+      "codeBlock": "Code block",
+      "link": "Link",
+      "image": "Image",
+      "rule": "Horizontal rule",
+      "undo": "Undo",
+      "redo": "Redo"
+    },
+    "link": {
+      "title": "Link",
+      "url": "Address (https://…)",
+      "apply": "Apply",
+      "remove": "Remove link",
+      "invalid": "Enter an address starting with https:// or mailto:.",
+      "placeholder": "https://example.com"
+    },
+    "image": {
+      "title": "Add image",
+      "upload": "Upload",
+      "library": "My images",
+      "alt": "Alternative text",
+      "altHint": "A short description for people who cannot see the image (required).",
+      "insert": "Insert",
+      "empty": "You have no images yet.",
+      "uploading": "Uploading…",
+      "choose": "Choose image {name}",
+      "altMissing": "Images without alternative text: {count}",
+      "editAlt": "Edit alternative text"
+    },
+    "guide": {
+      "title": "Writing guide",
+      "items": [
+        "Share your own experience and what you learned; do not copy other people's posts.",
+        "Let the title and summary say clearly what the post is about.",
+        "Put code in code blocks and quotes as quotes.",
+        "Give every image alternative text that tells people who cannot see it what it shows.",
+        "Posts with ads, hate speech or personal data are not published."
+      ]
+    },
+    "help": "Guided tour",
+    "tour": {
+      "label": "Editor tour",
+      "next": "Next",
+      "back": "Back",
+      "skip": "Skip the tour",
+      "done": "Done",
+      "step": "{current}/{total}",
+      "steps": {
+        "title": {
+          "title": "Title and summary",
+          "body": "Write the title of your post and the short summary shown in lists here."
+        },
+        "toolbar": {
+          "title": "Formatting",
+          "body": "Headings, lists, code blocks, links and images are on this toolbar."
+        },
+        "content": {
+          "title": "Content",
+          "body": "Write your post here. The preview tab shows what readers will see."
+        },
+        "status": {
+          "title": "Autosave",
+          "body": "Your changes are saved every few seconds; the status shows here."
+        },
+        "submit": {
+          "title": "Submitting for review",
+          "body": "Once the checklist is complete, submit your post. It is published when an editor approves it."
+        }
+      }
     }
   }
 }

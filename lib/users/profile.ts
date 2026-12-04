@@ -128,3 +128,11 @@ export async function usernameCooldown(
     : null;
   return { cooldownDays, availableFrom: until && until > now ? until : null };
 }
+
+/** The editor tour was finished or skipped; it opens again only from the help button. */
+export async function markEditorTourDone(userId: string): Promise<void> {
+  await prisma.profile.updateMany({
+    where: { id: userId, editorTourCompletedAt: null },
+    data: { editorTourCompletedAt: new Date() },
+  });
+}

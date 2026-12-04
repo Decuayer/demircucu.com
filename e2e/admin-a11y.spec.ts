@@ -46,6 +46,8 @@ async function adminPaths(): Promise<string[]> {
     "/tr/profile/notifications",
     "/tr/profile/security",
     "/en/profile/danger",
+    "/tr/profile/posts",
+    "/en/profile/posts/new",
   ];
 }
 

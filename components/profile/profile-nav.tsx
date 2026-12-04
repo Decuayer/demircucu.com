@@ -1,13 +1,22 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Bell, Heart, KeyRound, ShieldCheck, TriangleAlert, UserRound } from "lucide-react";
+import {
+  Bell,
+  Heart,
+  KeyRound,
+  PenLine,
+  ShieldCheck,
+  TriangleAlert,
+  UserRound,
+} from "lucide-react";
 import { Link, usePathname } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 
 export const PROFILE_SECTIONS = [
   { key: "profile", href: "/profile", icon: UserRound },
   { key: "account", href: "/profile/account", icon: KeyRound },
+  { key: "posts", href: "/profile/posts", icon: PenLine },
   { key: "activity", href: "/profile/activity", icon: Heart },
   { key: "notifications", href: "/profile/notifications", icon: Bell },
   { key: "security", href: "/profile/security", icon: ShieldCheck },
@@ -26,7 +35,10 @@ export function ProfileNav() {
     <nav aria-label={t("sectionsLabel")} className="lg:sticky lg:top-24">
       <ul className="-mx-4 flex gap-1 overflow-x-auto px-4 pb-1 lg:mx-0 lg:flex-col lg:overflow-visible lg:px-0 lg:pb-0">
         {PROFILE_SECTIONS.map((section) => {
-          const active = pathname === section.href;
+          // A section stays marked on its sub-pages (the editor under My posts).
+          const active =
+            pathname === section.href ||
+            (section.href !== "/profile" && pathname.startsWith(`${section.href}/`));
           const Icon = section.icon;
           return (
             <li key={section.key} className="shrink-0">

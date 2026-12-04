@@ -42,6 +42,7 @@ export async function generateMetadata({
     modifiedTime: post.updatedAt,
     tags: post.tags.map((tag) => tagLabel(tag, locale)),
     twitterCreator: context.twitter,
+    contentLocale: post.contentLanguage,
   });
 }
 
@@ -110,6 +111,20 @@ export default async function BlogDetailPage({ params }: PageProps<"/[locale]/bl
           image: post.coverUrl,
           keywords: post.tags.map((tag) => tagLabel(tag, locale)),
           authorName: context.name,
+          inLanguage: post.contentLanguage,
+          communityAuthor:
+            post.kind === "COMMUNITY"
+              ? {
+                  name: post.author?.name ?? t("deletedAuthor"),
+                  url: post.author?.username
+                    ? absoluteUrl(
+                        context.base,
+                        `/blog?author=${encodeURIComponent(post.author.username)}`,
+                        locale,
+                      )
+                    : undefined,
+                }
+              : null,
         }),
         breadcrumbs(context.base, locale, [
           { name: t("title"), path: "/blog" },

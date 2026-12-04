@@ -182,7 +182,23 @@
     "nextPost": "Sonraki yazı",
     "emptyTitle": "Yazı bulunamadı",
     "emptyFiltered": "Bu etiketle yayımlanmış yazı yok.",
-    "emptyNone": "Henüz yayımlanmış yazı yok."
+    "emptyNone": "Henüz yayımlanmış yazı yok.",
+    "sources": {
+      "label": "Yazı kaynağı",
+      "all": "Tümü",
+      "owner": "Demir'in yazıları",
+      "community": "Topluluk"
+    },
+    "byAuthor": "{name} tarafından yazılanlar",
+    "clearAuthor": "Yazar filtresini kaldır",
+    "postsBy": "{name} yazıları",
+    "language": {
+      "tr": "Türkçe",
+      "en": "İngilizce"
+    },
+    "writtenIn": "Bu yazı {language} yazıldı.",
+    "communityPost": "Topluluk yazısı",
+    "deletedAuthor": "Silinmiş kullanıcı"
   },
   "contact": {
     "title": "İletişim",
@@ -1114,7 +1130,8 @@
       "activity": "Etkileşimlerim",
       "notifications": "Bildirimler",
       "security": "Güvenlik",
-      "danger": "Tehlikeli bölge"
+      "danger": "Tehlikeli bölge",
+      "posts": "Yazılarım"
     },
     "save": "Kaydet",
     "saving": "Kaydediliyor…",
@@ -1189,6 +1206,183 @@
     "activity": {
       "likes": "Beğeniler",
       "comments": "Yorumlar"
+    }
+  },
+  "myPosts": {
+    "title": "Yazılarım",
+    "new": "Yeni yazı",
+    "empty": "Henüz yazınız yok.",
+    "emptyFiltered": "Bu durumda yazınız yok.",
+    "filterLabel": "Duruma göre filtrele",
+    "all": "Tümü",
+    "status": {
+      "DRAFT": "Taslak",
+      "PENDING_REVIEW": "İncelemede",
+      "CHANGES_REQUESTED": "Değişiklik istendi",
+      "PUBLISHED": "Yayında",
+      "REJECTED": "Reddedildi",
+      "ARCHIVED": "Yayından kaldırıldı",
+      "SUPERSEDED": "Eski revizyon",
+      "APPROVED": "Onaylandı"
+    },
+    "edit": "Düzenle",
+    "view": "Görüntüle",
+    "submit": "İncelemeye gönder",
+    "withdraw": "Geri çek",
+    "delete": "Sil",
+    "deleteConfirm": "“{title}” silinsin mi? Bu işlem geri alınamaz.",
+    "cancel": "Vazgeç",
+    "untitled": "Başlıksız taslak",
+    "reviewNote": "Editör notu",
+    "revision": "Revizyon {number}: {status}",
+    "updated": "Son güncelleme {date}",
+    "submitted": "Yazınız incelemeye gönderildi.",
+    "withdrawn": "Yazınız geri çekildi.",
+    "deleted": "Yazınız silindi.",
+    "quota": {
+      "title": "Kullanım",
+      "postsToday": "Bugünkü gönderimler",
+      "revisionsToday": "Bugünkü revizyonlar",
+      "pending": "İncelemede bekleyen",
+      "imagesToday": "Bugünkü görseller",
+      "storage": "Depolama",
+      "of": "{used} / {limit}"
+    },
+    "language": {
+      "label": "Yazının dili",
+      "hint": "Yazı tek dilde yayımlanır; dil sonradan değiştirilemez.",
+      "tr": "Türkçe",
+      "en": "İngilizce"
+    }
+  },
+  "writer": {
+    "newTitle": "Yeni yazı",
+    "editTitle": "Yazıyı düzenle",
+    "revisionTitle": "Revizyon {number}",
+    "back": "Yazılarıma dön",
+    "title": "Başlık",
+    "titlePlaceholder": "Yazınızın başlığı",
+    "excerpt": "Özet",
+    "excerptPlaceholder": "Listelerde ve paylaşımlarda görünen kısa açıklama",
+    "count": "{count}/{max}",
+    "cover": "Kapak görseli",
+    "coverHint": "İsteğe bağlı. Kendi görsellerinizden birini seçin veya yükleyin.",
+    "coverChoose": "Kapak seç",
+    "coverRemove": "Kapağı kaldır",
+    "coverAlt": "Kapak görseli önizlemesi",
+    "tags": "Etiketler",
+    "tagsHint": "Mevcut etiketlerden en fazla {max} tane seçin.",
+    "tagsSearch": "Etiket ara",
+    "tagsNone": "Eşleşen etiket yok.",
+    "content": "İçerik",
+    "contentPlaceholder": "Yazmaya başlayın…",
+    "write": "Yaz",
+    "preview": "Önizleme",
+    "previewEmpty": "Önizlenecek içerik yok.",
+    "stats": "{words} kelime · {minutes} dk okuma",
+    "images": "{count}/{max} görsel",
+    "save": "Taslağı kaydet",
+    "saving": "Kaydediliyor…",
+    "saved": "Kaydedildi · {time}",
+    "autosaved": "Otomatik kaydedildi · {time}",
+    "unsaved": "Kaydedilmemiş değişiklikler",
+    "autosaveFailed": "Otomatik kaydetme başarısız; elle kaydedin.",
+    "notSavedYet": "Henüz kaydedilmedi",
+    "submit": "İncelemeye gönder",
+    "submitted": "Yazınız incelemeye gönderildi.",
+    "withdraw": "Geri çek",
+    "startRevision": "Düzenlemeye başla",
+    "startRevisionHint": "Yayındaki yazı, yeni sürüm onaylanana kadar değişmez.",
+    "readOnly": "Bu sürüm şu an düzenlenemez ({status}).",
+    "pendingHint": "İncelemede. Düzenlemek için geri çekin.",
+    "checklist": {
+      "title": "Göndermeden önce",
+      "titleDone": "Başlık var",
+      "excerptDone": "Özet var",
+      "contentDone": "İçerik var",
+      "altDone": "Her görselin alternatif metni var",
+      "limitsDone": "Sınırlar içinde"
+    },
+    "toolbar": {
+      "label": "Biçimlendirme",
+      "h2": "Başlık 2",
+      "h3": "Başlık 3",
+      "h4": "Başlık 4",
+      "bold": "Kalın",
+      "italic": "İtalik",
+      "strike": "Üstü çizili",
+      "code": "Satır içi kod",
+      "bullet": "Madde listesi",
+      "ordered": "Numaralı liste",
+      "quote": "Alıntı",
+      "codeBlock": "Kod bloğu",
+      "link": "Bağlantı",
+      "image": "Görsel",
+      "rule": "Yatay çizgi",
+      "undo": "Geri al",
+      "redo": "Yinele"
+    },
+    "link": {
+      "title": "Bağlantı",
+      "url": "Adres (https://…)",
+      "apply": "Uygula",
+      "remove": "Bağlantıyı kaldır",
+      "invalid": "https:// veya mailto: ile başlayan bir adres girin.",
+      "placeholder": "https://ornek.com"
+    },
+    "image": {
+      "title": "Görsel ekle",
+      "upload": "Yükle",
+      "library": "Görsellerim",
+      "alt": "Alternatif metin",
+      "altHint": "Görseli göremeyenler için kısa bir açıklama (zorunlu).",
+      "insert": "Ekle",
+      "empty": "Henüz görseliniz yok.",
+      "uploading": "Yükleniyor…",
+      "choose": "{name} görselini seç",
+      "altMissing": "Alternatif metni eksik görsel: {count}",
+      "editAlt": "Alternatif metni düzenle"
+    },
+    "guide": {
+      "title": "Yazım rehberi",
+      "items": [
+        "Kendi deneyiminizi ve öğrendiklerinizi paylaşın; başkasının yazısını kopyalamayın.",
+        "Başlık ve özet yazının ne anlattığını açıkça söylesin.",
+        "Kodları kod bloğuna, alıntıları alıntı olarak ekleyin.",
+        "Her görsele, görmeyenlere ne gösterdiğini anlatan bir alternatif metin yazın.",
+        "Reklam, nefret söylemi ve kişisel veri içeren yazılar yayımlanmaz."
+      ]
+    },
+    "help": "Tanıtım turu",
+    "tour": {
+      "label": "Editör turu",
+      "next": "İleri",
+      "back": "Geri",
+      "skip": "Turu atla",
+      "done": "Bitir",
+      "step": "{current}/{total}",
+      "steps": {
+        "title": {
+          "title": "Başlık ve özet",
+          "body": "Yazınızın başlığını ve listelerde görünecek kısa özetini buraya yazın."
+        },
+        "toolbar": {
+          "title": "Biçimlendirme",
+          "body": "Başlıklar, listeler, kod blokları, bağlantılar ve görseller bu araç çubuğunda."
+        },
+        "content": {
+          "title": "İçerik",
+          "body": "Yazınızı burada yazın. Önizleme sekmesi okuyucuların göreceği hali gösterir."
+        },
+        "status": {
+          "title": "Otomatik kaydetme",
+          "body": "Değişiklikleriniz birkaç saniyede bir kaydedilir; durumu burada görürsünüz."
+        },
+        "submit": {
+          "title": "İncelemeye gönderme",
+          "body": "Kontrol listesi tamamlanınca yazınızı incelemeye gönderin. Editör onaylayınca yayımlanır."
+        }
+      }
     }
   }
 }
