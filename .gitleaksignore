@@ -1,0 +1,5 @@
+# Reviewed false positives (gitleaks fingerprints: commit:file:rule:line). Add an entry only after
+# checking the value is not a credential, and say what it is.
+# Fake Resend keys in the e-mail tests of PR #67; the tests now use a zero-entropy fake key.
+e081b0be8d2c3b3dd7175bfd71fc701e8b8881c9:lib/email/email.test.ts:generic-api-key:10
+e081b0be8d2c3b3dd7175bfd71fc701e8b8881c9:tests/integration/contact-notify.int.test.ts:generic-api-key:35

@@ -49,6 +49,7 @@ flowchart LR
 | Data           | PostgreSQL (Supabase), Prisma 7 with `@prisma/adapter-pg`                                                   |
 | Auth           | Supabase Auth (e-mail and password), cookies via `@supabase/ssr`                                            |
 | Files          | Supabase Storage, one public bucket `media`; images processed with sharp                                    |
+| E-mail         | Resend: Supabase Auth over custom SMTP, app notices through `lib/email` (`docs/email.md`)                   |
 | Hosting        | Vercel (Hobby), functions in `icn1` next to the Seoul database; Vercel Schedules for nightly jobs           |
 | Tests          | Vitest (unit, integration, Supabase), Playwright (E2E, accessibility), Lighthouse CI; see `docs/testing.md` |
 

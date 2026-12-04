@@ -847,7 +847,7 @@
   "privacy": {
     "title": "Gizlilik Politikası",
     "description": "demircucu.com'un hangi verileri neden topladığı ve ne kadar sakladığı.",
-    "updated": "Son güncelleme: 26 Kasım 2026",
+    "updated": "Son güncelleme: 4 Aralık 2026",
     "intro": "Bu sayfa, demircucu.com'u ziyaret ettiğinizde hangi verilerin işlendiğini açıklar. Site kişisel bir portfolyo ve blogdur; reklam göstermez, verileri satmaz ve üçüncü taraf analitik ya da takip servisi kullanmaz.",
     "controller": {
       "title": "Veri sorumlusu",
@@ -891,7 +891,7 @@
     },
     "processors": {
       "title": "Hizmet sağlayıcılar ve yurt dışına aktarım",
-      "body": "Verileriniz Türkiye dışında işlenir ve saklanır. Site, merkezi Amerika Birleşik Devletleri'nde bulunan Vercel Inc. altyapısında çalışır; veritabanı, oturum yönetimi ve dosyalar Supabase'te, Güney Kore'nin Seul bölgesinde tutulur. Bu sağlayıcılar verileri yalnızca hizmeti sunmak için işler.",
+      "body": "Verileriniz Türkiye dışında işlenir ve saklanır. Site, merkezi Amerika Birleşik Devletleri'nde bulunan Vercel Inc. altyapısında çalışır; veritabanı, oturum yönetimi ve dosyalar Supabase'te, Güney Kore'nin Seul bölgesinde tutulur. Hesap doğrulama, şifre sıfırlama ve bildirim e-postaları, merkezi Amerika Birleşik Devletleri'nde bulunan Resend, Inc. üzerinden İrlanda (Avrupa Birliği) bölgesinden gönderilir; bu e-postalar için alıcı adresi ve e-postanın içeriği Resend'e iletilir. Bu sağlayıcılar verileri yalnızca hizmeti sunmak için işler.",
       "items": []
     },
     "rights": {
@@ -939,5 +939,18 @@
   "duration": {
     "years": "{count} yıl",
     "months": "{count} ay"
+  },
+  "emails": {
+    "footer": "Bu e-posta demircucu.com tarafından otomatik olarak gönderildi.",
+    "contactMessage": {
+      "subject": "Yeni iletişim mesajı: {name} · {topic}",
+      "intro": "İletişim formundan yeni bir mesaj geldi.",
+      "from": "Gönderen",
+      "topic": "Konu",
+      "received": "Alındı",
+      "noSubject": "(konu yok)",
+      "open": "Mesajı yönetim panelinde aç",
+      "replyHint": "Bu e-postayı yanıtlarsanız yanıtınız doğrudan gönderene gider."
+    }
   }
 }
