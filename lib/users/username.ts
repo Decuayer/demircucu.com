@@ -1,6 +1,6 @@
 import { randomInt } from "node:crypto";
 import { z } from "zod";
-import { isReservedUsername } from "./reserved-usernames";
+import { impersonatesProtectedName, isReservedUsername } from "./reserved-usernames";
 
 /**
  * Username rules (G2). The same format is enforced by the Profile_username_format CHECK in the
@@ -78,20 +78,24 @@ export function randomUsername(random: (max: number) => number = randomInt): str
 /**
  * First free username for a base: the base itself, then "<base>_2", "<base>_3", ... (cut so
  * the result stays within 30 characters). Reserved words count as taken unless `allowReserved`
- * (the site owner's own admin account may use the owner's names).
+ * (the site owner's own admin account may use the owner's names). Null when no variant of the
+ * base is acceptable (an impersonating base): the caller uses a random name instead.
  */
 export function firstFreeUsername(
   base: string,
   isTaken: (username: string) => boolean,
   options: { allowReserved?: boolean } = {},
-): string {
+): string | null {
   const free = (candidate: string) =>
     !isTaken(candidate) && (options.allowReserved === true || !isReservedUsername(candidate));
   if (free(base)) return base;
-  for (let n = 2; ; n++) {
+  // A suffix never makes an impersonating name acceptable; callers fall back to a random name.
+  if (options.allowReserved !== true && impersonatesProtectedName(base)) return null;
+  for (let n = 2; n < 10_000; n++) {
     const suffix = `_${n}`;
     const head = base.slice(0, USERNAME_MAX - suffix.length).replace(/[._]+$/, "");
     const candidate = `${head}${suffix}`;
     if (free(candidate)) return candidate;
   }
+  return null;
 }
