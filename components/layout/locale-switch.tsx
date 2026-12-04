@@ -60,7 +60,7 @@ function LocaleSwitchView({
       aria-busy={pending || undefined}
       onKeyDown={enabled ? onKeyDown : undefined}
       data-testid="locale-switch"
-      className="relative inline-grid h-9 w-20 shrink-0 grid-cols-2 rounded-full border border-border bg-muted/60 p-1"
+      className="relative inline-grid h-8 w-16 shrink-0 grid-cols-2 rounded-full border border-border bg-muted/60 p-1 sm:h-9 sm:w-20"
     >
       <span
         aria-hidden
