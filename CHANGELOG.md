@@ -4,6 +4,16 @@ Notable changes to demircucu.com. The site is deployed continuously from `main` 
 version numbers, so entries are grouped by phase of the 2026 overhaul, newest first, with their
 pull requests. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## Unreleased: community phase 2e, user management and moderation
+
+### Added
+
+- User management services: search, filters and pages; user detail with the audit timeline;
+  bans in the app and Supabase Auth together; role changes; profile edits; account deletion
+  with anonymisation or removal of posts; the last admin and self-bans are protected.
+- Comment and message search (case-insensitive, wildcards escaped) with filters and pages; bulk
+  hide, show, delete, mark read, archive, each audited.
+
 ## Unreleased: community phase 2d, community posts
 
 ### Added
