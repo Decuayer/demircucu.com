@@ -37,6 +37,9 @@ export default defineConfig({
     },
   },
   test: {
+    // next-intl's ESM build imports "next/server" without an extension, which Node's resolver
+    // rejects; processing it through Vite resolves it like Next.js does (proxy.test.ts).
+    server: { deps: { inline: ["next-intl"] } },
     projects: [
       {
         extends: true,
@@ -109,11 +112,11 @@ export default defineConfig({
         autoUpdate: process.env.CI
           ? false
           : (newThreshold: number) => Math.floor(newThreshold * 100) / 100,
-        lines: 87.66,
-        statements: 86.38,
-        functions: 85.04,
-        branches: 80.11,
-        "lib/**": { lines: 90.45, statements: 89.16, functions: 87.59, branches: 81.09 },
+        lines: 87.95,
+        statements: 86.75,
+        functions: 85.42,
+        branches: 80.51,
+        "lib/**": { lines: 90.83, statements: 89.63, functions: 88.27, branches: 81.75 },
       },
     },
   },

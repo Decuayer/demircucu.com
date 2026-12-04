@@ -33,11 +33,12 @@ describe("planUsernames", () => {
       () => `user_${String(++n).padStart(6, "0")}`,
     );
     expect(plan.map((p) => [p.id, p.username, p.note])).toEqual([
-      // The owner's admin account may take a reserved name; a user with the same name may not.
+      // The owner's admin account may take a reserved name; a user with the same name may not,
+      // and numbering never makes an impersonating name acceptable: random instead.
       ["a", "demir.cucu", "fromName"],
-      ["b", "demir.cucu_2", "collision"],
-      ["c", "user_000001", "noUsableName"],
-      ["d", "admin_2", "collision"],
+      ["b", "user_000001", "noUsableName"],
+      ["c", "user_000002", "noUsableName"],
+      ["d", "user_000003", "noUsableName"],
       ["e", "ada_2", "collision"],
     ]);
   });

@@ -3,6 +3,7 @@ import createIntlMiddleware from "next-intl/middleware";
 import { createServerClient } from "@supabase/ssr";
 import { routing } from "@/i18n/routing";
 import { hasSupabaseAuthCookie, isProtectedPath, splitLocale } from "@/lib/auth/routes";
+import { newRequestId, REQUEST_ID_HEADER } from "@/lib/http/request-id";
 
 const handleI18nRouting = createIntlMiddleware(routing);
 
@@ -19,8 +20,13 @@ type CookieToSet = {
  * 2. Redirects anonymous visitors away from /admin and /profile. This is a convenience only;
  *    the security boundary is `requireAdmin()` / `requireUser()` on the server.
  * 3. Locale detection and prefixing (next-intl).
+ * 4. A fresh request id (audit log correlation). Set on the request before next-intl runs: its
+ *    rewrite/next responses forward every request header, so the app reads it with `headers()`.
+ *    A client-supplied value is always replaced. The response carries the id too.
  */
 export async function proxy(request: NextRequest) {
+  const requestId = newRequestId();
+  request.headers.set(REQUEST_ID_HEADER, requestId);
   const cookiesToSet: CookieToSet[] = [];
   const headersToSet: Record<string, string> = {};
   let signedIn = false;
@@ -59,6 +65,7 @@ export async function proxy(request: NextRequest) {
 
   for (const { name, value, options } of cookiesToSet) response.cookies.set(name, value, options);
   for (const [key, value] of Object.entries(headersToSet)) response.headers.set(key, value);
+  response.headers.set(REQUEST_ID_HEADER, requestId);
   return response;
 }
 

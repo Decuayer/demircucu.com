@@ -1,7 +1,7 @@
 import "server-only";
 import { prisma } from "@/lib/prisma";
 import type { MediaSource } from "@prisma/client";
-import { requireAdmin } from "@/lib/auth/guards";
+import { requirePermission } from "@/lib/auth/guards";
 import type { TagSource } from "@prisma/client";
 import type { TagOption } from "@/lib/tags/options";
 
@@ -50,7 +50,7 @@ const toLinks = (
  */
 
 export async function adminListProjects() {
-  await requireAdmin();
+  await requirePermission("content.manage");
   const rows = await prisma.project.findMany({
     orderBy: [{ order: "asc" }, { createdAt: "asc" }],
     select: {
@@ -85,7 +85,7 @@ export type AdminProjectRow = Awaited<ReturnType<typeof adminListProjects>>[numb
 
 /** Sync settings, recent runs and which credentials are configured (never their values). */
 export async function adminGithubOverview() {
-  await requireAdmin();
+  await requirePermission("content.manage");
   const [settings, runs] = await Promise.all([
     prisma.githubSyncSettings.upsert({ where: { id: "main" }, update: {}, create: { id: "main" } }),
     prisma.githubSyncRun.findMany({ orderBy: { startedAt: "desc" }, take: 10 }),
@@ -114,7 +114,7 @@ export async function adminGithubOverview() {
 export type AdminGithubOverview = Awaited<ReturnType<typeof adminGithubOverview>>;
 
 export async function adminGetProject(id: string) {
-  await requireAdmin();
+  await requirePermission("content.manage");
   const row = await prisma.project.findUnique({
     where: { id },
     include: { tags: linkInclude },
@@ -123,12 +123,12 @@ export async function adminGetProject(id: string) {
 }
 
 export async function adminListExperiences() {
-  await requireAdmin();
+  await requirePermission("content.manage");
   return prisma.experience.findMany({ orderBy: { startDate: "desc" } });
 }
 
 export async function adminGetExperience(id: string) {
-  await requireAdmin();
+  await requirePermission("content.manage");
   const row = await prisma.experience.findUnique({
     where: { id },
     include: { tags: linkInclude },
@@ -137,12 +137,12 @@ export async function adminGetExperience(id: string) {
 }
 
 export async function adminListPosts() {
-  await requireAdmin();
+  await requirePermission("content.manage");
   return prisma.blogPost.findMany({ orderBy: { createdAt: "desc" } });
 }
 
 export async function adminGetPost(id: string) {
-  await requireAdmin();
+  await requirePermission("content.manage");
   const row = await prisma.blogPost.findUnique({
     where: { id },
     include: { tags: linkInclude },
@@ -151,7 +151,7 @@ export async function adminGetPost(id: string) {
 }
 
 export async function adminListContactMessages() {
-  await requireAdmin();
+  await requirePermission("messages.manage");
   return prisma.contactMessage.findMany({ orderBy: { createdAt: "desc" } });
 }
 
@@ -184,7 +184,7 @@ const mediaCountSelect = {
 } as const;
 
 export async function adminListMediaFiles(typePrefix?: string): Promise<AdminMediaItem[]> {
-  await requireAdmin();
+  await requirePermission("media.manage");
   const files = await prisma.mediaFile.findMany({
     where: typePrefix ? { type: { startsWith: typePrefix } } : {},
     orderBy: { createdAt: "desc" },
@@ -256,7 +256,7 @@ export async function adminListMediaFiles(typePrefix?: string): Promise<AdminMed
 
 /** GitHub mirrors no content refers to any more (garbage collection candidates). */
 export async function unusedGithubMediaIds(): Promise<string[]> {
-  await requireAdmin();
+  await requirePermission("media.manage");
   const files = await prisma.mediaFile.findMany({
     where: { source: "GITHUB" },
     select: { id: true, _count: { select: mediaCountSelect } },
@@ -265,7 +265,7 @@ export async function unusedGithubMediaIds(): Promise<string[]> {
 }
 
 export async function adminListComments() {
-  await requireAdmin();
+  await requirePermission("comments.moderate");
   return prisma.comment.findMany({
     include: {
       author: { select: { name: true, email: true } },
@@ -277,13 +277,13 @@ export async function adminListComments() {
 }
 
 export async function adminGetSiteSettings() {
-  await requireAdmin();
+  await requirePermission("settings.manage");
   return prisma.siteSettings.findUnique({ where: { id: "main" } });
 }
 
 /** Every tag, for the tag selector. */
 export async function adminListTagOptions(): Promise<TagOption[]> {
-  await requireAdmin();
+  await requirePermission("content.manage");
   const rows = await prisma.tag.findMany({ select: tagOptionSelect, orderBy: { name: "asc" } });
   return rows.map(toTagOption);
 }
@@ -301,7 +301,7 @@ export interface AdminTag extends TagOption {
 
 /** Every tag with its usage, for the skills page (tree built on the client). */
 export async function adminListTags(): Promise<AdminTag[]> {
-  await requireAdmin();
+  await requirePermission("content.manage");
   const rows = await prisma.tag.findMany({
     select: {
       ...tagOptionSelect,

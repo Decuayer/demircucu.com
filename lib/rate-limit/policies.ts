@@ -27,6 +27,8 @@ export const RATE_LIMITS = {
   commentPerUser: { name: "comment-user", limit: 5, windowSeconds: MINUTE },
   commentPerUserDaily: { name: "comment-user-day", limit: 50, windowSeconds: DAY },
   likePerUser: { name: "like-user", limit: 30, windowSeconds: MINUTE },
+  // Denied-access audit records: sampled per actor (or IP), so a flood cannot fill the log.
+  auditDenied: { name: "audit-denied", limit: 20, windowSeconds: 10 * MINUTE },
   // Analytics beacons: a page view, its engagement beacon and a few clicks per page.
   trackPerIp: { name: "track-ip", limit: 60, windowSeconds: MINUTE },
 } as const satisfies Record<string, RateLimitPolicy>;

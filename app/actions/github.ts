@@ -3,7 +3,9 @@
 import { after } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { requireAdmin } from "@/lib/auth/guards";
+import { requirePermission } from "@/lib/auth/guards";
+import { actorOf, withAudit } from "@/lib/audit/record";
+import { fieldChanges } from "@/lib/audit/redact";
 import { invalidate } from "@/lib/cache/tags";
 import { fail, ok, toActionFailure, type ActionResult } from "@/lib/actions/result";
 import { id as idSchema } from "@/lib/validation/common";
@@ -28,7 +30,7 @@ export async function startGithubSync(
   input: z.input<typeof syncInput> = {},
 ): Promise<ActionResult<{ runId: string }>> {
   try {
-    await requireAdmin();
+    const actor = await requirePermission("content.manage");
     const { projectId, force } = syncInput.parse(input);
     let request: SyncRequest = { scope: "all", force };
     if (projectId) {
@@ -46,6 +48,14 @@ export async function startGithubSync(
     }
     const run = await openRun("MANUAL", request);
     if (!run.started) return fail("conflict");
+    await withAudit(actorOf(actor), async (_tx, audit) => {
+      audit({
+        action: "github_sync.started",
+        targetType: "github_sync",
+        targetId: run.runId,
+        metadata: { scope: request.scope, force: force ?? false, projectId: projectId ?? null },
+      });
+    });
     after(() => runSync(run.runId, request));
     return ok({ runId: run.runId });
   } catch (error) {
@@ -61,12 +71,21 @@ export async function updateGithubSyncSettings(
   input: z.input<typeof settingsInput>,
 ): Promise<ActionResult> {
   try {
-    await requireAdmin();
+    const actor = await requirePermission("content.manage");
     const data = settingsInput.parse(input);
-    await prisma.githubSyncSettings.upsert({
-      where: { id: "main" },
-      update: data,
-      create: { id: "main", ...data },
+    await withAudit(actorOf(actor), async (tx, audit) => {
+      const before = await tx.githubSyncSettings.findUnique({ where: { id: "main" } });
+      await tx.githubSyncSettings.upsert({
+        where: { id: "main" },
+        update: data,
+        create: { id: "main", ...data },
+      });
+      audit({
+        action: "settings.github_sync_updated",
+        targetType: "site_settings",
+        targetId: "github-sync",
+        changes: fieldChanges(before, data, Object.keys(data)),
+      });
     });
     return ok();
   } catch (error) {
@@ -84,10 +103,19 @@ export async function setProjectFlags(
   input: z.input<typeof flagsInput>,
 ): Promise<ActionResult> {
   try {
-    await requireAdmin();
+    const actor = await requirePermission("content.manage");
     const id = idSchema.parse(idInput);
     const data = flagsInput.parse(input);
-    const project = await prisma.project.update({ where: { id }, data, select: { slug: true } });
+    const project = await withAudit(actorOf(actor), async (tx, audit) => {
+      const before = await tx.project.findUniqueOrThrow({ where: { id } });
+      audit({
+        action: "project.flags_updated",
+        targetType: "project",
+        targetId: id,
+        changes: fieldChanges(before, data, Object.keys(data)),
+      });
+      return tx.project.update({ where: { id }, data, select: { slug: true } });
+    });
     invalidate({ entity: "project", slug: project.slug });
     return ok();
   } catch (error) {
@@ -101,10 +129,10 @@ export async function moveProject(
   direction: "up" | "down",
 ): Promise<ActionResult> {
   try {
-    await requireAdmin();
+    const actor = await requirePermission("content.manage");
     const id = idSchema.parse(idInput);
     const dir = z.enum(["up", "down"]).parse(direction);
-    const slugs = await prisma.$transaction(async (tx) => {
+    const slugs = await withAudit(actorOf(actor), async (tx, audit) => {
       const rows = await tx.project.findMany({
         orderBy: [{ order: "asc" }, { createdAt: "asc" }],
         select: { id: true, slug: true },
@@ -116,6 +144,12 @@ export async function moveProject(
       for (const [order, row] of rows.entries()) {
         await tx.project.update({ where: { id: row.id }, data: { order } });
       }
+      audit({
+        action: "project.moved",
+        targetType: "project",
+        targetId: id,
+        metadata: { direction: dir },
+      });
       return rows.map((r) => r.slug);
     });
     if (slugs.length) invalidate({ entity: "project", slug: slugs[0]! });
@@ -133,16 +167,22 @@ export async function deleteUnusedGithubMedia(
   idsInput: string[],
 ): Promise<ActionResult<{ deleted: number }>> {
   try {
-    await requireAdmin();
+    const actor = await requirePermission("content.manage");
     const ids = z.array(idSchema).max(500).parse(idsInput);
     const unused = new Set(await unusedGithubMediaIds());
     let deleted = 0;
     for (const id of ids.filter((i) => unused.has(i))) {
       try {
-        await prisma.$transaction(async (tx) => {
+        await withAudit(actorOf(actor), async (tx, audit) => {
           const file = await tx.mediaFile.delete({ where: { id }, select: { path: true } });
           const storage = await deleteFileFromStorage(file.path);
           if (!storage.success) throw new Error("storage delete failed");
+          audit({
+            action: "media.github_unused_deleted",
+            targetType: "media_file",
+            targetId: id,
+            metadata: { path: file.path },
+          });
         });
         deleted++;
       } catch (error) {

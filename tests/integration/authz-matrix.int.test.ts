@@ -1,13 +1,16 @@
 /**
  * Authorization matrix for privileged server actions and admin data reads.
- * Every admin mutation is listed once and exercised as anonymous, USER and ADMIN.
- * New privileged actions must be added to `ADMIN_ACTIONS`.
+ * Every admin mutation is listed once and exercised as anonymous, USER, MODERATOR, a banned
+ * ADMIN and ADMIN. A successful mutation writes exactly one audit record with the expected
+ * action; a rejected one writes none of its own (only the sampled denial).
+ * New privileged actions must be added to `ADMIN_ACTIONS` and `EXPECTED_AUDIT`.
  */
 import { auth } from "../helpers/action-mocks";
 import { beforeEach, describe, expect, it } from "vitest";
 import { prisma } from "@/lib/prisma";
 import { seed, SEED_ADMIN_ID, SEED_USER_ID } from "@/prisma/seed";
 import { resetDatabase } from "../helpers/db";
+import type { AuditAction } from "@/lib/audit/actions";
 
 const admin = await import("@/app/actions/admin");
 const settings = await import("@/app/actions/settings");
@@ -18,7 +21,7 @@ const analytics = await import("@/lib/analytics/queries");
 const { parseRange } = await import("@/lib/analytics/range");
 const range = parseRange({ range: "7d" }, new Date());
 
-type Role = "anonymous" | "USER" | "ADMIN";
+type Role = "anonymous" | "USER" | "MODERATOR" | "BANNED_ADMIN" | "ADMIN";
 
 interface ActionCase {
   name: string;
@@ -244,9 +247,57 @@ async function setRole(role: Role): Promise<void> {
     auth.current = null;
     return;
   }
+  if (role === "MODERATOR") {
+    auth.current = await prisma.profile.update({
+      where: { id: SEED_USER_ID },
+      data: { role: "MODERATOR" },
+    });
+    return;
+  }
+  if (role === "BANNED_ADMIN") {
+    // A banned admin may still hold a valid session token; the guards read the ban every time.
+    auth.current = await prisma.profile.update({
+      where: { id: SEED_ADMIN_ID },
+      data: { bannedAt: new Date(), banReason: "test" },
+    });
+    return;
+  }
   const id = role === "ADMIN" ? SEED_ADMIN_ID : SEED_USER_ID;
   auth.current = await prisma.profile.findUniqueOrThrow({ where: { id } });
 }
+
+/** The audit action each admin mutation writes on success. */
+const EXPECTED_AUDIT: Record<string, AuditAction> = {
+  createProject: "project.created",
+  updateProject: "project.updated",
+  deleteProject: "project.deleted",
+  createExperience: "experience.created",
+  updateExperience: "experience.updated",
+  deleteExperience: "experience.deleted",
+  createBlogPost: "blog_post.created",
+  updateBlogPost: "blog_post.updated",
+  deleteBlogPost: "blog_post.deleted",
+  setCommentHidden: "comment.hidden",
+  deleteComment: "comment.deleted",
+  deleteContactMessage: "contact_message.deleted",
+  setContactMessageRead: "contact_message.marked_read",
+  updateSiteSettings: "settings.site_updated",
+  deleteMediaFile: "media.deleted",
+  createTag: "tag.created",
+  updateTag: "tag.updated",
+  reorderTag: "tag.reordered",
+  addTagAlias: "tag.alias_added",
+  removeTagAlias: "tag.alias_removed",
+  mergeTag: "tag.merged",
+  deleteTag: "tag.deleted",
+};
+
+/** What a MODERATOR may do: comment moderation and the comment list. */
+const MODERATOR_ACTIONS = new Set(["setCommentHidden", "deleteComment"]);
+const MODERATOR_READS = new Set(["adminListComments"]);
+
+const actionAudits = () =>
+  prisma.auditLog.findMany({ where: { NOT: { action: "auth.access_denied" } } });
 
 async function runSafely(run: () => Promise<unknown>): Promise<unknown> {
   try {
@@ -266,31 +317,80 @@ describe("authorization matrix: admin actions", () => {
     await seed(prisma);
   });
 
-  describe.each(["anonymous", "USER"] as const)("as %s", (role) => {
-    it.each(ADMIN_ACTIONS)("$name is rejected without side effects", async (action) => {
+  describe.each(["anonymous", "USER", "MODERATOR", "BANNED_ADMIN"] as const)("as %s", (role) => {
+    const actions = ADMIN_ACTIONS.filter(
+      (action) => role !== "MODERATOR" || !MODERATOR_ACTIONS.has(action.name),
+    );
+    const reads = ADMIN_READS.filter(
+      (read) => role !== "MODERATOR" || !MODERATOR_READS.has(read.name),
+    );
+
+    it.each(actions)("$name is rejected without side effects or audit record", async (action) => {
       await action.prepare?.();
       await setRole(role);
       const before = await action.state();
       const result = await runSafely(action.run);
       expect(isRejected(result)).toBe(true);
       expect(await action.state()).toEqual(before);
+      expect(await actionAudits()).toEqual([]);
     });
 
-    it.each(ADMIN_READS)("$name is rejected", async (read) => {
+    it.each(reads)("$name is rejected", async (read) => {
       await setRole(role);
-      await expect(read.run()).rejects.toThrow(/Authentication required|Insufficient permissions/);
+      await expect(read.run()).rejects.toThrow(
+        /Authentication required|Insufficient permissions|Account is banned/,
+      );
+    });
+  });
+
+  describe("as MODERATOR", () => {
+    it.each(ADMIN_ACTIONS.filter((action) => MODERATOR_ACTIONS.has(action.name)))(
+      "$name succeeds with one audit record",
+      async (action) => {
+        await action.prepare?.();
+        await setRole("MODERATOR");
+        const result = await runSafely(action.run);
+        expect(isRejected(result)).toBe(false);
+        const records = await actionAudits();
+        expect(records).toHaveLength(1);
+        expect(records[0]).toMatchObject({
+          action: EXPECTED_AUDIT[action.name],
+          actorId: SEED_USER_ID,
+          actorRole: "MODERATOR",
+          outcome: "SUCCESS",
+        });
+      },
+    );
+
+    it("reads the comment list", async () => {
+      await setRole("MODERATOR");
+      await expect(adminData.adminListComments()).resolves.toBeDefined();
     });
   });
 
   describe("as ADMIN", () => {
-    it.each(ADMIN_ACTIONS)("$name succeeds and changes state", async (action) => {
-      await action.prepare?.();
-      await setRole("ADMIN");
-      const before = await action.state();
-      const result = await runSafely(action.run);
-      expect(isRejected(result)).toBe(false);
-      expect(await action.state()).not.toEqual(before);
-    });
+    it.each(ADMIN_ACTIONS)(
+      "$name succeeds, changes state and writes one audit record",
+      async (action) => {
+        await action.prepare?.();
+        await setRole("ADMIN");
+        const before = await action.state();
+        const result = await runSafely(action.run);
+        expect(isRejected(result)).toBe(false);
+        expect(await action.state()).not.toEqual(before);
+        const records = await actionAudits();
+        expect(records).toHaveLength(1);
+        expect(records[0]).toMatchObject({
+          action: EXPECTED_AUDIT[action.name],
+          actorId: SEED_ADMIN_ID,
+          actorType: "ADMIN",
+          actorRole: "ADMIN",
+          outcome: "SUCCESS",
+        });
+        expect(records[0]?.requestId).toBeTruthy();
+        expect(records[0]?.ipAddress).toBe("203.0.113.7");
+      },
+    );
 
     it.each(ADMIN_READS)("$name succeeds", async (read) => {
       await setRole("ADMIN");
@@ -379,5 +479,59 @@ describe("content tags", () => {
         tagIds: ["does-not-exist"],
       }),
     ).toEqual({ error: "invalidInput" });
+  });
+});
+
+describe("audit records around denials and failures", () => {
+  beforeEach(async () => {
+    await resetDatabase();
+    await seed(prisma);
+  });
+
+  it("records denied attempts, sampled per actor", async () => {
+    await setRole("USER");
+    for (let i = 0; i < 25; i++) await admin.deleteProject("whatever");
+    const denied = await prisma.auditLog.findMany({ where: { action: "auth.access_denied" } });
+    expect(denied.length).toBe(20);
+    expect(denied[0]).toMatchObject({
+      outcome: "DENIED",
+      actorId: SEED_USER_ID,
+      targetType: "permission",
+      targetId: "content.manage",
+      reason: "forbidden",
+    });
+  });
+
+  it("writes no audit record when the mutation is rolled back", async () => {
+    await setRole("ADMIN");
+    const project = await sampleProject();
+    const result = await admin.updateProject(project.id, {
+      ...projectInput,
+      slug: "sample-project",
+      tagIds: ["does-not-exist"],
+    });
+    expect(result).toEqual({ error: "invalidInput" });
+    expect(await actionAudits()).toEqual([]);
+    expect((await sampleProject()).titleEn).toBe(project.titleEn);
+  });
+
+  it("stores only changed fields and never the message of a deleted contact message", async () => {
+    await setRole("ADMIN");
+    const message = await prisma.contactMessage.create({
+      data: { name: "Ayşe", email: "ayse@example.test", message: "private text" },
+    });
+    await admin.deleteContactMessage(message.id);
+    const [record] = await actionAudits();
+    expect(JSON.stringify(record)).not.toContain("private text");
+    expect(JSON.stringify(record)).not.toContain("ayse@example.test");
+
+    const { heroTitleEn: previousTitle } = await prisma.siteSettings.findUniqueOrThrow({
+      where: { id: "main" },
+    });
+    await settings.updateSiteSettings({ heroTitleEn: "New title" });
+    const settingsRecord = (await actionAudits()).find((r) => r.action === "settings.site_updated");
+    expect(settingsRecord?.changes).toEqual({
+      heroTitleEn: { before: previousTitle, after: "New title" },
+    });
   });
 });

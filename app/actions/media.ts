@@ -1,7 +1,9 @@
 "use server";
 
 import { prisma } from "@/lib/prisma";
-import { requireAdmin } from "@/lib/auth/guards";
+import { requirePermission } from "@/lib/auth/guards";
+import { actorOf, withAudit } from "@/lib/audit/record";
+import { fieldChanges } from "@/lib/audit/redact";
 import { invalidate } from "@/lib/cache/tags";
 import { deleteFileFromStorage } from "@/lib/supabase/storage";
 import { fail, ok, toActionFailure, type ActionResult } from "@/lib/actions/result";
@@ -28,6 +30,10 @@ async function isMediaInUse(id: string): Promise<boolean> {
           blogPostCovers: true,
           settingsAboutPhoto: true,
           settingsFavicon: true,
+          settingsCvTr: true,
+          settingsCvEn: true,
+          profileAvatars: true,
+          revisionCovers: true,
         },
       },
     },
@@ -37,9 +43,12 @@ async function isMediaInUse(id: string): Promise<boolean> {
 
 export async function deleteMediaFile(idInput: string): Promise<ActionResult> {
   try {
-    await requireAdmin();
+    const actor = await requirePermission("media.manage");
     const id = idSchema.parse(idInput);
-    const file = await prisma.mediaFile.findUnique({ where: { id }, select: { path: true } });
+    const file = await prisma.mediaFile.findUnique({
+      where: { id },
+      select: { path: true, name: true, scope: true, ownerId: true },
+    });
     if (!file) return fail("notFound");
     if (await isMediaInUse(id)) return fail("mediaInUse");
 
@@ -47,10 +56,16 @@ export async function deleteMediaFile(idInput: string): Promise<ActionResult> {
     // the final in-use check, and a failed storage delete rolls the row back, so a file is never
     // removed from storage while content still points to it.
     try {
-      await prisma.$transaction(async (tx) => {
+      await withAudit(actorOf(actor), async (tx, audit) => {
         await tx.mediaFile.delete({ where: { id } });
         const storage = await deleteFileFromStorage(file.path);
         if (!storage.success) throw new StorageDeleteError();
+        audit({
+          action: "media.deleted",
+          targetType: "media_file",
+          targetId: id,
+          changes: fieldChanges(file, null),
+        });
       });
     } catch (error) {
       if (error instanceof StorageDeleteError) {
@@ -78,7 +93,7 @@ export interface LibraryImage {
 /** Images of the media library for the rich text editor's picker (newest first). */
 export async function listLibraryImages(): Promise<ActionResult<{ images: LibraryImage[] }>> {
   try {
-    await requireAdmin();
+    await requirePermission("media.manage");
     const images = await prisma.mediaFile.findMany({
       where: { type: { startsWith: "image/" }, NOT: { type: "image/x-icon" } },
       orderBy: { createdAt: "desc" },

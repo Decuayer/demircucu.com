@@ -2,7 +2,7 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import type { AnalyticsEntityType, SyncRunStatus } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { requireAdmin } from "@/lib/auth/guards";
+import { requirePermission } from "@/lib/auth/guards";
 import { SITE_ENTITY, type StatRow } from "./aggregate";
 import { eachDay, fromDay, addDays, percentChange, type RangeWithPrevious } from "./range";
 import {
@@ -276,7 +276,7 @@ export async function getDashboard(
   range: RangeWithPrevious,
   locale: Locale,
 ): Promise<DashboardData> {
-  await requireAdmin();
+  await requirePermission("analytics.view");
   const [
     traffic,
     projects,
@@ -343,7 +343,7 @@ export async function getDashboard(
 
 /** `/admin/analytics`: the same traffic overview with every entity listed. Admin only. */
 export async function getAnalyticsOverview(range: RangeWithPrevious, locale: Locale) {
-  await requireAdmin();
+  await requirePermission("analytics.view");
   return trafficOverview(range, locale, 500);
 }
 
@@ -479,7 +479,7 @@ export async function getEntityAnalytics(
   range: RangeWithPrevious,
   locale: Locale,
 ): Promise<EntityAnalytics | null> {
-  await requireAdmin();
+  await requirePermission("analytics.view");
   if (entityType === "PAGE" && entityKey === "/") entityType = "HOME";
   const meta = await entityMeta(entityType, entityKey, locale);
   if (!meta) return null;

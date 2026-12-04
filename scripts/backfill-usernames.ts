@@ -54,11 +54,14 @@ export function planUsernames(
     const base = usernameFromName(profile.name);
     let username: string;
     let note: PlannedUsername["note"];
-    if (base) {
-      // Reserved words keep others from posing as the site owner; admins may use them.
-      username = firstFreeUsername(base, (candidate) => taken.has(candidate), {
-        allowReserved: profile.role === "ADMIN",
-      });
+    // Reserved words keep others from posing as the site owner; admins may use them.
+    const fromName = base
+      ? firstFreeUsername(base, (candidate) => taken.has(candidate), {
+          allowReserved: profile.role === "ADMIN",
+        })
+      : null;
+    if (fromName) {
+      username = fromName;
       note = username === base ? "fromName" : "collision";
     } else {
       do {

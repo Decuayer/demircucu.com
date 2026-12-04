@@ -1,6 +1,5 @@
 import type { NextRequest } from "next/server";
-import { AuthorizationError } from "@/lib/auth/errors";
-import { requireAdmin } from "@/lib/auth/guards";
+import { authorizeRoute } from "@/lib/auth/route";
 import { toCsv } from "@/lib/analytics/csv";
 import {
   entityTypeFromSegment,
@@ -29,14 +28,8 @@ function allBreakdowns(breakdowns: Breakdowns): Row[] {
 
 /** CSV of the dashboard view: `?scope=site|page|project|blog|experience|skill&key=&range=`. */
 export async function GET(request: NextRequest): Promise<Response> {
-  try {
-    await requireAdmin();
-  } catch (failure) {
-    if (failure instanceof AuthorizationError) {
-      return new Response(null, { status: failure.code === "unauthenticated" ? 401 : 403 });
-    }
-    throw failure;
-  }
+  const authorization = await authorizeRoute("analytics.view");
+  if (!authorization.ok) return authorization.response;
 
   const params = request.nextUrl.searchParams;
   const range = parseRange(

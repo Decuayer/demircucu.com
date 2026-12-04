@@ -568,7 +568,10 @@
     "mediaInUse": "This file is used by content; remove it from there first.",
     "serverError": "Something went wrong. Please try again.",
     "tagInUse": "The tag is in use or has child tags; merge or hide it instead.",
-    "tagCycle": "A tag cannot be moved below one of its own children."
+    "tagCycle": "A tag cannot be moved below one of its own children.",
+    "banned": "Your account is suspended, so this action is not available.",
+    "onboardingRequired": "Finish setting up your profile to continue.",
+    "emailNotVerified": "Confirm your e-mail address to do this."
   },
   "validation": {
     "required": "This field is required.",

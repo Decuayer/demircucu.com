@@ -6,7 +6,11 @@ import {
   usernameFromName,
   usernameSchema,
 } from "./username";
-import { isReservedUsername, RESERVED_USERNAMES } from "./reserved-usernames";
+import {
+  impersonatesProtectedName,
+  isReservedUsername,
+  RESERVED_USERNAMES,
+} from "./reserved-usernames";
 
 describe("username format", () => {
   it.each(["abc", "demir.cucu", "ada_lovelace", "a1b2", "x".repeat(30)])("accepts %s", (u) => {
@@ -38,7 +42,7 @@ describe("username format", () => {
 
 describe("usernameSchema", () => {
   it("lowercases and trims before checking", () => {
-    expect(usernameSchema.parse("  Demir.Cucu2 ")).toBe("demir.cucu2");
+    expect(usernameSchema.parse("  Ada.Lovelace2 ")).toBe("ada.lovelace2");
   });
 
   it("returns i18n error codes", () => {
@@ -84,13 +88,13 @@ describe("usernameFromName", () => {
 
 describe("firstFreeUsername", () => {
   it("keeps a free base and numbers collisions", () => {
-    const taken = new Set(["demir.cucu", "demir.cucu_2"]);
+    const taken = new Set(["ada.lovelace", "ada.lovelace_2"]);
     expect(firstFreeUsername("ada", (u) => taken.has(u))).toBe("ada");
-    expect(firstFreeUsername("demir.cucu", (u) => taken.has(u))).toBe("demir.cucu_3");
+    expect(firstFreeUsername("ada.lovelace", (u) => taken.has(u))).toBe("ada.lovelace_3");
   });
 
   it("treats reserved words as taken, unless reserved names are allowed", () => {
-    expect(firstFreeUsername("admin", () => false)).toBe("admin_2");
+    expect(firstFreeUsername("settings", () => false)).toBe("settings_2");
     expect(firstFreeUsername("demir.cucu", () => false, { allowReserved: true })).toBe(
       "demir.cucu",
     );
@@ -100,7 +104,14 @@ describe("firstFreeUsername", () => {
     const base = "a".repeat(30);
     const result = firstFreeUsername(base, (u) => u === base);
     expect(result).toBe(`${"a".repeat(28)}_2`);
-    expect(isValidUsernameFormat(result)).toBe(true);
+    expect(isValidUsernameFormat(result ?? "")).toBe(true);
+  });
+
+  it("gives up on an impersonating base instead of numbering it", () => {
+    expect(firstFreeUsername("support.team", () => false)).toBeNull();
+    expect(firstFreeUsername("real.demircucu", () => false, { allowReserved: true })).toBe(
+      "real.demircucu",
+    );
   });
 });
 
@@ -110,4 +121,31 @@ describe("randomUsername", () => {
     expect(randomUsername()).toMatch(/^user_[a-z0-9]{6}$/);
     expect(isValidUsernameFormat(randomUsername())).toBe(true);
   });
+});
+
+describe("impersonation protection", () => {
+  it.each([
+    "admin.team",
+    "the_admin",
+    "adm1n",
+    "support_desk",
+    "official.news",
+    "m0derator",
+    "demircucu.official",
+    "real.demircucu",
+    "dem1rcucu",
+    "demir.cucu2",
+    "d3mir_cucu",
+  ])("rejects %s", (u) => {
+    expect(impersonatesProtectedName(u)).toBe(true);
+    expect(usernameSchema.safeParse(u).error?.issues[0]?.message).toBe("usernameReserved");
+  });
+
+  it.each(["badminton", "demir.yilmaz", "demirci", "ada.cucu", "rootbeer", "modern"])(
+    "allows %s",
+    (u) => {
+      expect(impersonatesProtectedName(u)).toBe(false);
+      expect(usernameSchema.safeParse(u).success).toBe(true);
+    },
+  );
 });
