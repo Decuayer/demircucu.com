@@ -3,8 +3,20 @@
  * these; docs/audit-log.md lists them with their meaning.
  */
 export const AUDIT_ACTIONS = [
-  // Access
+  // Access and authentication
   "auth.access_denied",
+  "auth.sign_up",
+  "auth.login_succeeded",
+  "auth.login_failed",
+  "auth.logout",
+  "auth.password_reset_requested",
+  "auth.password_changed",
+  "auth.identity_link_started",
+  "auth.identity_unlinked",
+  "auth.onboarding_completed",
+  // Accounts
+  "user.profile_updated",
+  "user.username_changed",
   // Content (admin)
   "project.created",
   "project.updated",
@@ -55,6 +67,7 @@ export const AUDIT_TARGETS = [
   "site_settings",
   "github_sync",
   "permission",
+  "user",
 ] as const;
 
 export type AuditTarget = (typeof AUDIT_TARGETS)[number];

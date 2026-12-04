@@ -4,9 +4,44 @@
  */
 export const REDACTED = "[redacted]";
 
-/** Key names whose values are never stored (passwords, tokens, secrets, API keys, cookies...). */
-export const SENSITIVE_KEY =
-  /(pass(word|wd|phrase)?|secret|token|api[-_]?key|authorization|cookie|credential|private[-_]?key|otp|signature|ciphertext|auth[-_]?tag|iv$)/i;
+/** Key words whose values are never stored (passwords, tokens, secrets, API keys, cookies...). */
+const SENSITIVE_WORDS: ReadonlySet<string> = new Set([
+  "password",
+  "passwd",
+  "passphrase",
+  "pwd",
+  "secret",
+  "secrets",
+  "token",
+  "tokens",
+  "authorization",
+  "cookie",
+  "cookies",
+  "credential",
+  "credentials",
+  "otp",
+  "signature",
+  "ciphertext",
+  "iv",
+]);
+const SENSITIVE_PAIRS = ["api key", "private key", "auth tag", "access key"] as const;
+
+/**
+ * Whether a key names a sensitive value. Keys are split into words at camelCase, "_", "-" and
+ * "." ("clientSecret", "API_KEY", "secretIv"), so "cooldownBypassed" or "footprint" are not.
+ */
+export function isSensitiveKey(key: string): boolean {
+  const words = key
+    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter(Boolean);
+  if (words.some((word) => SENSITIVE_WORDS.has(word))) return true;
+  const joined = ` ${words.join(" ")} `;
+  return (
+    SENSITIVE_PAIRS.some((pair) => joined.includes(` ${pair} `)) || words.join("") === "apikey"
+  );
+}
 
 const MAX_STRING = 500;
 const PROTOTYPE_KEYS: ReadonlySet<string> = new Set(["__proto__", "constructor", "prototype"]);
@@ -31,7 +66,7 @@ export function redact(value: unknown, depth = 0): Json {
     return Object.fromEntries(
       Object.entries(value)
         .filter(([key]) => !PROTOTYPE_KEYS.has(key))
-        .map(([key, item]) => [key, SENSITIVE_KEY.test(key) ? REDACTED : redact(item, depth + 1)]),
+        .map(([key, item]) => [key, isSensitiveKey(key) ? REDACTED : redact(item, depth + 1)]),
     );
   }
   return null;
@@ -54,7 +89,7 @@ export function fieldChanges(
     const a = redact(before?.[key]);
     const b = redact(after?.[key]);
     if (JSON.stringify(a) === JSON.stringify(b)) continue;
-    changes[key] = SENSITIVE_KEY.test(key)
+    changes[key] = isSensitiveKey(key)
       ? { before: REDACTED, after: REDACTED }
       : { before: a, after: b };
   }

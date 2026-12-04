@@ -571,7 +571,17 @@
     "tagCycle": "A tag cannot be moved below one of its own children.",
     "banned": "Your account is suspended, so this action is not available.",
     "onboardingRequired": "Finish setting up your profile to continue.",
-    "emailNotVerified": "Confirm your e-mail address to do this."
+    "emailNotVerified": "Confirm your e-mail address to do this.",
+    "samePassword": "The new password cannot be the same as the old one.",
+    "userAlreadyExists": "An account with this e-mail address already exists.",
+    "linkExpired": "The link has expired or is not valid. Please try again.",
+    "identityInUse": "This account is linked to another user.",
+    "lastIdentity": "You cannot remove your last sign-in method. Add another one first.",
+    "linkingDisabled": "Linking accounts is not available right now.",
+    "providerDisabled": "This sign-in method is not available right now.",
+    "reauthenticationNeeded": "Sign in again to do this.",
+    "usernameTaken": "This username is taken.",
+    "usernameCooldown": "You changed your username recently; you can change it again after the waiting period."
   },
   "validation": {
     "required": "This field is required.",

@@ -1,7 +1,7 @@
 import { auth, headerValues } from "../helpers/action-mocks";
 import { beforeEach, describe, expect, it } from "vitest";
 import { prisma } from "@/lib/prisma";
-import { seed, SEED_USER_ID } from "@/prisma/seed";
+import { seed, SEED_ADMIN_ID, SEED_USER_ID } from "@/prisma/seed";
 import { resetDatabase } from "../helpers/db";
 import { RATE_LIMITS } from "@/lib/rate-limit/policies";
 import { vi } from "vitest";
@@ -128,7 +128,10 @@ describe("rate limiter (Postgres)", () => {
 
     // The owner, from another address, still reaches Supabase.
     headerValues.ip = "203.0.113.5";
-    signInWithPassword.mockResolvedValueOnce({ error: null } as never);
+    signInWithPassword.mockResolvedValueOnce({
+      data: { user: { id: SEED_ADMIN_ID }, session: {} },
+      error: null,
+    } as never);
     expect(await authActions.signIn({ ...credentials, password: "Right-password-1" })).toEqual({
       success: true,
     });

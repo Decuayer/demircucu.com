@@ -2,6 +2,7 @@ import "server-only";
 import { Prisma, type ActorType, type AuditOutcome, type Profile, type Role } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { consume, RATE_LIMITS } from "@/lib/rate-limit";
+import type { RateLimitPolicy } from "@/lib/rate-limit/policies";
 import type { AuditAction, AuditTarget } from "./actions";
 import { requestContext, type RequestContext } from "./context";
 import { redact, type FieldChanges, type Json } from "./redact";
@@ -86,28 +87,43 @@ export async function withAudit<T>(
 }
 
 /**
- * An access denied by a guard. Sampled per actor (or IP address for anonymous visitors) through
- * the rate limiter; never throws, so a failing audit write cannot change the guard's answer.
+ * A record that does not belong to a database mutation (sign-in, sign-out, a denied access).
+ * With `sample`, at most the policy's limit of records per key and window is written, so a flood
+ * of attempts cannot flood the table. Never throws: a failing audit write must not change the
+ * outcome of the request.
  */
-export async function recordDenied(
+export async function recordEvent(
   actor: AuditActor,
-  details: { reason: string; permission?: string },
+  entry: AuditEntry,
+  options: { sample?: RateLimitPolicy } = {},
 ): Promise<void> {
   try {
     const context = await requestContext();
-    const key = actor.id ?? context.ipAddress ?? "unknown";
-    const sample = await consume(RATE_LIMITS.auditDenied, key);
-    if (!sample.allowed) return;
-    await prisma.auditLog.create({
-      data: toRow(actor, context, {
-        action: "auth.access_denied",
-        outcome: "DENIED",
-        targetType: details.permission ? "permission" : undefined,
-        targetId: details.permission ?? null,
-        reason: details.reason,
-      }),
-    });
+    if (options.sample) {
+      const key = actor.id ?? context.ipAddress ?? "unknown";
+      const sample = await consume(options.sample, key);
+      if (!sample.allowed) return;
+    }
+    await prisma.auditLog.create({ data: toRow(actor, context, entry) });
   } catch (error) {
-    console.error("[audit] denied record failed:", error instanceof Error ? error.name : "unknown");
+    console.error("[audit] record failed:", error instanceof Error ? error.name : "unknown");
   }
+}
+
+/** An access denied by a guard; sampled per actor (or IP address for anonymous visitors). */
+export function recordDenied(
+  actor: AuditActor,
+  details: { reason: string; permission?: string },
+): Promise<void> {
+  return recordEvent(
+    actor,
+    {
+      action: "auth.access_denied",
+      outcome: "DENIED",
+      targetType: details.permission ? "permission" : undefined,
+      targetId: details.permission ?? null,
+      reason: details.reason,
+    },
+    { sample: RATE_LIMITS.auditDenied },
+  );
 }
