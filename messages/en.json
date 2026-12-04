@@ -581,7 +581,11 @@
     "invalidUrl": "Enter a valid http(s) URL.",
     "invalidSlug": "Use only letters, digits and dashes.",
     "endBeforeStart": "End date cannot be before the start date.",
-    "invalidMediaPath": "Invalid media file."
+    "invalidMediaPath": "Invalid media file.",
+    "usernameTooShort": "The username must be at least 3 characters.",
+    "usernameTooLong": "The username can be at most 30 characters.",
+    "usernameInvalid": "Use lowercase letters, digits, dots and underscores only; start and end with a letter or digit, and do not put dots or underscores next to each other.",
+    "usernameReserved": "This username is not available."
   },
   "uploader": {
     "uploading": "Uploading...",

@@ -581,7 +581,11 @@
     "invalidUrl": "Geçerli bir http(s) adresi girin.",
     "invalidSlug": "Yalnızca harf, rakam ve tire kullanın.",
     "endBeforeStart": "Bitiş tarihi başlangıçtan önce olamaz.",
-    "invalidMediaPath": "Geçersiz medya dosyası."
+    "invalidMediaPath": "Geçersiz medya dosyası.",
+    "usernameTooShort": "Kullanıcı adı en az 3 karakter olmalı.",
+    "usernameTooLong": "Kullanıcı adı en fazla 30 karakter olabilir.",
+    "usernameInvalid": "Yalnızca küçük harf, rakam, nokta ve alt çizgi kullanın; harf veya rakamla başlayıp bitirin, nokta ve alt çizgiyi art arda kullanmayın.",
+    "usernameReserved": "Bu kullanıcı adı kullanılamaz."
   },
   "uploader": {
     "uploading": "Yükleniyor...",
