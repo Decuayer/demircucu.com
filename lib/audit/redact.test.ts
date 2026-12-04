@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fieldChanges, REDACTED, redact } from "./redact";
+import { fieldChanges, isSensitiveKey, REDACTED, redact } from "./redact";
 
 describe("redact", () => {
   it("masks sensitive keys at any depth, whatever their case", () => {
@@ -70,4 +70,33 @@ describe("fieldChanges", () => {
     expect(fieldChanges(null, { slug: "x" })).toEqual({ slug: { before: null, after: "x" } });
     expect(fieldChanges({ slug: "x" }, null)).toEqual({ slug: { before: "x", after: null } });
   });
+});
+
+describe("isSensitiveKey", () => {
+  it.each([
+    "password",
+    "newPassword",
+    "API_KEY",
+    "apiKey",
+    "apikey",
+    "clientSecret",
+    "secretIv",
+    "secretAuthTag",
+    "access_token",
+    "Authorization",
+    "set-cookie",
+    "privateKey",
+    "otp",
+  ])("masks %s", (key) => expect(isSensitiveKey(key)).toBe(true));
+
+  it.each([
+    "cooldownBypassed",
+    "footprint",
+    "passage",
+    "author",
+    "keyboard",
+    "username",
+    "tokenizer",
+    "division",
+  ])("keeps %s", (key) => expect(isSensitiveKey(key)).toBe(false));
 });

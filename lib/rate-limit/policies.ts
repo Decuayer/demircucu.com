@@ -29,6 +29,13 @@ export const RATE_LIMITS = {
   likePerUser: { name: "like-user", limit: 30, windowSeconds: MINUTE },
   // Denied-access audit records: sampled per actor (or IP), so a flood cannot fill the log.
   auditDenied: { name: "audit-denied", limit: 20, windowSeconds: 10 * MINUTE },
+  // Failed sign-in audit records per IP address (the burst itself is what matters).
+  auditAuthFailure: { name: "audit-auth-failure", limit: 20, windowSeconds: 10 * MINUTE },
+  // Live username availability checks while typing (debounced in the browser).
+  usernameCheckPerUser: { name: "username-check-user", limit: 60, windowSeconds: MINUTE },
+  usernameCheckPerIp: { name: "username-check-ip", limit: 120, windowSeconds: MINUTE },
+  // Starting a social sign-in or an account link.
+  oauthStartPerIp: { name: "oauth-start-ip", limit: 20, windowSeconds: 10 * MINUTE },
   // Analytics beacons: a page view, its engagement beacon and a few clicks per page.
   trackPerIp: { name: "track-ip", limit: 60, windowSeconds: MINUTE },
 } as const satisfies Record<string, RateLimitPolicy>;

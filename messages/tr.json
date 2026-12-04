@@ -571,7 +571,17 @@
     "tagCycle": "Bir etiket kendi alt etiketinin altına taşınamaz.",
     "banned": "Hesabınız askıya alındığı için bu işlem yapılamıyor.",
     "onboardingRequired": "Devam etmek için profil kurulumunu tamamlayın.",
-    "emailNotVerified": "Bu işlem için e-posta adresinizi doğrulamanız gerekiyor."
+    "emailNotVerified": "Bu işlem için e-posta adresinizi doğrulamanız gerekiyor.",
+    "samePassword": "Yeni şifre eskisiyle aynı olamaz.",
+    "userAlreadyExists": "Bu e-posta adresiyle bir hesap zaten var.",
+    "linkExpired": "Bağlantının süresi dolmuş veya geçersiz. Lütfen yeniden deneyin.",
+    "identityInUse": "Bu hesap başka bir kullanıcıya bağlı.",
+    "lastIdentity": "Son giriş yönteminizi kaldıramazsınız. Önce başka bir giriş yöntemi ekleyin.",
+    "linkingDisabled": "Hesap bağlama şu anda kullanılamıyor.",
+    "providerDisabled": "Bu giriş yöntemi şu anda kullanılamıyor.",
+    "reauthenticationNeeded": "Bu işlem için yeniden giriş yapmanız gerekiyor.",
+    "usernameTaken": "Bu kullanıcı adı alınmış.",
+    "usernameCooldown": "Kullanıcı adınızı yakın zamanda değiştirdiniz; bekleme süresi dolmadan yeniden değiştiremezsiniz."
   },
   "validation": {
     "required": "Bu alan zorunludur.",

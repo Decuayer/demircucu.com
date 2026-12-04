@@ -10,9 +10,16 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("next/headers", () => ({ cookies: async () => ({ getAll: () => [], set: () => {} }) }));
 const verifyOtp = vi.fn();
 const exchangeCodeForSession = vi.fn();
+const getUser = vi.fn(async () => ({ data: { user: null } }));
 vi.mock("@/lib/supabase/server", () => ({
-  createClient: () => ({ auth: { verifyOtp, exchangeCodeForSession } }),
+  createClient: () => ({ auth: { verifyOtp, exchangeCodeForSession, getUser } }),
 }));
+vi.mock("@/lib/audit/record", () => ({
+  actorOf: vi.fn(),
+  ANONYMOUS_ACTOR: { id: null, type: "ANONYMOUS", role: null },
+  recordEvent: vi.fn(async () => {}),
+}));
+vi.mock("@/lib/auth/profile-repair", () => ({ ensureProfile: vi.fn() }));
 
 const { GET } = await import("./route");
 
@@ -30,7 +37,10 @@ const LOGIN_ERROR = "https://site.test/tr/auth/login?error=callback";
 
 beforeEach(() => {
   verifyOtp.mockReset().mockResolvedValue({ error: null });
-  exchangeCodeForSession.mockReset().mockResolvedValue({ error: null });
+  exchangeCodeForSession.mockReset().mockResolvedValue({
+    data: { user: { id: "u1", app_metadata: { provider: "google" } }, session: {} },
+    error: null,
+  });
 });
 
 describe("GET /[locale]/auth/callback", () => {

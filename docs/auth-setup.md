@@ -1,7 +1,73 @@
 # Authentication setup
 
-Supabase Auth settings the application depends on, and what the database mirrors from Auth.
-Provider setup for Google, LinkedIn and Apple is added with the social sign-in phase.
+Supabase Auth settings the application depends on, the social sign-in flow, and what the database
+mirrors from Auth. Steps that need the owner's panels are also listed in `docs/manual-steps.md`.
+
+## Social sign-in
+
+Sign-up and sign-in use the same flow: `startOAuthSignIn(provider, locale, next)` (server action)
+asks Supabase for the provider page with `redirectTo = /<locale>/auth/callback?next=...`; the
+browser goes there; the provider returns to Supabase, Supabase to our callback, which exchanges
+the code for a session (PKCE, `exchangeCodeForSession`). `next` is only ever a same-site path
+under a locale (`safeNextPath`); anything else falls back to the locale home. Provider errors
+(`?error=`) end on the login page with one generic message.
+
+| Provider | Supabase provider | State                                                                                                                       |
+| -------- | ----------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Google   | `google`          | on                                                                                                                          |
+| LinkedIn | `linkedin_oidc`   | on                                                                                                                          |
+| Apple    | `apple`           | off until `AUTH_APPLE_ENABLED=true` (server env); without it the button is not rendered and the server refuses the provider |
+
+### Supabase redirect URLs
+
+Authentication → URL Configuration → Redirect URLs must allow the callback of every locale:
+`https://demircucu.com/**` (production) and the Preview / local equivalents already listed for
+e-mail links. Each provider's console gets Supabase's own callback,
+`https://<project-ref>.supabase.co/auth/v1/callback`, not ours.
+
+### Google
+
+1. Google Cloud Console → APIs & Services → OAuth consent screen: External, app name
+   "demircucu.com", support e-mail, authorised domain `demircucu.com`, scopes `openid`, `email`,
+   `profile`.
+2. Credentials → Create OAuth client ID → Web application. Authorised JavaScript origin
+   `https://demircucu.com`; authorised redirect URI `https://<project-ref>.supabase.co/auth/v1/callback`.
+3. Supabase → Authentication → Sign In / Providers → Google: on, paste the client ID and secret.
+
+### LinkedIn (OpenID Connect)
+
+1. LinkedIn Developers → Create app (company page required), then Products → "Sign In with
+   LinkedIn using OpenID Connect".
+2. Auth → Authorized redirect URL: `https://<project-ref>.supabase.co/auth/v1/callback`.
+3. Supabase → Providers → **LinkedIn (OIDC)** (not the deprecated "LinkedIn"): on, client ID
+   and secret.
+
+### Apple (prepared, off)
+
+Needs an Apple Developer account. When available: an App ID with "Sign in with Apple", a
+Services ID (the client ID) with the domain and the Supabase callback URL, and a key (`.p8`) to
+generate the client secret, which Apple lets expire after at most six months (renew it). Then
+Supabase → Providers → Apple: on, and set `AUTH_APPLE_ENABLED=true` in Vercel. Apple sends the
+name only on the first sign-in (the auth trigger stores it then) and may hide the e-mail behind
+a private relay address, which is accepted as the account's address.
+
+### Profiles of social accounts
+
+The `auth.users` trigger creates the profile with the provider's `name` or `full_name`. If that
+ever fails, the callback creates it (idempotent). The username is proposed and confirmed in
+onboarding. The provider's avatar URL is never rendered; the image pipeline with the SSRF
+guard imports it into our storage (community phase 2c).
+
+## Account linking
+
+- **Automatic:** Supabase links a social identity to an existing account when both carry the same
+  **verified** e-mail address. Google and LinkedIn return verified addresses; e-mail and password
+  accounts are verified by the confirmation link (`enable_confirmations`), and an unconfirmed
+  account cannot sign in. Supabase does not link an identity to an account whose address is
+  unverified, which prevents taking over an account by registering its address first. This is
+  Supabase's documented behaviour; check it once on production (`docs/manual-steps.md`).
+- **Manual:** signed-in users link more providers on their profile (`linkProvider`) and remove
+  them (`unlinkProvider`); the last way to sign in can never be removed (`lastIdentity`).
 
 ## Manual linking
 
@@ -28,8 +94,7 @@ never writes them:
 
 The trigger functions are `SECURITY DEFINER` with an empty `search_path`. A failure to write the
 profile never blocks a sign-up or a sign-in: it is caught and logged as a Postgres `WARNING`
-(Supabase → Logs → Postgres). Until the sign-in callback creates missing profiles (social sign-in
-phase), a user left without a profile this way is treated as signed out by the application.
+(Supabase → Logs → Postgres); the sign-in callback then creates the missing profile.
 Deleting the Auth user deletes the profile.
 
 ## Permissions
