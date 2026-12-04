@@ -1,6 +1,8 @@
 "use server";
 
+import { after } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { notifyAdminsOfContactMessage } from "@/lib/contact/notify";
 import { clientIp, consumeAll, RATE_LIMITS } from "@/lib/rate-limit";
 import { fail, ok, toActionFailure, type ActionResult } from "@/lib/actions/result";
 import { contactSchema } from "@/lib/validation/interactions";
@@ -18,7 +20,9 @@ export async function submitContactMessage(input: unknown): Promise<ActionResult
     ]);
     if (!limit.allowed) return fail("rateLimited");
 
-    await prisma.contactMessage.create({ data });
+    const { id } = await prisma.contactMessage.create({ data, select: { id: true } });
+    // The message is stored; the admin e-mail goes out after the response and never fails it.
+    after(() => notifyAdminsOfContactMessage(id));
     return ok();
   } catch (error) {
     return toActionFailure(error, "submitContactMessage");
