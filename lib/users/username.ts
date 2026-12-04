@@ -9,8 +9,9 @@ import { impersonatesProtectedName, isReservedUsername } from "./reserved-userna
  *   3-30 characters, lowercase letters, digits, "." and "_", starting and ending with a letter or
  *   digit, no "..", "__", "._" or "_.".
  */
-export const USERNAME_MIN = 3;
-export const USERNAME_MAX = 30;
+import { USERNAME_MAX, USERNAME_MIN } from "./username-rules";
+
+export { USERNAME_MAX, USERNAME_MIN };
 const FORMAT = /^[a-z0-9]([a-z0-9._]*[a-z0-9])?$/;
 const DOUBLE_SEPARATOR = /[._]{2}/;
 

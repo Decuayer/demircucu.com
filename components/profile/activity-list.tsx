@@ -19,7 +19,8 @@ import { Heart, MessageSquare, Calendar, ChevronRight } from "lucide-react";
 import { getTranslated, formatDate } from "@/lib/i18n-utils";
 import { useParams } from "next/navigation";
 
-export default function ProfileLikesClient({
+/** The user's likes and comments (G10 "My activity"; formerly /profile/likes). */
+export function ActivityList({
   likes,
   comments,
 }: {
@@ -31,14 +32,7 @@ export default function ProfileLikesClient({
   const locale = params.locale as string;
 
   return (
-    <div className="container mx-auto max-w-4xl px-4 py-16 md:px-6">
-      <div className="mb-8 flex items-center gap-3">
-        <div className="rounded-xl bg-muted p-3">
-          <Heart className="h-6 w-6 text-link" />
-        </div>
-        <h1 className="text-3xl font-bold">{t("activities")}</h1>
-      </div>
-
+    <div>
       <Tabs defaultValue="likes" className="w-full">
         <TabsList className="mb-8 bg-accent/50 p-1">
           <TabsTrigger

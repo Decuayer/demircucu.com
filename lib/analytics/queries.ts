@@ -19,6 +19,7 @@ import {
 } from "./report";
 import { loadRows, type EntityScope } from "./rows";
 import { PUBLISHED_POST } from "@/lib/blog/visibility";
+import { getPublicDisplayName } from "@/lib/users/display-name";
 
 /** Cache tag of dashboard reads; short-lived anyway (see `cachedRows`). */
 export const ANALYTICS_CACHE_TAG = "analytics";
@@ -316,7 +317,9 @@ export async function getDashboard(
         content: true,
         hidden: true,
         createdAt: true,
-        author: { select: { name: true, email: true } },
+        author: {
+          select: { name: true, email: true, username: true, displayNamePreference: true },
+        },
         post: { select: { titleTr: true, titleEn: true } },
       },
     }),
@@ -333,7 +336,7 @@ export async function getDashboard(
         content: comment.content.slice(0, 140),
         hidden: comment.hidden,
         createdAt: comment.createdAt,
-        author: comment.author.name || comment.author.email.split("@")[0]!,
+        author: getPublicDisplayName(comment.author) ?? comment.author.email.split("@")[0]!,
         postTitle: (tr ? comment.post.titleTr : comment.post.titleEn) || comment.post.titleTr || "",
       })),
       syncRuns: runs,

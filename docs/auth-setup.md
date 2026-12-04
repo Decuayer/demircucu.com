@@ -134,6 +134,26 @@ React `cache`), so these changes apply to the **next server call**, whatever the
 the profile (`onboardingCompletedAt`, `usernameConfirmedAt`). Existing users get
 `onboarded: false` from the username backfill until they confirm their username.
 
+**Onboarding redirect** (`proxy.ts`, `needsOnboardingRedirect` in `lib/auth/routes.ts`): a
+signed-in user whose token lacks `onboarded: true` is sent to `/<locale>/onboarding?next=<path>`
+on page loads (GET/HEAD) only. The auth pages and the onboarding page itself are exempt (no
+loop); server actions are POSTs and are refused by their guards (`onboardingRequired`) instead.
+Comments and likes require a finished onboarding (`requireUser({ onboarded: true })`). If a
+finished profile still has a token without the claim (a failed admin API call), the onboarding
+page writes the claim again, refreshes the session and continues to `next`.
+
+## Profile settings
+
+`/<locale>/profile/*`, one route per section (deep links and the back button work): Profile
+(photo, name, public name preference with preview, bio, username with live availability and the
+change cooldown), Account (email, password for email accounts, linked providers), My activity
+(likes and comments; `/profile/likes` redirects here with 308), Notifications (the author's review
+emails), Security (sign out other sessions: `signOut({ scope: "others" })`), Danger zone
+(account deletion, confirmed by typing the username). Each block saves on its own; forms warn
+about unsaved changes. The public name everywhere comes from `getPublicDisplayName`
+(`lib/users/display-name.ts`); with the username preference the full name is not sent to the
+browser at all (comments).
+
 ## User management
 
 `lib/admin/users.ts` (actions in `app/actions/admin-users.ts`, all `users.manage`, ADMIN only):

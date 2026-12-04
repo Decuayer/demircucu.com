@@ -59,11 +59,17 @@ test("admin and account pages follow the page language", async ({ page }) => {
   await expect(banner(page).getByTestId("back-to-site")).toHaveText("Back to site");
 
   await page.goto("/en/profile");
-  await expect(page.locator("main")).toContainText("Account Information");
-  await expect(page.locator("main")).not.toContainText("Hesap Bilgileri");
+  await expect(page.locator("main")).toContainText("Profile details");
+  await expect(page.locator("main")).not.toContainText("Profil bilgileri");
 
   await page.goto("/tr/admin");
   await expect(
     page.locator("main").getByRole("heading", { level: 1, name: "Genel bakış" }),
   ).toBeVisible();
+});
+
+test("the old likes page moves to the activity section with a 308", async ({ request }) => {
+  const response = await request.get("/tr/profile/likes", { maxRedirects: 0 });
+  expect(response.status()).toBe(308);
+  expect(response.headers().location).toBe("/tr/profile/activity");
 });

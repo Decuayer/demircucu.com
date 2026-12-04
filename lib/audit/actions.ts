@@ -14,6 +14,7 @@ export const AUDIT_ACTIONS = [
   "auth.identity_link_started",
   "auth.identity_unlinked",
   "auth.onboarding_completed",
+  "auth.other_sessions_revoked",
   // Accounts
   "user.profile_updated",
   "user.username_changed",

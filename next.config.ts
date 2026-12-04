@@ -45,6 +45,16 @@ const nextConfig: NextConfig = {
   images: buildImagesConfig(process.env.NEXT_PUBLIC_SUPABASE_URL),
   // Open Graph images read the Geist TTF files at runtime (lib/seo/og.tsx).
   outputFileTracingIncludes: { "/**/opengraph-image*": ["./assets/fonts/*.ttf"] },
+  async redirects() {
+    // The likes page became a section of the profile (G10); 308 keeps old links and bookmarks.
+    return [
+      {
+        source: "/:locale(tr|en)/profile/likes",
+        destination: "/:locale/profile/activity",
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },

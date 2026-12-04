@@ -4,6 +4,24 @@ Notable changes to demircucu.com. The site is deployed continuously from `main` 
 version numbers, so entries are grouped by phase of the 2026 overhaul, newest first, with their
 pull requests. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## Unreleased: community phase 3b, onboarding and profile settings
+
+### Added
+
+- Onboarding page: username with a live availability check, name (prefilled from the provider),
+  public name preference with a preview. Signed-in users without finished onboarding are sent
+  there on page loads; comments and likes require it on the server.
+- Profile settings as sections with their own routes: profile (photo, name, public name, bio,
+  username with cooldown), account (email, password, linked accounts), my activity,
+  notifications (review emails), security (sign out other sessions), danger zone (delete
+  account). Identity card on top; side menu on wide screens, tabs on phones.
+- `getPublicDisplayName`: one rule for the public name on comments, the header menu and admin
+  lists; the full name is not sent to the browser when the user chose the username.
+
+### Changed
+
+- `/profile/likes` redirects to `/profile/activity` (308).
+
 ## Unreleased: community phase 3a, auth forms and language switch
 
 ### Changed

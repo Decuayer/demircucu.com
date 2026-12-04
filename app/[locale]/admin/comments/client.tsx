@@ -1,5 +1,6 @@
 "use client";
 
+import { getPublicDisplayName, type DisplayNameFields } from "@/lib/users/display-name";
 import { useState, useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
@@ -18,7 +19,7 @@ interface ModeratedComment {
   content: string;
   hidden: boolean;
   createdAt: Date;
-  author: { name: string | null; email: string };
+  author: DisplayNameFields & { email: string };
   post: { titleTr: string | null; titleEn: string | null; slug: string };
 }
 
@@ -67,7 +68,9 @@ export default function AdminCommentsClient({
             <CardContent className="space-y-3 p-4">
               <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-medium">{comment.author.name ?? comment.author.email}</span>
+                  <span className="font-medium">
+                    {getPublicDisplayName(comment.author) ?? comment.author.email}
+                  </span>
                   <span className="text-muted-foreground">
                     {formatDate(comment.createdAt, locale, {
                       dateStyle: "medium",

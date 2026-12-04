@@ -1,10 +1,17 @@
 import { getCurrentUser } from "@/lib/auth/session";
+import { getPublicDisplayName } from "@/lib/users/display-name";
+import { mediaUrl } from "@/lib/media/url";
 import { LoginButton, MobileAuthButton, UserMenu, type SessionUser } from "./user-menu";
 
 async function getSessionUser(): Promise<SessionUser | null> {
   const user = await getCurrentUser();
   if (!user) return null;
-  return { name: user.name, email: user.email, isAdmin: user.role === "ADMIN" };
+  return {
+    name: getPublicDisplayName(user),
+    email: user.email,
+    avatarUrl: mediaUrl(user.avatarPath),
+    isAdmin: user.role === "ADMIN",
+  };
 }
 
 /**

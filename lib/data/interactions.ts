@@ -3,6 +3,8 @@ import { cacheLife, cacheTag } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { CacheTags } from "@/lib/cache/tags";
 import { PUBLISHED_POST } from "@/lib/blog/visibility";
+import { getPublicDisplayName } from "@/lib/users/display-name";
+import { mediaUrl } from "@/lib/media/url";
 
 /** Public comments and like count of a post. Shared by every visitor, so cached. */
 export async function getPostEngagement(postId: string) {
@@ -16,13 +18,33 @@ export async function getPostEngagement(postId: string) {
         id: true,
         content: true,
         createdAt: true,
-        author: { select: { id: true, name: true } },
+        author: {
+          select: {
+            id: true,
+            name: true,
+            username: true,
+            displayNamePreference: true,
+            avatarPath: true,
+          },
+        },
       },
       orderBy: { createdAt: "desc" },
     }),
     prisma.like.count({ where: { postId } }),
   ]);
-  return { comments, likesCount };
+  // Only the public name leaves the server: with the USERNAME preference the full name is not
+  // part of the page at all.
+  return {
+    comments: comments.map(({ author, ...comment }) => ({
+      ...comment,
+      author: {
+        id: author.id,
+        name: getPublicDisplayName(author),
+        avatarUrl: mediaUrl(author.avatarPath),
+      },
+    })),
+    likesCount,
+  };
 }
 
 /** Per-user state; never cached across requests. */

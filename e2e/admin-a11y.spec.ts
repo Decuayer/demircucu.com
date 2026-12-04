@@ -39,6 +39,13 @@ async function adminPaths(): Promise<string[]> {
     "/tr/admin/contacts",
     "/tr/admin/settings",
     "/en/admin",
+    // Account settings (G10), with the admin's session.
+    "/tr/profile",
+    "/tr/profile/account",
+    "/tr/profile/activity",
+    "/tr/profile/notifications",
+    "/tr/profile/security",
+    "/en/profile/danger",
   ];
 }
 
@@ -55,8 +62,9 @@ for (const [scheme, width] of PR_SCOPE ? MATRIX.slice(0, 1) : MATRIX) {
     test.use({ colorScheme: scheme });
 
     test("admin pages pass the gate", async ({ page }, testInfo) => {
-      // Sixteen admin pages, each rendered per request, with an axe run.
-      test.setTimeout(180_000);
+      // Sixteen admin pages and the six profile sections, each rendered per request, with an
+      // axe run.
+      test.setTimeout(240_000);
       await page.setViewportSize({ width, height: 900 });
       for (const path of await adminPaths()) {
         await page.goto(path);
