@@ -113,10 +113,10 @@ export default defineConfig({
           ? false
           : (newThreshold: number) => Math.floor(newThreshold * 100) / 100,
         lines: 89.96,
-        statements: 88.52,
+        statements: 88.59,
         functions: 87.15,
-        branches: 81.52,
-        "lib/**": { lines: 91.16, statements: 89.89, functions: 89.1, branches: 82.21 },
+        branches: 81.63,
+        "lib/**": { lines: 91.16, statements: 89.95, functions: 89.1, branches: 82.3 },
       },
     },
   },

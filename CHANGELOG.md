@@ -8,7 +8,8 @@ pull requests. The format follows [Keep a Changelog](https://keepachangelog.com/
 
 ### Added
 
-- Social sign-in (Google, LinkedIn OIDC; Apple behind `AUTH_APPLE_ENABLED`), linking and
+- Social sign-in (Google, LinkedIn OIDC, Apple), each behind its own server flag
+  (`AUTH_GOOGLE_ENABLED`, `AUTH_LINKEDIN_ENABLED`, `AUTH_APPLE_ENABLED`, off by default), linking and
   unlinking providers (never the last one), profile repair in the callback.
 - Onboarding and username services: confirmation without cooldown, 30-day cooldown for later
   changes (admins may skip it), case-insensitive uniqueness, live availability endpoint.

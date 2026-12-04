@@ -87,6 +87,8 @@ beforeEach(async () => {
   await seed(prisma);
   previousUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   process.env.NEXT_PUBLIC_SUPABASE_URL = SUPABASE;
+  vi.stubEnv("AUTH_GOOGLE_ENABLED", "true");
+  vi.stubEnv("AUTH_LINKEDIN_ENABLED", "true");
   vi.stubEnv("AUTH_APPLE_ENABLED", "");
   headerValues.ip = "203.0.113.7";
   fake.identities = [];
@@ -130,6 +132,19 @@ describe("social sign-in", () => {
   it("turns Apple on only through the server flag", async () => {
     vi.stubEnv("AUTH_APPLE_ENABLED", "true");
     expect(await authActions.startOAuthSignIn("apple", "tr")).toMatchObject({ success: true });
+  });
+
+  it("refuses Google and LinkedIn while their flags are off (the production default)", async () => {
+    vi.stubEnv("AUTH_GOOGLE_ENABLED", "");
+    vi.stubEnv("AUTH_LINKEDIN_ENABLED", "false");
+    expect(await authActions.startOAuthSignIn("google", "tr")).toEqual({
+      error: "providerDisabled",
+    });
+    expect(await authActions.startOAuthSignIn("linkedin_oidc", "tr")).toEqual({
+      error: "providerDisabled",
+    });
+    await asUser();
+    expect(await authActions.linkProvider("google", "tr")).toEqual({ error: "providerDisabled" });
   });
 
   it("never sends the browser outside our Supabase project and drops foreign next paths", async () => {
@@ -340,6 +355,31 @@ describe("username changes", () => {
       actorId: SEED_ADMIN_ID,
       metadata: { cooldownBypassed: true },
     });
+  });
+
+  it("keeps the same name without a record, refuses a taken one, and defaults the cooldown", async () => {
+    const user = await prisma.profile.findUniqueOrThrow({ where: { id: SEED_USER_ID } });
+    const same = await usernames.changeUsername(user, user.username ?? "", actorOf(user));
+    expect(same).toBe(user);
+    expect(await audits("user.username_changed")).toEqual([]);
+
+    await prisma.profile.update({ where: { id: SEED_ADMIN_ID }, data: { username: "owner.name" } });
+    await expect(usernames.changeUsername(user, "Owner.Name", actorOf(user))).rejects.toMatchObject(
+      {
+        code: "usernameTaken",
+      },
+    );
+
+    // Without the settings row the cooldown falls back to 30 days.
+    await prisma.platformSettings.deleteMany();
+    const changed = await usernames.changeUsername(user, "one.change", actorOf(user), {
+      now: new Date("2026-12-01T00:00:00Z"),
+    });
+    await expect(
+      usernames.changeUsername(changed, "two.change", actorOf(changed), {
+        now: new Date("2026-12-20T00:00:00Z"),
+      }),
+    ).rejects.toMatchObject({ code: "usernameCooldown" });
   });
 
   it("requires finished onboarding for the user's own change", async () => {
