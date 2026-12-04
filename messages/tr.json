@@ -601,7 +601,10 @@
     "reasonRequired": "Bu karar için bir not yazın.",
     "selfBan": "Kendinizi banlayamazsınız.",
     "lastAdmin": "Son aktif yönetici düşürülemez, banlanamaz veya silinemez.",
-    "authProviderFailed": "Kimlik doğrulama servisi değişikliği uygulayamadı; hiçbir şey değiştirilmedi. Lütfen yeniden deneyin."
+    "authProviderFailed": "Kimlik doğrulama servisi değişikliği uygulayamadı; hiçbir şey değiştirilmedi. Lütfen yeniden deneyin.",
+    "secretsRequired": "Bu kanal için hesap bilgilerini girin.",
+    "channelNotVerified": "Kanal ancak mevcut ayarlarla test gönderimi başarılı olduktan sonra açılabilir.",
+    "secretsKeyMissing": "Sunucuda şifreleme anahtarı (NOTIFICATION_SECRETS_KEY) tanımlı değil."
   },
   "validation": {
     "required": "Bu alan zorunludur.",
@@ -975,15 +978,89 @@
   },
   "emails": {
     "footer": "Bu e-posta demircucu.com tarafından otomatik olarak gönderildi.",
-    "contactMessage": {
-      "subject": "Yeni iletişim mesajı: {name} · {topic}",
-      "intro": "İletişim formundan yeni bir mesaj geldi.",
-      "from": "Gönderen",
-      "topic": "Konu",
-      "received": "Alındı",
-      "noSubject": "(konu yok)",
-      "open": "Mesajı yönetim panelinde aç",
-      "replyHint": "Bu e-postayı yanıtlarsanız yanıtınız doğrudan gönderene gider."
+    "notification": {
+      "open": "Yönetim panelinde aç",
+      "preferences": "Bu e-postaları bildirim tercihlerinizden kapatabilirsiniz."
+    },
+    "digest": {
+      "subject": "Günlük özet: {count} bildirim",
+      "intro": "Son 24 saatte şu bildirimler oldu:"
+    }
+  },
+  "notifications": {
+    "events": {
+      "contact_message": {
+        "received": {
+          "title": "Yeni iletişim mesajı",
+          "summary": "İletişim formundan yeni bir mesaj geldi."
+        }
+      },
+      "comment": {
+        "created": {
+          "title": "Yeni yorum: {post}",
+          "summary": "\"{post}\" yazısına yeni bir yorum yapıldı."
+        }
+      },
+      "blog": {
+        "submitted": {
+          "title": "İncelemeye gönderildi: {title}",
+          "summary": "Bir topluluk yazısı incelemenizi bekliyor."
+        },
+        "revision_submitted": {
+          "title": "Düzenleme incelemede: {title}",
+          "summary": "Yayındaki bir yazı için düzenleme incelemenizi bekliyor."
+        },
+        "published": {
+          "title": "Yayınlandı: {title}",
+          "summary": "Bir topluluk yazısı yayına alındı."
+        },
+        "edited_by_admin": {
+          "title": "Yönetici düzenledi: {title}",
+          "summary": "Bir topluluk yazısı yönetici tarafından düzenlendi."
+        },
+        "author_status_changed": {
+          "title": "Yazınız: {title}",
+          "summary": "{decision, select, approved {Yazınız onaylandı ve yayına alındı.} changesRequested {Yazınız için değişiklik istendi; notu \"Yazılarım\" sayfasında görebilirsiniz.} rejected {Yazınız reddedildi; gerekçeyi \"Yazılarım\" sayfasında görebilirsiniz.} archived {Yazınız yayından kaldırıldı; gerekçeyi \"Yazılarım\" sayfasında görebilirsiniz.} other {Yazınız yeniden yayına alındı.}}"
+        }
+      },
+      "user": {
+        "registered": {
+          "title": "Yeni üye",
+          "summary": "Yeni bir kullanıcı kaydoldu ({method})."
+        },
+        "banned": {
+          "title": "Bir kullanıcı banlandı",
+          "summary": "{permanent, select, 1 {Bir kullanıcı kalıcı olarak banlandı.} other {Bir kullanıcı süreli olarak banlandı.}}"
+        },
+        "role_changed": {
+          "title": "Rol değişti: {role}",
+          "summary": "Bir kullanıcının rolü {role} olarak değiştirildi."
+        }
+      },
+      "security": {
+        "admin_login_failed_burst": {
+          "title": "Yönetici hesabında başarısız girişler",
+          "summary": "Bir yönetici hesabına kısa sürede {failures} başarısız giriş denemesi yapıldı."
+        }
+      },
+      "quota": {
+        "exceeded_repeatedly": {
+          "title": "Kota sınırına ulaşıldı",
+          "summary": "Bir kullanıcı bugün {quota} sınırına ulaştı."
+        }
+      },
+      "github_sync": {
+        "failed": {
+          "title": "GitHub senkronu başarısız",
+          "summary": "Son GitHub senkronu {status} durumuyla bitti."
+        }
+      },
+      "system": {
+        "job_failed": {
+          "title": "Zamanlanmış iş başarısız: {step}",
+          "summary": "{job} işinin {step} adımı başarısız oldu."
+        }
+      }
     }
   }
 }

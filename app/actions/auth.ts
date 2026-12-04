@@ -19,6 +19,7 @@ import {
 } from "@/lib/audit/record";
 import { fieldChanges } from "@/lib/audit/redact";
 import { clientIp, consumeAll, RATE_LIMITS } from "@/lib/rate-limit";
+import { signalAdminLoginFailure } from "@/lib/notifications/signals";
 import {
   fail,
   ok,
@@ -142,6 +143,7 @@ export async function signIn(input: unknown): Promise<ActionResult> {
         { action: "auth.login_failed", outcome: "FAILURE", reason: error.code ?? "unknown" },
         { sample: RATE_LIMITS.auditAuthFailure },
       );
+      if (error.code === "invalid_credentials") await signalAdminLoginFailure(email);
       await waitUntil(startedAt, FAILED_SIGN_IN_MIN_MS);
       // Only reachable with the correct password, so it does not help account enumeration.
       if (error.code === "email_not_confirmed") return fail("emailNotConfirmed");

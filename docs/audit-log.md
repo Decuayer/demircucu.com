@@ -46,7 +46,10 @@ Covered so far: every admin and moderator action (content, tags, comments, conta
 media, settings, GitHub sync), denied access, and authentication: sign-up, sign-in (success with
 the method; failures sampled per IP, without the e-mail address), sign-out, password reset
 request and change, linking and unlinking providers, onboarding, username and profile changes.
-User content actions and jobs are added with their phases.
+Notifications: channel settings (saved, tested, switched on or off, cleared; credentials never
+appear, only their masked hints), preference changes and manual delivery retries. The nightly job
+records each finished step as `system.job_completed` and a failing one as `system.job_failed`
+(actor `CRON`).
 
 ## Append-only
 
@@ -76,7 +79,8 @@ For this single-owner site, the triggers plus database backups are the proportio
 ## Retention
 
 Records are kept for `PlatformSettings.auditRetentionMonths` (default 12 months), then removed by
-the nightly job through `purge_audit_log`.
+the nightly job through `purge_audit_log` (its own step, recorded as `system.job_completed` with
+the number of removed records).
 
 **KVKK / GDPR.** IP addresses and user agents are stored for security purposes (detecting and
 investigating abuse of accounts and of the admin panel), for the retention period above, and are

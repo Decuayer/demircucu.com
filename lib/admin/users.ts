@@ -12,6 +12,8 @@ import { deleteFileFromStorage, getSupabaseAdmin } from "@/lib/supabase/storage"
 import { changeUsername } from "@/lib/users/service";
 import { AdminRuleError, UserNotFound } from "./errors";
 import { protectAdmins } from "./guards";
+import { emitEvent } from "@/lib/notifications/outbox";
+import { dispatchAfterResponse } from "@/lib/notifications/dispatch";
 
 export { UserNotFound };
 
@@ -203,7 +205,8 @@ export async function banUser(admin: Actor, id: string, input: z.input<typeof ba
     throw new z.ZodError([
       { code: "custom", path: ["until"], message: "endBeforeStart", input: until },
     ]);
-  return withAudit(actorOf(admin), async (tx, audit) => {
+  const events: string[] = [];
+  const result = await withAudit(actorOf(admin), async (tx, audit) => {
     const target = await lockProfile(tx, id);
     await protectAdmins(tx, admin, target, { kind: "ban" });
     const updated = await tx.profile.update({
@@ -218,9 +221,23 @@ export async function banUser(admin: Actor, id: string, input: z.input<typeof ba
       changes: fieldChanges({ bannedUntil: target.bannedUntil }, { bannedUntil: until }),
       metadata: { permanent: until === null },
     });
+    events.push(
+      await emitEvent(
+        tx,
+        "user.banned",
+        { userId: id, permanent: until === null },
+        {
+          actorId: admin.id,
+          targetType: "user",
+          targetId: id,
+        },
+      ),
+    );
     await setAuthBan(id, until);
     return updated;
   });
+  dispatchAfterResponse(events);
+  return result;
 }
 
 export async function unbanUser(admin: Actor, id: string) {
@@ -238,7 +255,8 @@ export async function unbanUser(admin: Actor, id: string) {
 
 export async function setUserRole(admin: Actor, id: string, roleInput: unknown) {
   const role = z.enum(ROLES).parse(roleInput);
-  return withAudit(actorOf(admin), async (tx, audit) => {
+  const events: string[] = [];
+  const result = await withAudit(actorOf(admin), async (tx, audit) => {
     const target = await lockProfile(tx, id);
     if (target.role === role) return target;
     await protectAdmins(tx, admin, target, { kind: "role", to: role });
@@ -249,8 +267,22 @@ export async function setUserRole(admin: Actor, id: string, roleInput: unknown) 
       targetId: id,
       changes: fieldChanges({ role: target.role }, { role }),
     });
+    events.push(
+      await emitEvent(
+        tx,
+        "user.role_changed",
+        { userId: id, role },
+        {
+          actorId: admin.id,
+          targetType: "user",
+          targetId: id,
+        },
+      ),
+    );
     return updated;
   });
+  dispatchAfterResponse(events);
+  return result;
 }
 
 export const adminProfileSchema = z.object({

@@ -38,6 +38,6 @@ export async function hasUserLikedPost(postId: string, userId: string): Promise<
 export async function findPublishedPost(postId: string) {
   return prisma.blogPost.findFirst({
     where: { id: postId, ...PUBLISHED_POST },
-    select: { id: true, slug: true },
+    select: { id: true, slug: true, titleTr: true, titleEn: true },
   });
 }

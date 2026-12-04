@@ -74,6 +74,15 @@ export const AUDIT_ACTIONS = [
   // Settings and jobs
   "settings.site_updated",
   "settings.github_sync_updated",
+  "settings.notification_channel_updated",
+  "settings.notification_channel_tested",
+  "settings.notification_channel_enabled",
+  "settings.notification_channel_disabled",
+  "settings.notification_channel_cleared",
+  "settings.notification_preferences_updated",
+  "notification.delivery_retried",
+  "system.job_completed",
+  "system.job_failed",
   "github_sync.started",
 ] as const;
 
@@ -92,6 +101,9 @@ export const AUDIT_TARGETS = [
   "github_sync",
   "permission",
   "user",
+  "notification_channel",
+  "notification_delivery",
+  "job",
 ] as const;
 
 export type AuditTarget = (typeof AUDIT_TARGETS)[number];
