@@ -8,29 +8,22 @@ import { Link, useRouter } from "@/i18n/navigation";
 import { updatePassword } from "@/app/actions/auth";
 import { PASSWORD_MIN_LENGTH } from "@/lib/validation/auth";
 import { useActionErrorMessage } from "@/lib/actions/use-action-error";
-import type { FieldErrors } from "@/lib/actions/result";
-import { FormAlert, IconField, SubmitButton } from "@/components/auth/form-parts";
+import { FormAlert, IconField, SubmitButton, useFieldErrors } from "@/components/auth/form-parts";
 
 export function ResetPasswordForm() {
   const t = useTranslations("auth");
-  const tv = useTranslations("validation");
   const router = useRouter();
   const errorMessage = useActionErrorMessage();
   const [error, setError] = useState<string | null>(null);
   const [expired, setExpired] = useState(false);
-  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+  const fields = useFieldErrors();
   const [pending, startTransition] = useTransition();
-
-  const fieldError = (name: string) => {
-    const code = fieldErrors[name]?.[0];
-    return code && tv.has(code) ? tv(code, { min: PASSWORD_MIN_LENGTH }) : undefined;
-  };
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     setError(null);
-    setFieldErrors({});
+    fields.set({});
     startTransition(async () => {
       const res = await updatePassword({
         password: form.get("password"),
@@ -38,7 +31,7 @@ export function ResetPasswordForm() {
       });
       if (res.error) {
         setExpired(res.error === "unauthenticated");
-        setFieldErrors(res.fieldErrors ?? {});
+        fields.set(res.fieldErrors);
         setError(res.error === "unauthenticated" ? t("resetLinkExpired") : errorMessage(res.error));
         return;
       }
@@ -67,9 +60,11 @@ export function ResetPasswordForm() {
               autoComplete="new-password"
               minLength={PASSWORD_MIN_LENGTH}
               required
-              error={fieldError("password")}
+              placeholder={t("placeholders.newPassword", { min: PASSWORD_MIN_LENGTH })}
+              aria-describedby="password-requirements"
+              error={fields.message("password")}
             />
-            <p className="text-xs text-muted-foreground">
+            <p id="password-requirements" className="text-xs text-muted-foreground">
               {t("passwordRequirements", { min: PASSWORD_MIN_LENGTH })}
             </p>
             <IconField
@@ -79,7 +74,8 @@ export function ResetPasswordForm() {
               type="password"
               autoComplete="new-password"
               required
-              error={fieldError("confirmPassword")}
+              placeholder={t("placeholders.confirmPassword")}
+              error={fields.message("confirmPassword")}
             />
             <SubmitButton pending={pending}>{t("savePassword")}</SubmitButton>
           </ReadyFieldset>

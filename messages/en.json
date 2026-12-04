@@ -33,13 +33,17 @@
     "save": "Save",
     "name": "Full Name",
     "email": "Email",
-    "switchLanguage": "Türkçe'ye geç",
     "privacy": "Privacy",
     "openMenu": "Open menu",
     "mainNav": "Main navigation",
     "skipToContent": "Skip to content",
     "footerDescription": "Writing on software, projects and technology.",
-    "backToSite": "Back to site"
+    "backToSite": "Back to site",
+    "language": "Language",
+    "languages": {
+      "tr": "Türkçe",
+      "en": "English"
+    }
   },
   "home": {
     "heroSub": "Full-Stack Developer & Software Engineer",
@@ -202,36 +206,31 @@
     "sending": "Sending..."
   },
   "auth": {
-    "loginTitle": "Sign In",
-    "registerTitle": "Sign Up",
+    "loginTitle": "Sign in",
+    "registerTitle": "Sign up",
     "email": "Email",
     "password": "Password",
-    "confirmPassword": "Confirm Password",
-    "name": "Full Name",
-    "loginButton": "Sign In",
-    "registerButton": "Sign Up",
+    "confirmPassword": "Confirm password",
+    "name": "Full name",
+    "loginButton": "Sign in",
+    "registerButton": "Sign up",
     "noAccount": "Don't have an account?",
     "hasAccount": "Already have an account?",
-    "forgotPassword": "Forgot Password",
-    "profileCreationError": "An error occurred while creating your profile.",
-    "unknownError": "An unknown error occurred.",
+    "forgotPassword": "Forgot password?",
     "invalidCredentials": "Invalid email or password.",
-    "unauthorized": "Unauthorized action.",
-    "profileUpdateError": "Failed to update profile.",
-    "passwordUpdateError": "Failed to update password.",
     "loginSubtitle": "Sign in to your demircucu.com account",
     "registerSubtitle": "Create an account to comment on and like posts",
     "passwordRequirements": "At least {min} characters, with lower-case and upper-case letters and a digit.",
-    "checkEmailTitle": "Verify your e-mail",
+    "checkEmailTitle": "Verify your email",
     "checkEmailBody": "We sent you a verification link. Click it to activate your account.",
-    "checkEmailHint": "No e-mail? Check your spam folder or send it again.",
-    "resendConfirmation": "Resend verification e-mail",
+    "checkEmailHint": "No email? Check your spam folder or send it again.",
+    "resendConfirmation": "Resend verification email",
     "confirmationResent": "If the account is not verified yet, a new link has been sent.",
-    "confirmedTitle": "E-mail verified",
+    "confirmedTitle": "Email verified",
     "confirmedBody": "Your account is now active.",
     "continue": "Continue",
     "forgotTitle": "Forgot password",
-    "forgotBody": "Enter your e-mail address and we will send you a reset link.",
+    "forgotBody": "Enter your email address and we will send you a reset link.",
     "sendResetLink": "Send reset link",
     "resetEmailSent": "If an account exists for this address, a reset link has been sent.",
     "backToLogin": "Back to sign in",
@@ -241,7 +240,14 @@
     "savePassword": "Save password",
     "resetLinkExpired": "The reset link has expired or is invalid.",
     "requestNewLink": "Request a new link",
-    "linkInvalid": "The link is invalid or has expired. Please try again."
+    "linkInvalid": "The link is invalid or has expired. Please try again.",
+    "placeholders": {
+      "name": "e.g. Jane Doe",
+      "email": "you@example.com",
+      "password": "Enter your password",
+      "newPassword": "At least {min} characters",
+      "confirmPassword": "Re-enter the password"
+    }
   },
   "admin": {
     "dashboard": "Dashboard",
@@ -560,8 +566,8 @@
     "notFound": "Not found.",
     "conflict": "This value is already in use.",
     "rateLimited": "Too many attempts. Please try again later.",
-    "invalidCredentials": "Incorrect e-mail or password.",
-    "emailNotConfirmed": "Your e-mail address is not verified yet. Please check your inbox.",
+    "invalidCredentials": "Incorrect email or password.",
+    "emailNotConfirmed": "Your email address is not verified yet. Please check your inbox.",
     "weakPassword": "This password is too weak or appears in a list of leaked passwords.",
     "unsupportedType": "This file type is not supported.",
     "tooLarge": "The file exceeds the size limit.",
@@ -571,9 +577,9 @@
     "tagCycle": "A tag cannot be moved below one of its own children.",
     "banned": "Your account is suspended, so this action is not available.",
     "onboardingRequired": "Finish setting up your profile to continue.",
-    "emailNotVerified": "Confirm your e-mail address to do this.",
+    "emailNotVerified": "Confirm your email address to do this.",
     "samePassword": "The new password cannot be the same as the old one.",
-    "userAlreadyExists": "An account with this e-mail address already exists.",
+    "userAlreadyExists": "An account with this email address already exists.",
     "linkExpired": "The link has expired or is not valid. Please try again.",
     "identityInUse": "This account is linked to another user.",
     "lastIdentity": "You cannot remove your last sign-in method. Add another one first.",
@@ -608,7 +614,7 @@
   },
   "validation": {
     "required": "This field is required.",
-    "invalidEmail": "Enter a valid e-mail address.",
+    "invalidEmail": "Enter a valid email address.",
     "passwordTooShort": "Password must be at least {min} characters.",
     "passwordTooLong": "Password is too long.",
     "passwordTooWeak": "Password must contain lower-case and upper-case letters and a digit.",
@@ -922,12 +928,12 @@
     },
     "accounts": {
       "title": "Accounts, comments and the contact form",
-      "body": "If you create an account, your e-mail address and name, your comments and your likes are stored. The name, e-mail address and message you send through the contact form are stored so that you can be answered.",
+      "body": "If you create an account, your email address and name, your comments and your likes are stored. The name, email address and message you send through the contact form are stored so that you can be answered.",
       "items": []
     },
     "processors": {
       "title": "Service providers and international transfer",
-      "body": "Your data is processed and stored outside Türkiye. The site runs on the infrastructure of Vercel Inc., based in the United States; the database, sign-in and files are stored with Supabase in the Seoul region of South Korea. Account confirmation, password reset and notification e-mails are sent through Resend, Inc., based in the United States, from its Ireland (European Union) region; for these e-mails the recipient address and the content of the e-mail are passed to Resend. These providers process the data only to provide the service.",
+      "body": "Your data is processed and stored outside Türkiye. The site runs on the infrastructure of Vercel Inc., based in the United States; the database, sign-in and files are stored with Supabase in the Seoul region of South Korea. Account confirmation, password reset and notification emails are sent through Resend, Inc., based in the United States, from its Ireland (European Union) region; for these emails the recipient address and the content of the email are passed to Resend. These providers process the data only to provide the service.",
       "items": []
     },
     "rights": {
@@ -977,10 +983,10 @@
     "months": "{count, plural, one {# mo} other {# mos}}"
   },
   "emails": {
-    "footer": "This e-mail was sent automatically by demircucu.com.",
+    "footer": "This email was sent automatically by demircucu.com.",
     "notification": {
       "open": "Open in the admin panel",
-      "preferences": "You can turn these e-mails off in your notification preferences."
+      "preferences": "You can turn these emails off in your notification preferences."
     },
     "digest": {
       "subject": "Daily digest: {count} notifications",

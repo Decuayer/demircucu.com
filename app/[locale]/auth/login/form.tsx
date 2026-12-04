@@ -9,7 +9,7 @@ import { Link } from "@/i18n/navigation";
 import { signIn } from "@/app/actions/auth";
 import { safeNextPath } from "@/lib/auth/routes";
 import { useActionErrorMessage } from "@/lib/actions/use-action-error";
-import { FormAlert, IconField, SubmitButton } from "@/components/auth/form-parts";
+import { FormAlert, IconField, SubmitButton, useFieldErrors } from "@/components/auth/form-parts";
 
 export function LoginForm() {
   const t = useTranslations("auth");
@@ -20,14 +20,17 @@ export function LoginForm() {
     searchParams.get("error") === "callback" ? t("linkInvalid") : null,
   );
   const [pending, startTransition] = useTransition();
+  const fields = useFieldErrors();
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     setError(null);
+    fields.set({});
     startTransition(async () => {
       const res = await signIn({ email: form.get("email"), password: form.get("password") });
       if (res.error) {
+        fields.set(res.fieldErrors);
         setError(errorMessage(res.error));
         return;
       }
@@ -49,7 +52,8 @@ export function LoginForm() {
             type="email"
             autoComplete="email"
             required
-            placeholder="john@example.com"
+            placeholder={t("placeholders.email")}
+            error={fields.message("email")}
           />
           <IconField
             id="password"
@@ -58,7 +62,8 @@ export function LoginForm() {
             type="password"
             autoComplete="current-password"
             required
-            placeholder="••••••••"
+            placeholder={t("placeholders.password")}
+            error={fields.message("password")}
           />
           <div className="text-right">
             <Link

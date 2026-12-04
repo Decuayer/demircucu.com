@@ -1,7 +1,10 @@
 "use client";
 
 import type { LucideIcon } from "lucide-react";
-import type { InputHTMLAttributes } from "react";
+import { useState, type InputHTMLAttributes } from "react";
+import { useTranslations } from "next-intl";
+import type { FieldErrors } from "@/lib/actions/result";
+import { PASSWORD_MIN_LENGTH } from "@/lib/validation/auth";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
@@ -11,6 +14,7 @@ export function IconField({
   label,
   icon: Icon,
   error,
+  "aria-describedby": hint,
   ...input
 }: {
   id: string;
@@ -30,10 +34,10 @@ export function IconField({
         <Input
           id={id}
           name={id}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={error ? errorId : undefined}
           className="bg-accent/30 pl-10"
           {...input}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={[error ? errorId : null, hint].filter(Boolean).join(" ") || undefined}
         />
       </div>
       {error && (
@@ -71,4 +75,18 @@ export function SubmitButton({ pending, children }: { pending: boolean; children
       {pending ? "…" : children}
     </Button>
   );
+}
+
+/**
+ * Field errors returned by an action, translated (`validation.*`); unknown codes are dropped so a
+ * raw value never reaches the page. `set` takes the action's `fieldErrors`.
+ */
+export function useFieldErrors() {
+  const tv = useTranslations("validation");
+  const [errors, setErrors] = useState<FieldErrors>({});
+  const message = (name: string): string | undefined => {
+    const code = errors[name]?.[0];
+    return code && tv.has(code) ? tv(code, { min: PASSWORD_MIN_LENGTH }) : undefined;
+  };
+  return { message, set: (next: FieldErrors | undefined) => setErrors(next ?? {}) };
 }

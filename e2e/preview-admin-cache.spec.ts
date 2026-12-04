@@ -45,7 +45,7 @@ test("admin edit reaches the cached public pages within seconds (preview)", asyn
   await page.goto("/tr/auth/login?next=%2Ftr%2Fadmin");
   await page.locator("main").getByLabel("E-posta").fill(email!);
   await page.locator("main").getByLabel("Şifre").fill(password!);
-  await page.locator("main").getByRole("button", { name: "Giriş Yap" }).click();
+  await page.locator("main").getByRole("button", { name: "Giriş yap" }).click();
   await expect(page).toHaveURL(/\/tr\/admin$/, { timeout: 30_000 });
 
   await page.goto("/tr/admin/projects");

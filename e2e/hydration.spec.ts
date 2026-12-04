@@ -24,7 +24,7 @@ test("the contact form cannot be used before it is interactive, and never leaks 
   await holdScripts(context);
   await page.goto("/tr/contact", { waitUntil: "commit" });
   const main = page.locator("main");
-  const name = main.getByLabel("Ad Soyad");
+  const name = main.getByLabel("Ad soyad");
   const send = main.getByRole("button", { name: "Mesaj Gönder" });
   await expect(name).toBeVisible();
   await expect(name).toBeDisabled();
@@ -67,7 +67,7 @@ test("header controls wait until the page is interactive, without fading", async
   const header = page.locator("header");
   const controls = [
     header.getByRole("button", { name: "Tema" }),
-    header.getByRole("button", { name: "Switch to English" }),
+    header.getByRole("radio", { name: "English" }),
     header.getByRole("button", { name: "Menüyü aç" }),
   ];
   for (const control of controls) {

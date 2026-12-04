@@ -27,7 +27,7 @@ for (const [name, viewport] of [
     await openAdmin(page);
     await expect(banner(page).getByRole("navigation", { name: "Ana gezinme" })).toHaveCount(0);
     await expect(banner(page).getByRole("button", { name: "Menüyü aç" })).toHaveCount(0);
-    await expect(banner(page).getByRole("button", { name: "Switch to English" })).toBeVisible();
+    await expect(banner(page).getByRole("radio", { name: "English" })).toBeVisible();
     const back = banner(page).getByTestId("back-to-site");
     await expect(back).toHaveText("Siteye dön");
 

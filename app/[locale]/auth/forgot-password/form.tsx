@@ -7,7 +7,7 @@ import { Mail } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { requestPasswordReset } from "@/app/actions/auth";
 import { useActionErrorMessage } from "@/lib/actions/use-action-error";
-import { FormAlert, IconField, SubmitButton } from "@/components/auth/form-parts";
+import { FormAlert, IconField, SubmitButton, useFieldErrors } from "@/components/auth/form-parts";
 
 export function ForgotPasswordForm() {
   const t = useTranslations("auth");
@@ -15,13 +15,16 @@ export function ForgotPasswordForm() {
   const errorMessage = useActionErrorMessage();
   const [message, setMessage] = useState<{ tone: "error" | "success"; text: string } | null>(null);
   const [pending, startTransition] = useTransition();
+  const fields = useFieldErrors();
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
+    fields.set({});
     startTransition(async () => {
       const res = await requestPasswordReset({ email: form.get("email") }, locale);
       // Same message whether or not the address has an account.
+      fields.set(res.error ? res.fieldErrors : {});
       setMessage(
         res.error
           ? { tone: "error", text: errorMessage(res.error) }
@@ -41,6 +44,8 @@ export function ForgotPasswordForm() {
             icon={Mail}
             type="email"
             autoComplete="email"
+            placeholder={t("placeholders.email")}
+            error={fields.message("email")}
             required
           />
           <SubmitButton pending={pending}>{t("sendResetLink")}</SubmitButton>

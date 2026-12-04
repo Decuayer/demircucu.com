@@ -33,13 +33,17 @@
     "save": "Kaydet",
     "name": "Ad Soyad",
     "email": "E-posta",
-    "switchLanguage": "Switch to English",
     "privacy": "Gizlilik",
     "openMenu": "Menüyü aç",
     "mainNav": "Ana gezinme",
     "skipToContent": "İçeriğe geç",
     "footerDescription": "Yazılım, projeler ve teknoloji üzerine yazılar.",
-    "backToSite": "Siteye dön"
+    "backToSite": "Siteye dön",
+    "language": "Dil",
+    "languages": {
+      "tr": "Türkçe",
+      "en": "English"
+    }
   },
   "home": {
     "heroSub": "Full-Stack Geliştirici & Yazılım Mühendisi",
@@ -202,23 +206,18 @@
     "sending": "Gönderiliyor..."
   },
   "auth": {
-    "loginTitle": "Giriş Yap",
-    "registerTitle": "Kayıt Ol",
+    "loginTitle": "Giriş yap",
+    "registerTitle": "Kayıt ol",
     "email": "E-posta",
     "password": "Şifre",
-    "confirmPassword": "Şifre Tekrar",
-    "name": "Ad Soyad",
-    "loginButton": "Giriş Yap",
-    "registerButton": "Kayıt Ol",
+    "confirmPassword": "Şifre (tekrar)",
+    "name": "Ad soyad",
+    "loginButton": "Giriş yap",
+    "registerButton": "Kayıt ol",
     "noAccount": "Hesabınız yok mu?",
     "hasAccount": "Zaten hesabınız var mı?",
-    "forgotPassword": "Şifremi Unuttum",
-    "profileCreationError": "Profil oluşturulurken bir hata oluştu.",
-    "unknownError": "Bilinmeyen bir hata oluştu.",
+    "forgotPassword": "Şifremi unuttum",
     "invalidCredentials": "E-posta veya şifre hatalı.",
-    "unauthorized": "Yetkisiz işlem.",
-    "profileUpdateError": "Profil güncellenemedi.",
-    "passwordUpdateError": "Şifre güncellenemedi.",
     "loginSubtitle": "demircucu.com hesabınıza giriş yapın",
     "registerSubtitle": "Yorum yapmak ve yazıları beğenmek için hesap oluşturun",
     "passwordRequirements": "En az {min} karakter; küçük harf, büyük harf ve rakam içermeli.",
@@ -241,7 +240,14 @@
     "savePassword": "Şifreyi kaydet",
     "resetLinkExpired": "Sıfırlama bağlantısının süresi dolmuş veya geçersiz.",
     "requestNewLink": "Yeni bağlantı iste",
-    "linkInvalid": "Bağlantı geçersiz veya süresi dolmuş. Lütfen tekrar deneyin."
+    "linkInvalid": "Bağlantı geçersiz veya süresi dolmuş. Lütfen tekrar deneyin.",
+    "placeholders": {
+      "name": "Ör. Ayşe Yılmaz",
+      "email": "ornek@eposta.com",
+      "password": "Şifrenizi girin",
+      "newPassword": "En az {min} karakter",
+      "confirmPassword": "Şifreyi tekrar girin"
+    }
   },
   "admin": {
     "dashboard": "Genel bakış",
