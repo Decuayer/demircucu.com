@@ -2,7 +2,9 @@
 
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { requireAdmin } from "@/lib/auth/guards";
+import { requirePermission } from "@/lib/auth/guards";
+import { actorOf, withAudit } from "@/lib/audit/record";
+import { fieldChanges } from "@/lib/audit/redact";
 import { invalidate } from "@/lib/cache/tags";
 import { fail, ok, toActionFailure, type ActionResult } from "@/lib/actions/result";
 import { siteSettingsSchema, type SiteSettingsInput } from "@/lib/validation/content";
@@ -12,7 +14,7 @@ import { syncMediaUsage } from "@/lib/media/usage";
 /** Admin only. Unknown keys are rejected (`.strict()`), so no other column can be written. */
 export async function updateSiteSettings(input: SiteSettingsInput): Promise<ActionResult> {
   try {
-    await requireAdmin();
+    const actor = await requirePermission("settings.manage");
     const { skills, hobbies, ...fields } = siteSettingsSchema.parse(input);
     const cvPaths = [fields.cvPathTr, fields.cvPathEn].filter((path): path is string => !!path);
     if (cvPaths.length > 0) {
@@ -26,7 +28,14 @@ export async function updateSiteSettings(input: SiteSettingsInput): Promise<Acti
       ...(skills ? { skills: skills as Prisma.InputJsonValue } : {}),
       ...(hobbies ? { hobbies: hobbies as Prisma.InputJsonValue } : {}),
     };
-    await prisma.$transaction(async (tx) => {
+    await withAudit(actorOf(actor), async (tx, audit) => {
+      const before = await tx.siteSettings.findUnique({ where: { id: "main" } });
+      audit({
+        action: "settings.site_updated",
+        targetType: "site_settings",
+        targetId: "main",
+        changes: fieldChanges(before, data, Object.keys(data)),
+      });
       const saved = await tx.siteSettings.upsert({
         where: { id: "main" },
         update: data,

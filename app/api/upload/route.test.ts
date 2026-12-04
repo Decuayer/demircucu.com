@@ -1,6 +1,12 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { adminGuardModule, jsonPost, viewer } from "@/tests/helpers/route-admin";
+import {
+  adminGuardModule,
+  auditEntries,
+  auditModule,
+  jsonPost,
+  viewer,
+} from "@/tests/helpers/route-admin";
 
 /**
  * Step 2 of an upload: the object put into `incoming/` is checked from its bytes and added to the
@@ -8,6 +14,7 @@ import { adminGuardModule, jsonPost, viewer } from "@/tests/helpers/route-admin"
  */
 
 vi.mock("@/lib/auth/guards", () => adminGuardModule);
+vi.mock("@/lib/audit/record", () => auditModule);
 vi.mock("@/lib/prisma", () => ({ prisma: {} }));
 const downloadObject = vi.fn();
 const deleteFileFromStorage = vi.fn();
@@ -27,6 +34,7 @@ const body = (extra: object = {}) => ({ path: INCOMING, name: "photo.png", ...ex
 
 beforeEach(() => {
   viewer.role = "admin";
+  auditEntries.length = 0;
   downloadObject.mockReset().mockResolvedValue({ ok: true, bytes: new Uint8Array([1, 2, 3]) });
   deleteFileFromStorage.mockReset().mockResolvedValue({ success: true });
   ingestUpload.mockReset().mockResolvedValue({
@@ -91,5 +99,34 @@ describe("POST /api/upload", () => {
     expect(failed.status).toBe(500);
     expect(await failed.json()).toEqual({ error: "serverError" });
     expect(deleteFileFromStorage).toHaveBeenCalledTimes(3);
+  });
+
+  it("records one audit entry for a new file and none for a reused one", async () => {
+    ingestUpload.mockResolvedValueOnce({
+      ok: true,
+      reused: false,
+      file: { id: "m9", path: "general/new.webp", type: "image/webp", size: 10 },
+    });
+    expect((await POST(jsonPost(URL_, body()))).status).toBe(200);
+    expect(auditEntries).toEqual([
+      expect.objectContaining({
+        action: "media.uploaded",
+        targetType: "media_file",
+        targetId: "m9",
+      }),
+    ]);
+
+    auditEntries.length = 0;
+    ingestUpload.mockResolvedValueOnce({ ok: true, reused: true, file: { id: "m9", path: "x" } });
+    expect((await POST(jsonPost(URL_, body()))).status).toBe(200);
+    expect(auditEntries).toEqual([]);
+  });
+
+  it("refuses a banned admin with 403 and the banned code", async () => {
+    viewer.role = "banned";
+    const response = await POST(jsonPost(URL_, body()));
+    expect(response.status).toBe(403);
+    expect(await response.json()).toEqual({ error: "banned" });
+    expect(downloadObject).not.toHaveBeenCalled();
   });
 });

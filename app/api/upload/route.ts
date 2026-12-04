@@ -1,6 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
-import { requireAdmin } from "@/lib/auth/guards";
-import { AuthorizationError } from "@/lib/auth/errors";
+import { authorizeRoute } from "@/lib/auth/route";
+import { actorOf, withAudit } from "@/lib/audit/record";
 import { isSameOrigin } from "@/lib/http/same-origin";
 import { prisma } from "@/lib/prisma";
 import { ingestUpload } from "@/lib/media/ingest";
@@ -36,14 +36,8 @@ function error(code: UploadErrorCode, status: number) {
 export async function POST(request: NextRequest) {
   if (!isSameOrigin(request.headers)) return error("forbidden", 403);
 
-  try {
-    await requireAdmin();
-  } catch (failure) {
-    if (failure instanceof AuthorizationError) {
-      return error(failure.code, failure.code === "unauthenticated" ? 401 : 403);
-    }
-    throw failure;
-  }
+  const authorization = await authorizeRoute("media.manage");
+  if (!authorization.ok) return authorization.response;
 
   const parsed = completeRequestSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return error("invalidInput", 400);
@@ -67,6 +61,18 @@ export async function POST(request: NextRequest) {
     if (!result.ok) {
       const reason = result.reason === "invalidImage" ? "unsupportedType" : result.reason;
       return error(reason, reason === "tooLarge" ? 413 : 415);
+    }
+    // Image processing can take seconds, longer than a database transaction should stay open, so
+    // the record is written right after the single-row insert instead of inside it.
+    if (!result.reused) {
+      await withAudit(actorOf(authorization.profile), async (_tx, audit) => {
+        audit({
+          action: "media.uploaded",
+          targetType: "media_file",
+          targetId: result.file.id,
+          metadata: { path: result.file.path, type: result.file.type, size: result.file.size },
+        });
+      });
     }
     return NextResponse.json({ success: true, path: result.file.path, file: result.file });
   } catch (failure) {
