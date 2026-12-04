@@ -587,7 +587,18 @@
     "storageQuotaExceeded": "Your storage is full. Delete images you no longer use to make room.",
     "dailyLimitReached": "You reached today's limit. You can try again tomorrow.",
     "blockedUrl": "Images cannot be taken from this address. Use a public https address.",
-    "fetchFailed": "The image could not be downloaded from this address."
+    "fetchFailed": "The image could not be downloaded from this address.",
+    "notEditable": "This post cannot be edited in its current state.",
+    "invalidTransition": "This action is not possible in the post's current state.",
+    "incomplete": "Fill in the title, excerpt and text before submitting.",
+    "missingAltText": "Add a description (alternative text) to every image before submitting.",
+    "tooManyImages": "The post has more images than allowed.",
+    "imageNotOwned": "You can only use images you uploaded yourself.",
+    "unknownTag": "You can only choose from the existing tags.",
+    "contentTooLong": "The text is longer than allowed.",
+    "pendingLimit": "You reached the limit of posts and edits waiting for review. You can submit again when one is decided.",
+    "autosaveTooSoon": "Autosave will try again in a few seconds.",
+    "reasonRequired": "Write a note for this decision."
   },
   "validation": {
     "required": "This field is required.",

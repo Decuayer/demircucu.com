@@ -587,7 +587,18 @@
     "storageQuotaExceeded": "Depolama alanınız doldu. Kullanmadığınız görselleri silerek yer açın.",
     "dailyLimitReached": "Bugünkü sınıra ulaştınız. Yarın yeniden deneyebilirsiniz.",
     "blockedUrl": "Bu adresten görsel alınamıyor. Herkese açık bir https adresi kullanın.",
-    "fetchFailed": "Görsel bu adresten indirilemedi."
+    "fetchFailed": "Görsel bu adresten indirilemedi.",
+    "notEditable": "Bu yazı şu anki durumunda düzenlenemez.",
+    "invalidTransition": "Bu işlem yazının şu anki durumunda yapılamaz.",
+    "incomplete": "Göndermeden önce başlığı, özeti ve metni doldurun.",
+    "missingAltText": "Göndermeden önce her görsele bir açıklama (alternatif metin) ekleyin.",
+    "tooManyImages": "Bir yazıda izin verilenden fazla görsel var.",
+    "imageNotOwned": "Yalnızca kendi yüklediğiniz görselleri kullanabilirsiniz.",
+    "unknownTag": "Yalnızca mevcut etiketlerden seçebilirsiniz.",
+    "contentTooLong": "Metin izin verilen uzunluğu aşıyor.",
+    "pendingLimit": "İncelemeyi bekleyen yazı ve düzenleme sınırına ulaştınız. Biri sonuçlanınca yeniden gönderebilirsiniz.",
+    "autosaveTooSoon": "Otomatik kaydetme birkaç saniye sonra yeniden denenecek.",
+    "reasonRequired": "Bu karar için bir not yazın."
   },
   "validation": {
     "required": "Bu alan zorunludur.",

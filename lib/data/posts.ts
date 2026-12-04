@@ -2,7 +2,7 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { CacheTags } from "@/lib/cache/tags";
-import { sanitizeHtml } from "@/lib/sanitize/html";
+import { sanitizeHtml, sanitizeUserHtml } from "@/lib/sanitize/html";
 import { optimizeImagesIn } from "@/lib/data/html-images";
 import { presentPost, publicPostQuery } from "@/lib/data/present";
 import { adjacentPosts } from "@/lib/blog/adjacent";
@@ -29,13 +29,15 @@ export async function getPublishedPostBySlug(slug: string) {
     where: { slug, ...PUBLISHED_POST },
   });
   const post = row && presentPost(row);
-  // Rendered with dangerouslySetInnerHTML: sanitize again on read (rows may predate S4).
+  // Rendered with dangerouslySetInnerHTML: sanitize again on read (rows may predate S4). Users'
+  // posts keep their nofollow / ugc links.
   if (!post) return null;
+  const sanitize = post.kind === "COMMUNITY" ? sanitizeUserHtml : sanitizeHtml;
   return {
     ...post,
     ...(await optimizeImagesIn({
-      contentTr: sanitizeHtml(post.contentTr),
-      contentEn: sanitizeHtml(post.contentEn),
+      contentTr: sanitize(post.contentTr),
+      contentEn: sanitize(post.contentEn),
     })),
   };
 }
