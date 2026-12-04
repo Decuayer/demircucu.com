@@ -2,6 +2,7 @@ import "server-only";
 import type { AnalyticsEntityType } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import type { TrackedRoute } from "./paths";
+import { PUBLISHED_POST } from "@/lib/blog/visibility";
 
 export interface ResolvedEntity {
   entityType: AnalyticsEntityType;
@@ -35,7 +36,7 @@ export async function resolveEntity(route: TrackedRoute): Promise<ResolvedEntity
     }
     case "blog": {
       const row = await prisma.blogPost.findFirst({
-        where: { slug: route.slug, published: true },
+        where: { slug: route.slug, ...PUBLISHED_POST },
         select: { id: true },
       });
       return row ? { entityType: "BLOG", entityId: row.id } : null;

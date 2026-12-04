@@ -1,6 +1,6 @@
 "use server";
 
-import type { Prisma } from "@prisma/client";
+import type { BlogPostStatus, Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth/guards";
 import { invalidate } from "@/lib/cache/tags";
@@ -184,14 +184,22 @@ export async function deleteExperience(idInput: string): Promise<ActionResult> {
 
 // --- BLOG POSTS -----------------------------------------------------------------------------
 
+/** The admin form's published switch, for the owner's own posts (no review workflow). */
+const ownerPostStatus = (published: boolean): BlogPostStatus => (published ? "PUBLISHED" : "DRAFT");
+
 export async function createBlogPost(input: BlogPostInput): Promise<ActionResult<{ id: string }>> {
   try {
     const admin = await requireAdmin();
-    const { tagIds, hiddenTagIds, filesList, ...data } = blogPostSchema.parse(input);
+    const { tagIds, hiddenTagIds, filesList, published, ...data } = blogPostSchema.parse(input);
     const files: Attachment[] | undefined = filesList;
     const post = await prisma.$transaction(async (tx) => {
       const created = await tx.blogPost.create({
-        data: { ...data, files: filesJson(files), authorId: admin.id },
+        data: {
+          ...data,
+          status: ownerPostStatus(published),
+          files: filesJson(files),
+          authorId: admin.id,
+        },
         select: { id: true, slug: true },
       });
       await applyContentTags(tx, "blogPost", created.id, { tagIds, hiddenTagIds });
@@ -212,7 +220,7 @@ export async function updateBlogPost(idInput: string, input: BlogPostInput): Pro
   try {
     await requireAdmin();
     const id = idSchema.parse(idInput);
-    const { tagIds, hiddenTagIds, filesList, ...data } = blogPostSchema.parse(input);
+    const { tagIds, hiddenTagIds, filesList, published, ...data } = blogPostSchema.parse(input);
     const files: Attachment[] | undefined = filesList;
     const { previous, post } = await prisma.$transaction(async (tx) => {
       const previous = await tx.blogPost.findUniqueOrThrow({
@@ -221,7 +229,7 @@ export async function updateBlogPost(idInput: string, input: BlogPostInput): Pro
       });
       const post = await tx.blogPost.update({
         where: { id },
-        data: { ...data, files: filesJson(files) },
+        data: { ...data, status: ownerPostStatus(published), files: filesJson(files) },
         select: { slug: true },
       });
       await applyContentTags(tx, "blogPost", id, { tagIds, hiddenTagIds });

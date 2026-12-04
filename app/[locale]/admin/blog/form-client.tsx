@@ -20,6 +20,7 @@ import { toAttachments, type Attachment } from "@/lib/media/attachments";
 import { ImageUpload } from "@/components/ui/image-upload";
 import { createBlogPost, updateBlogPost } from "@/app/actions/admin";
 import { useTranslations } from "next-intl";
+import { isPublishedStatus } from "@/lib/blog/visibility";
 import {
   UnsavedBadge,
   useFormBaseline,
@@ -53,7 +54,9 @@ export default function BlogFormClient({
   const [excerptEn, setExcerptEn] = useState(initialData?.excerptEn || "");
   const [contentTr, setContentTr] = useState(initialData?.contentTr || "");
   const [contentEn, setContentEn] = useState(initialData?.contentEn || "");
-  const [published, setPublished] = useState(initialData?.published ?? true);
+  const [published, setPublished] = useState(
+    initialData ? isPublishedStatus(initialData.status) : true,
+  );
   const [featured, setFeatured] = useState(initialData?.featured ?? false);
 
   const [tagOptions, setTagOptions] = useState(initialTagOptions);

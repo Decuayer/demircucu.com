@@ -18,6 +18,7 @@ import {
   type SeriesPoint,
 } from "./report";
 import { loadRows, type EntityScope } from "./rows";
+import { PUBLISHED_POST } from "@/lib/blog/visibility";
 
 /** Cache tag of dashboard reads; short-lived anyway (see `cachedRows`). */
 export const ANALYTICS_CACHE_TAG = "analytics";
@@ -102,7 +103,7 @@ async function labelEntities(
     }),
     prisma.blogPost.findMany({
       where: { id: { in: ids("BLOG") } },
-      select: { id: true, titleTr: true, titleEn: true },
+      select: { id: true, titleTr: true, titleEn: true, slug: true },
     }),
     prisma.experience.findMany({
       where: { id: { in: ids("EXPERIENCE") } },
@@ -119,7 +120,7 @@ async function labelEntities(
     labels.set(`PROJECT:${p.id}`, (tr ? p.titleTr || p.titleEn : p.titleEn || p.titleTr) || p.slug);
   }
   for (const p of posts)
-    labels.set(`BLOG:${p.id}`, tr ? p.titleTr || p.titleEn : p.titleEn || p.titleTr);
+    labels.set(`BLOG:${p.id}`, (tr ? p.titleTr || p.titleEn : p.titleEn || p.titleTr) || p.slug);
   for (const e of experiences) {
     labels.set(`EXPERIENCE:${e.id}`, `${e.company} · ${tr ? e.positionTr : e.positionEn}`);
   }
@@ -291,7 +292,7 @@ export async function getDashboard(
   ] = await Promise.all([
     trafficOverview(range, locale, 5),
     prisma.project.count({ where: { published: true } }),
-    prisma.blogPost.count({ where: { published: true } }),
+    prisma.blogPost.count({ where: PUBLISHED_POST }),
     prisma.experience.count({ where: { published: true } }),
     prisma.tag.count({ where: { isSkill: true, hidden: false } }),
     prisma.comment.count(),
@@ -333,7 +334,7 @@ export async function getDashboard(
         hidden: comment.hidden,
         createdAt: comment.createdAt,
         author: comment.author.name || comment.author.email.split("@")[0]!,
-        postTitle: (tr ? comment.post.titleTr : comment.post.titleEn) || comment.post.titleTr,
+        postTitle: (tr ? comment.post.titleTr : comment.post.titleEn) || comment.post.titleTr || "",
       })),
       syncRuns: runs,
     },
@@ -425,7 +426,7 @@ async function entityMeta(
       });
       return row
         ? {
-            label: (tr ? row.titleTr : row.titleEn) || row.titleTr,
+            label: (tr ? row.titleTr : row.titleEn) || row.titleTr || row.titleEn || row.slug,
             publicPath: `/blog/${row.slug}`,
             tagIds: tagIds(row.tags),
           }

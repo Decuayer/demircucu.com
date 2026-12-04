@@ -15,6 +15,7 @@ import { toast } from "sonner";
 import { Link } from "@/i18n/navigation";
 import { deleteBlogPost } from "@/app/actions/admin";
 import { type BlogPost } from "@prisma/client";
+import { isPublishedStatus } from "@/lib/blog/visibility";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -86,8 +87,11 @@ export default function AdminBlogClient({ initialPosts }: AdminBlogClientProps) 
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Badge variant={post.published ? "default" : "secondary"} className="text-xs">
-                    {post.published ? t("published") : t("unpublished")}
+                  <Badge
+                    variant={isPublishedStatus(post.status) ? "default" : "secondary"}
+                    className="text-xs"
+                  >
+                    {isPublishedStatus(post.status) ? t("published") : t("unpublished")}
                   </Badge>
                   <Link
                     href={`/admin/blog/${post.id}/edit`}

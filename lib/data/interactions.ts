@@ -2,6 +2,7 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { CacheTags } from "@/lib/cache/tags";
+import { PUBLISHED_POST } from "@/lib/blog/visibility";
 
 /** Public comments and like count of a post. Shared by every visitor, so cached. */
 export async function getPostEngagement(postId: string) {
@@ -36,7 +37,7 @@ export async function hasUserLikedPost(postId: string, userId: string): Promise<
 /** Published post id for a slug-less lookup by id (used by interaction actions). */
 export async function findPublishedPost(postId: string) {
   return prisma.blogPost.findFirst({
-    where: { id: postId, published: true },
+    where: { id: postId, ...PUBLISHED_POST },
     select: { id: true, slug: true },
   });
 }
