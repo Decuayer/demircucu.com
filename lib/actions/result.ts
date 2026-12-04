@@ -10,6 +10,9 @@ import { TagCycleError, TagInUseError } from "@/lib/tags/errors";
 export const ACTION_ERROR_CODES = [
   "unauthenticated",
   "forbidden",
+  "banned",
+  "onboardingRequired",
+  "emailNotVerified",
   "invalidInput",
   "notFound",
   "conflict",

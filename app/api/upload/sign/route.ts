@@ -1,6 +1,5 @@
 import { after, type NextRequest, NextResponse } from "next/server";
-import { requireAdmin } from "@/lib/auth/guards";
-import { AuthorizationError } from "@/lib/auth/errors";
+import { authorizeRoute } from "@/lib/auth/route";
 import { isSameOrigin } from "@/lib/http/same-origin";
 import { signRequestSchema, UPLOAD_TYPES } from "@/lib/upload/policy";
 import { createIncomingUpload, purgeStaleIncoming } from "@/lib/supabase/storage";
@@ -16,17 +15,8 @@ export async function POST(request: NextRequest) {
   if (!isSameOrigin(request.headers)) {
     return NextResponse.json({ error: "forbidden" }, { status: 403 });
   }
-  try {
-    await requireAdmin();
-  } catch (failure) {
-    if (failure instanceof AuthorizationError) {
-      return NextResponse.json(
-        { error: failure.code },
-        { status: failure.code === "unauthenticated" ? 401 : 403 },
-      );
-    }
-    throw failure;
-  }
+  const authorization = await authorizeRoute("media.manage");
+  if (!authorization.ok) return authorization.response;
 
   const parsed = signRequestSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "invalidInput" }, { status: 400 });

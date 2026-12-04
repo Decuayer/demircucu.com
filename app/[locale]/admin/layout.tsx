@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { requireAdminPage } from "@/lib/auth/guards";
+import { requirePermissionPage } from "@/lib/auth/guards";
 import { PageSpinner } from "@/components/layout/page-spinner";
 import { PRIVATE_PAGE_METADATA } from "@/lib/seo/metadata";
 import AdminClientLayout from "./client-layout";
@@ -8,13 +8,13 @@ export const metadata = PRIVATE_PAGE_METADATA;
 
 async function AdminGate({ children, params }: LayoutProps<"/[locale]/admin">) {
   const { locale } = await params;
-  await requireAdminPage(locale);
+  await requirePermissionPage(locale, "admin.access");
   return <AdminClientLayout>{children}</AdminClientLayout>;
 }
 
 /**
- * Admin pages always render per request. The gate redirects visitors without the ADMIN role;
- * every admin read (lib/data/admin.ts) and action checks the role again on its own.
+ * Admin pages always render per request. The gate redirects visitors without `admin.access`;
+ * every admin read (lib/data/admin.ts) and action checks its own permission again.
  */
 export default function AdminLayout(props: LayoutProps<"/[locale]/admin">) {
   return (

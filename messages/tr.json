@@ -568,7 +568,10 @@
     "mediaInUse": "Bu dosya içeriklerde kullanılıyor; önce kullanıldığı yerlerden kaldırın.",
     "serverError": "Bir hata oluştu. Lütfen tekrar deneyin.",
     "tagInUse": "Etiket kullanımda veya alt etiketi var; birleştirin ya da gizleyin.",
-    "tagCycle": "Bir etiket kendi alt etiketinin altına taşınamaz."
+    "tagCycle": "Bir etiket kendi alt etiketinin altına taşınamaz.",
+    "banned": "Hesabınız askıya alındığı için bu işlem yapılamıyor.",
+    "onboardingRequired": "Devam etmek için profil kurulumunu tamamlayın.",
+    "emailNotVerified": "Bu işlem için e-posta adresinizi doğrulamanız gerekiyor."
   },
   "validation": {
     "required": "Bu alan zorunludur.",
