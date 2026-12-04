@@ -35,10 +35,29 @@ vi.mock("next/headers", () => ({
   cookies: vi.fn(async () => ({ getAll: () => [], set: vi.fn() })),
 }));
 
+/** Supabase admin API used by account services (`app_metadata` updates); calls are recorded. */
+export const supabaseAdmin = {
+  updates: [] as { id: string; attributes: Record<string, unknown> }[],
+  failNext: false,
+  auth: {
+    admin: {
+      updateUserById: vi.fn(async (id: string, attributes: Record<string, unknown>) => {
+        if (supabaseAdmin.failNext) {
+          supabaseAdmin.failNext = false;
+          return { data: { user: null }, error: { code: "unexpected_failure", status: 500 } };
+        }
+        supabaseAdmin.updates.push({ id, attributes });
+        return { data: { user: { id } }, error: null };
+      }),
+    },
+  },
+};
+
 vi.mock("@/lib/supabase/storage", () => ({
   BUCKET_NAME: "media",
   deleteFileFromStorage: vi.fn(async () => ({ success: true })),
   uploadFileToStorage: vi.fn(),
+  getSupabaseAdmin: () => supabaseAdmin,
 }));
 
 vi.mock("@/i18n/navigation", () => ({
