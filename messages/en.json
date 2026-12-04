@@ -556,7 +556,11 @@
     "slugLabel": "URL slug",
     "messageDeleted": "Message deleted.",
     "experienceDeleted": "Experience deleted.",
-    "requiredBothLanguages": "Please fill in the required fields (TR and EN)."
+    "requiredBothLanguages": "Please fill in the required fields (TR and EN).",
+    "review": "Review queue",
+    "users": "Users",
+    "notifications": "Notifications",
+    "audit": "Audit log"
   },
   "common": {
     "loading": "Loading...",
@@ -1384,5 +1388,367 @@
         }
       }
     }
+  },
+  "adminLists": {
+    "search": "Search",
+    "searchPlaceholder": "Text to search for",
+    "apply": "Apply",
+    "pagination": "Pages",
+    "summary": "{total} records · page {page} of {pages}",
+    "previous": "Previous",
+    "next": "Next",
+    "bulkDone": "{count} records updated.",
+    "bulkLabel": "Bulk actions",
+    "selected": "{count} selected",
+    "confirmBulk": "This cannot be undone for the {count} selected records.",
+    "cancel": "Cancel"
+  },
+  "adminUsers": {
+    "title": "Users",
+    "description": "Accounts, roles, bans and usernames.",
+    "searchLabel": "Search users",
+    "role": "Role",
+    "all": "All",
+    "roles": {
+      "USER": "Member",
+      "MODERATOR": "Moderator",
+      "ADMIN": "Administrator"
+    },
+    "status": "Status",
+    "statuses": {
+      "active": "Active",
+      "banned": "Banned",
+      "unverified": "Email not verified",
+      "onboardingIncomplete": "Onboarding incomplete"
+    },
+    "provider": "Sign-in method",
+    "providers": {
+      "label": "Sign-in methods",
+      "email": "Email",
+      "google": "Google",
+      "linkedin_oidc": "LinkedIn",
+      "apple": "Apple"
+    },
+    "from": "Joined from",
+    "to": "Joined until",
+    "sort": "Sort by",
+    "sorts": {
+      "createdAt": "Join date",
+      "lastSignInAt": "Last sign-in",
+      "name": "Name",
+      "username": "Username"
+    },
+    "direction": "Order",
+    "desc": "Descending",
+    "asc": "Ascending",
+    "empty": "No matching users.",
+    "user": "User",
+    "joined": "Joined",
+    "lastSignIn": "Last sign-in",
+    "back": "Back to users",
+    "overview": "Overview",
+    "username": "Username",
+    "emailVerified": "Email verified",
+    "onboarding": "Onboarding",
+    "bannedUntil": "Until {date}",
+    "permanent": "Permanent",
+    "editProfile": "Edit profile",
+    "ban": "Ban",
+    "unban": "Lift the ban",
+    "quota": "Quota",
+    "quotaLine": "Today {images}/{imageLimit} images · storage {stored} / {storageLimit} MB",
+    "posts": "Posts",
+    "noPosts": "No posts.",
+    "comments": "Comments",
+    "noComments": "No comments.",
+    "hidden": "hidden",
+    "history": "History (audit)",
+    "delete": "Delete account",
+    "saved": "Profile saved.",
+    "name": "Full name",
+    "usernameHint": "Admins can skip the cooldown.",
+    "bio": "About",
+    "displayName": "Public name",
+    "displayNames": {
+      "FULL_NAME": "Full name",
+      "USERNAME": "Username"
+    },
+    "save": "Save",
+    "avatarRemoved": "Profile photo removed.",
+    "removeAvatar": "Remove photo",
+    "unbanned": "Ban lifted.",
+    "bannedDone": "User banned.",
+    "until": "Until",
+    "reason": "Reason (required)",
+    "roleChanged": "Role changed.",
+    "changeRole": "Change role",
+    "deletePosts": "Published posts",
+    "deleteModes": {
+      "anonymize": "Keep them without an author",
+      "remove": "Delete them"
+    },
+    "deleteTitle": "Delete {name}?",
+    "deleteBody": "The account, comments and likes are deleted permanently.",
+    "cancel": "Cancel",
+    "deleted": "Account deleted."
+  },
+  "adminReview": {
+    "title": "Review queue",
+    "description": "Community posts and revisions waiting for a decision.",
+    "filters": "Queue filters",
+    "kind": "Kind",
+    "kinds": {
+      "all": "All",
+      "posts": "New posts",
+      "revisions": "Revisions"
+    },
+    "language": "Language",
+    "order": "Order",
+    "oldest": "Oldest first",
+    "newest": "Newest first",
+    "empty": "Nothing waiting for review.",
+    "untitled": "Untitled",
+    "deletedAuthor": "Deleted user",
+    "revision": "Revision {number}",
+    "newPost": "New post",
+    "back": "Back to the queue",
+    "viewLive": "View live",
+    "editFull": "Edit in the full editor",
+    "tags": "Tags",
+    "lastNote": "Last note",
+    "decision": "Decision",
+    "changes": "Changes",
+    "diffLegend": "Removed words are struck through, added words underlined.",
+    "fields": {
+      "title": "Title",
+      "excerpt": "Summary",
+      "content": "Content (text)"
+    },
+    "coverChanged": "The cover image changed.",
+    "revisionPreview": "Preview of the revision",
+    "content": "Content",
+    "note": "Note to the author",
+    "noteHint": "Required to request changes, reject or unpublish; sent to the author by email.",
+    "decisions": {
+      "approve": "Approve",
+      "requestChanges": "Request changes",
+      "reject": "Reject",
+      "archive": "Unpublish",
+      "republish": "Republish"
+    },
+    "done": {
+      "approve": "Approved.",
+      "requestChanges": "Changes requested.",
+      "reject": "Rejected.",
+      "archive": "Unpublished.",
+      "republish": "Republished."
+    },
+    "delete": "Delete",
+    "deleteTitle": "Delete the post?",
+    "deleteBody": "“{title}” is deleted permanently.",
+    "cancel": "Cancel",
+    "deleted": "Post deleted."
+  },
+  "adminModeration": {
+    "selectAll": "Select all",
+    "hide": "Hide",
+    "show": "Show",
+    "delete": "Delete",
+    "noComments": "No matching comments.",
+    "select": "Select {name}",
+    "hidden": "Hidden",
+    "commentsTitle": "Comments",
+    "commentsSearch": "Search comments",
+    "visibility": "Visibility",
+    "all": "All",
+    "visible": "Visible",
+    "order": "Order",
+    "newest": "Newest first",
+    "oldest": "Oldest first",
+    "markRead": "Mark read",
+    "markUnread": "Mark unread",
+    "archive": "Archive",
+    "unarchive": "Unarchive",
+    "noMessages": "No matching messages.",
+    "noSubject": "(no subject)",
+    "unread": "Unread",
+    "archived": "Archived",
+    "messagesTitle": "Messages",
+    "messagesSearch": "Search messages",
+    "readState": "Read state",
+    "read": "Read",
+    "active": "Inbox"
+  },
+  "adminNotifications": {
+    "bell": "Notifications",
+    "bellUnread": "Notifications, {count} unread",
+    "sections": "Notification sections",
+    "tabs": {
+      "inbox": "Notifications",
+      "preferences": "Preferences",
+      "channels": "Channels",
+      "deliveries": "Deliveries"
+    },
+    "title": "Notifications",
+    "showAll": "Show all",
+    "showUnread": "Unread only",
+    "markAllRead": "Mark all read",
+    "empty": "No notifications.",
+    "unread": "unread",
+    "markRead": "Mark read",
+    "loadMore": "Load more",
+    "severity": {
+      "INFO": "Info",
+      "WARNING": "Warning",
+      "CRITICAL": "Critical"
+    },
+    "preferenceSaved": "Preference saved.",
+    "sectionNames": {
+      "MESSAGES": "Messages",
+      "COMMENTS": "Comments",
+      "BLOG": "Blog",
+      "USERS": "Users",
+      "SECURITY": "Security",
+      "SYSTEM": "System"
+    },
+    "sectionOn": "Receive this section",
+    "event": "Event",
+    "channelNames": {
+      "IN_APP": "In-app",
+      "EMAIL": "Email",
+      "SMS": "SMS",
+      "WHATSAPP": "WhatsApp"
+    },
+    "eventNames": {
+      "contact_message": {
+        "received": "New contact message"
+      },
+      "comment": {
+        "created": "New comment"
+      },
+      "blog": {
+        "submitted": "Post submitted for review",
+        "revision_submitted": "Revision submitted for review",
+        "published": "Community post published",
+        "edited_by_admin": "Post edited by an admin",
+        "author_status_changed": "Review result to the author"
+      },
+      "user": {
+        "registered": "New member",
+        "banned": "User banned",
+        "role_changed": "Role changed"
+      },
+      "security": {
+        "admin_login_failed_burst": "Failed sign-ins on an admin account"
+      },
+      "quota": {
+        "exceeded_repeatedly": "Quota exceeded"
+      },
+      "github_sync": {
+        "failed": "GitHub sync failed"
+      },
+      "system": {
+        "job_failed": "Nightly job failed"
+      }
+    },
+    "channelSettings": "My channel settings",
+    "channelOn": "Receive on this channel",
+    "emailMode": "Email delivery",
+    "emailModes": {
+      "INSTANT": "Instant",
+      "DAILY_DIGEST": "Daily digest"
+    },
+    "quietHours": "Quiet hours",
+    "quietStart": "Start",
+    "quietEnd": "End",
+    "timeZone": "Time zone",
+    "quietHint": "Critical notifications do not wait. Leave both empty to turn it off.",
+    "save": "Save",
+    "preferencesDescription": "Choose which events reach you on which channel.",
+    "testFailed": "The test send failed; see the details below.",
+    "channelStatus": {
+      "UNCONFIGURED": "Not configured",
+      "CONFIGURED": "Configured",
+      "VERIFIED": "Verified"
+    },
+    "verified": "Tested",
+    "enabled": "On",
+    "keyMissing": "NOTIFICATION_SECRETS_KEY is not set; credentials cannot be saved.",
+    "lastTestOk": "Last test passed: {time}",
+    "lastTestFailed": "Last test failed ({time}): {error}",
+    "channelSaved": "Channel saved; test it before switching it on.",
+    "from": "From number (E.164)",
+    "to": "To number (E.164)",
+    "contentSid": "Template (Content SID)",
+    "contentSidHint": "An approved WhatsApp template; variables: 1 title, 2 link.",
+    "accountSid": "Account SID",
+    "authToken": "Auth token",
+    "secretsRequiredHint": "Credentials are required on the first save.",
+    "secretsKeepHint": "Leave empty to keep the stored credentials; only their last characters are shown.",
+    "saveChannel": "Save",
+    "test": "Send a test",
+    "testSent": "Test message sent.",
+    "disabledDone": "Channel switched off.",
+    "enabledDone": "Channel switched on.",
+    "disable": "Switch off",
+    "enable": "Switch on",
+    "cleared": "Channel settings cleared.",
+    "clear": "Clear settings",
+    "channelsDescription": "SMS and WhatsApp through Twilio; they cannot be switched on before a test.",
+    "retried": "Retried: {status}",
+    "deliveryStatus": {
+      "PENDING": "Pending",
+      "SENT": "Sent",
+      "FAILED": "Failed",
+      "SKIPPED": "Skipped"
+    },
+    "retry": "Retry",
+    "deliveriesDescription": "Email, SMS and WhatsApp deliveries; message contents are not stored.",
+    "deliveryFilters": "Delivery filters",
+    "channel": "Channel",
+    "all": "All",
+    "status": "Status",
+    "noDeliveries": "No deliveries.",
+    "created": "Time",
+    "attempts": "Attempts",
+    "lastError": "Last error",
+    "contentSidPlaceholder": "HX…",
+    "accountSidPlaceholder": "AC…"
+  },
+  "adminAudit": {
+    "empty": "No records.",
+    "time": "Time",
+    "actor": "Actor",
+    "action": "Action",
+    "target": "Target",
+    "outcome": "Outcome",
+    "details": "Details",
+    "reason": "Reason",
+    "changes": "Changes",
+    "metadata": "Context",
+    "request": "Request",
+    "actorTypes": {
+      "USER": "User",
+      "ADMIN": "Admin",
+      "SYSTEM": "System",
+      "CRON": "Scheduled job",
+      "ANONYMOUS": "Anonymous"
+    },
+    "outcomes": {
+      "SUCCESS": "Success",
+      "FAILURE": "Failure",
+      "DENIED": "Denied"
+    },
+    "show": "Show",
+    "title": "Audit log",
+    "description": "Who changed what, and when. Records cannot be changed.",
+    "filters": "Record filters",
+    "area": "Area",
+    "all": "All",
+    "targetType": "Target type",
+    "targetId": "Target id",
+    "actorId": "Actor id",
+    "from": "From",
+    "to": "Until"
   }
 }

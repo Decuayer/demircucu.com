@@ -34,7 +34,13 @@ test("community posts show their author and language, and filter by source and a
     .getByRole("link", { name: "Community" })
     .click();
   await expect(page).toHaveURL(/\/en\/blog\?from=community$/);
-  await expect(main.getByRole("heading", { level: 2 })).toHaveCount(1);
+  // Only community posts: the owner's seeded post is gone, the fixture is there (other specs
+  // may publish more community posts in parallel).
+  const [owner] = await sql<{ titleEn: string }>(
+    `SELECT "titleEn" FROM public."BlogPost" WHERE slug = 'hello-world'`,
+  );
+  await expect(main.getByRole("heading", { name: owner!.titleEn })).toHaveCount(0);
+  await expect(main.getByRole("heading", { name: COMMUNITY_POST.title })).toBeVisible();
 
   await main.getByRole("link", { name: "@e2e.writer", exact: true }).first().click();
   await expect(page).toHaveURL(/\/en\/blog\?author=e2e\.writer$/);

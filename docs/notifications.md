@@ -131,6 +131,16 @@ runs anyway.
 
 ## Screens
 
-The bell with the unread count (polling `GET /api/admin/notifications/unread` while an admin page
-is visible), the notification list, the preference matrix, the channel settings and the delivery
-log are built on these services in the admin interface phase.
+- **Bell** (admin sidebar and the phone bar): the unread count from
+  `GET /api/admin/notifications/unread`, polled every minute while the tab is visible and at once
+  when it becomes visible again.
+- **`/admin/notifications`:** the staff member's own notifications (unread filter, grouped count,
+  severity, mark one or all read, load more).
+- **`/admin/notifications/preferences`:** the event x channel matrix for the sections the role
+  receives, section switches, and per channel: on/off, instant or daily digest (e-mail), quiet
+  hours with time zone (SMS, WhatsApp). Each change saves at once.
+- **`/admin/notifications/channels`** (ADMIN): SMS and WhatsApp settings; credentials are typed
+  once and shown only as their last characters, "Send a test" verifies the version, "Switch on"
+  only after a passed test, "Clear settings".
+- **`/admin/notifications/deliveries`** (ADMIN): channel and status filters, attempts, the last
+  error, "Retry" for failed deliveries.

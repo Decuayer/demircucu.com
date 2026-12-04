@@ -156,6 +156,12 @@ browser at all (comments).
 
 ## User management
 
+Screens: `/admin/users` (server-side search in name, username and e-mail; filters for role,
+status, sign-in method and join dates; sort and pages, all in the URL) and `/admin/users/<id>`
+(overview, profile edit, ban with a reason until a time or permanently, role, quota, posts,
+comments, the audit timeline and account deletion). The admin menu shows only the sections the
+role may open; a moderator starts at the review queue.
+
 `lib/admin/users.ts` (actions in `app/actions/admin-users.ts`, all `users.manage`, ADMIN only):
 
 - **Ban:** until a time or permanently, with a required reason. Applied in the app

@@ -556,7 +556,11 @@
     "slugLabel": "URL slug",
     "messageDeleted": "Mesaj silindi.",
     "experienceDeleted": "Deneyim silindi.",
-    "requiredBothLanguages": "Lütfen zorunlu alanları (TR ve EN) doldurun."
+    "requiredBothLanguages": "Lütfen zorunlu alanları (TR ve EN) doldurun.",
+    "review": "İnceleme kuyruğu",
+    "users": "Kullanıcılar",
+    "notifications": "Bildirimler",
+    "audit": "Audit log"
   },
   "common": {
     "loading": "Yükleniyor...",
@@ -1384,5 +1388,367 @@
         }
       }
     }
+  },
+  "adminLists": {
+    "search": "Ara",
+    "searchPlaceholder": "Aranacak metin",
+    "apply": "Uygula",
+    "pagination": "Sayfalar",
+    "summary": "{total} kayıt · sayfa {page}/{pages}",
+    "previous": "Önceki",
+    "next": "Sonraki",
+    "bulkDone": "{count} kayıt güncellendi.",
+    "bulkLabel": "Toplu işlemler",
+    "selected": "{count} seçili",
+    "confirmBulk": "Seçili {count} kayıt için bu işlem geri alınamaz.",
+    "cancel": "Vazgeç"
+  },
+  "adminUsers": {
+    "title": "Kullanıcılar",
+    "description": "Hesaplar, roller, banlar ve kullanıcı adları.",
+    "searchLabel": "Kullanıcı ara",
+    "role": "Rol",
+    "all": "Tümü",
+    "roles": {
+      "USER": "Üye",
+      "MODERATOR": "Moderatör",
+      "ADMIN": "Yönetici"
+    },
+    "status": "Durum",
+    "statuses": {
+      "active": "Aktif",
+      "banned": "Banlı",
+      "unverified": "E-posta doğrulanmamış",
+      "onboardingIncomplete": "Profil kurulumu eksik"
+    },
+    "provider": "Giriş yöntemi",
+    "providers": {
+      "label": "Giriş yöntemleri",
+      "email": "E-posta",
+      "google": "Google",
+      "linkedin_oidc": "LinkedIn",
+      "apple": "Apple"
+    },
+    "from": "Kayıt (başlangıç)",
+    "to": "Kayıt (bitiş)",
+    "sort": "Sırala",
+    "sorts": {
+      "createdAt": "Kayıt tarihi",
+      "lastSignInAt": "Son giriş",
+      "name": "Ad",
+      "username": "Kullanıcı adı"
+    },
+    "direction": "Yön",
+    "desc": "Azalan",
+    "asc": "Artan",
+    "empty": "Eşleşen kullanıcı yok.",
+    "user": "Kullanıcı",
+    "joined": "Kayıt",
+    "lastSignIn": "Son giriş",
+    "back": "Kullanıcılara dön",
+    "overview": "Genel bilgiler",
+    "username": "Kullanıcı adı",
+    "emailVerified": "E-posta doğrulandı",
+    "onboarding": "Profil kurulumu",
+    "bannedUntil": "{date} tarihine kadar",
+    "permanent": "Kalıcı",
+    "editProfile": "Profili düzenle",
+    "ban": "Banla",
+    "unban": "Banı kaldır",
+    "quota": "Kota",
+    "quotaLine": "Bugün {images}/{imageLimit} görsel · depolama {stored} / {storageLimit} MB",
+    "posts": "Yazılar",
+    "noPosts": "Yazı yok.",
+    "comments": "Yorumlar",
+    "noComments": "Yorum yok.",
+    "hidden": "gizli",
+    "history": "Geçmiş (audit)",
+    "delete": "Hesabı sil",
+    "saved": "Profil kaydedildi.",
+    "name": "Ad soyad",
+    "usernameHint": "Admin bekleme süresini atlayabilir.",
+    "bio": "Hakkında",
+    "displayName": "Herkese açık ad",
+    "displayNames": {
+      "FULL_NAME": "Ad soyad",
+      "USERNAME": "Kullanıcı adı"
+    },
+    "save": "Kaydet",
+    "avatarRemoved": "Profil fotoğrafı kaldırıldı.",
+    "removeAvatar": "Fotoğrafı kaldır",
+    "unbanned": "Ban kaldırıldı.",
+    "bannedDone": "Kullanıcı banlandı.",
+    "until": "Bitiş zamanı",
+    "reason": "Gerekçe (zorunlu)",
+    "roleChanged": "Rol değiştirildi.",
+    "changeRole": "Rolü değiştir",
+    "deletePosts": "Yayımlanmış yazıları",
+    "deleteModes": {
+      "anonymize": "Yazarsız olarak bırak",
+      "remove": "Sil"
+    },
+    "deleteTitle": "{name} silinsin mi?",
+    "deleteBody": "Hesap, yorumlar ve beğeniler kalıcı olarak silinir.",
+    "cancel": "Vazgeç",
+    "deleted": "Hesap silindi."
+  },
+  "adminReview": {
+    "title": "İnceleme kuyruğu",
+    "description": "Onay bekleyen topluluk yazıları ve revizyonlar.",
+    "filters": "Kuyruk filtreleri",
+    "kind": "Tür",
+    "kinds": {
+      "all": "Tümü",
+      "posts": "Yeni yazılar",
+      "revisions": "Revizyonlar"
+    },
+    "language": "Dil",
+    "order": "Sıra",
+    "oldest": "Önce en eski",
+    "newest": "Önce en yeni",
+    "empty": "Bekleyen yazı yok.",
+    "untitled": "Başlıksız",
+    "deletedAuthor": "Silinmiş kullanıcı",
+    "revision": "Revizyon {number}",
+    "newPost": "Yeni yazı",
+    "back": "Kuyruğa dön",
+    "viewLive": "Yayındaki hali",
+    "editFull": "Tam editörde düzenle",
+    "tags": "Etiketler",
+    "lastNote": "Son not",
+    "decision": "Karar",
+    "changes": "Değişiklikler",
+    "diffLegend": "Silinen kelimeler üstü çizili, eklenenler altı çizili gösterilir.",
+    "fields": {
+      "title": "Başlık",
+      "excerpt": "Özet",
+      "content": "İçerik (metin)"
+    },
+    "coverChanged": "Kapak görseli değişti.",
+    "revisionPreview": "Revizyonun önizlemesi",
+    "content": "İçerik",
+    "note": "Yazara not",
+    "noteHint": "Değişiklik isterken, reddederken ve yayından kaldırırken zorunlu; yazara e-postayla gider.",
+    "decisions": {
+      "approve": "Onayla",
+      "requestChanges": "Değişiklik iste",
+      "reject": "Reddet",
+      "archive": "Yayından kaldır",
+      "republish": "Yeniden yayımla"
+    },
+    "done": {
+      "approve": "Onaylandı.",
+      "requestChanges": "Değişiklik istendi.",
+      "reject": "Reddedildi.",
+      "archive": "Yayından kaldırıldı.",
+      "republish": "Yeniden yayımlandı."
+    },
+    "delete": "Sil",
+    "deleteTitle": "Yazı silinsin mi?",
+    "deleteBody": "“{title}” kalıcı olarak silinir.",
+    "cancel": "Vazgeç",
+    "deleted": "Yazı silindi."
+  },
+  "adminModeration": {
+    "selectAll": "Tümünü seç",
+    "hide": "Gizle",
+    "show": "Göster",
+    "delete": "Sil",
+    "noComments": "Eşleşen yorum yok.",
+    "select": "{name} seç",
+    "hidden": "Gizli",
+    "commentsTitle": "Yorumlar",
+    "commentsSearch": "Yorum ara",
+    "visibility": "Görünürlük",
+    "all": "Tümü",
+    "visible": "Görünür",
+    "order": "Sıra",
+    "newest": "Önce en yeni",
+    "oldest": "Önce en eski",
+    "markRead": "Okundu yap",
+    "markUnread": "Okunmadı yap",
+    "archive": "Arşiv",
+    "unarchive": "Arşivden çıkar",
+    "noMessages": "Eşleşen mesaj yok.",
+    "noSubject": "(konu yok)",
+    "unread": "Okunmamış",
+    "archived": "Arşivlenmiş",
+    "messagesTitle": "Mesajlar",
+    "messagesSearch": "Mesaj ara",
+    "readState": "Okunma",
+    "read": "Okunmuş",
+    "active": "Gelen kutusu"
+  },
+  "adminNotifications": {
+    "bell": "Bildirimler",
+    "bellUnread": "Bildirimler, {count} okunmamış",
+    "sections": "Bildirim bölümleri",
+    "tabs": {
+      "inbox": "Bildirimler",
+      "preferences": "Tercihler",
+      "channels": "Kanallar",
+      "deliveries": "Teslim kayıtları"
+    },
+    "title": "Bildirimler",
+    "showAll": "Tümünü göster",
+    "showUnread": "Yalnızca okunmamışlar",
+    "markAllRead": "Tümünü okundu yap",
+    "empty": "Bildirim yok.",
+    "unread": "okunmamış",
+    "markRead": "Okundu",
+    "loadMore": "Daha fazla",
+    "severity": {
+      "INFO": "Bilgi",
+      "WARNING": "Uyarı",
+      "CRITICAL": "Kritik"
+    },
+    "preferenceSaved": "Tercih kaydedildi.",
+    "sectionNames": {
+      "MESSAGES": "Mesajlar",
+      "COMMENTS": "Yorumlar",
+      "BLOG": "Blog",
+      "USERS": "Kullanıcılar",
+      "SECURITY": "Güvenlik",
+      "SYSTEM": "Sistem"
+    },
+    "sectionOn": "Bu bölümden bildirim al",
+    "event": "Olay",
+    "channelNames": {
+      "IN_APP": "Panel içi",
+      "EMAIL": "E-posta",
+      "SMS": "SMS",
+      "WHATSAPP": "WhatsApp"
+    },
+    "eventNames": {
+      "contact_message": {
+        "received": "Yeni iletişim mesajı"
+      },
+      "comment": {
+        "created": "Yeni yorum"
+      },
+      "blog": {
+        "submitted": "İncelemeye gönderilen yazı",
+        "revision_submitted": "İncelemeye gönderilen revizyon",
+        "published": "Yayımlanan topluluk yazısı",
+        "edited_by_admin": "Admin tarafından düzenlenen yazı",
+        "author_status_changed": "Yazara inceleme sonucu"
+      },
+      "user": {
+        "registered": "Yeni üye",
+        "banned": "Kullanıcı banlandı",
+        "role_changed": "Rol değişti"
+      },
+      "security": {
+        "admin_login_failed_burst": "Yönetici hesabında başarısız girişler"
+      },
+      "quota": {
+        "exceeded_repeatedly": "Kota aşımı"
+      },
+      "github_sync": {
+        "failed": "GitHub senkron hatası"
+      },
+      "system": {
+        "job_failed": "Gece işi hatası"
+      }
+    },
+    "channelSettings": "Kanal ayarlarım",
+    "channelOn": "Bu kanaldan bildirim al",
+    "emailMode": "E-posta gönderimi",
+    "emailModes": {
+      "INSTANT": "Anında",
+      "DAILY_DIGEST": "Günlük özet"
+    },
+    "quietHours": "Sessiz saatler",
+    "quietStart": "Başlangıç",
+    "quietEnd": "Bitiş",
+    "timeZone": "Saat dilimi",
+    "quietHint": "Kritik bildirimler sessiz saatleri beklemez. İkisini de boş bırakmak kapatır.",
+    "save": "Kaydet",
+    "preferencesDescription": "Hangi olayların hangi kanaldan geleceğini seçin.",
+    "testFailed": "Test gönderimi başarısız oldu; ayrıntılar aşağıda.",
+    "channelStatus": {
+      "UNCONFIGURED": "Yapılandırılmadı",
+      "CONFIGURED": "Yapılandırıldı",
+      "VERIFIED": "Doğrulandı"
+    },
+    "verified": "Test edildi",
+    "enabled": "Açık",
+    "keyMissing": "NOTIFICATION_SECRETS_KEY tanımlı değil; kimlik bilgileri kaydedilemez.",
+    "lastTestOk": "Son test başarılı: {time}",
+    "lastTestFailed": "Son test başarısız ({time}): {error}",
+    "channelSaved": "Kanal kaydedildi; açmadan önce test edin.",
+    "from": "Gönderen numara (E.164)",
+    "to": "Alıcı numara (E.164)",
+    "contentSid": "Şablon (Content SID)",
+    "contentSidHint": "Onaylı WhatsApp şablonu; değişkenler: 1 başlık, 2 bağlantı.",
+    "accountSid": "Account SID",
+    "authToken": "Auth token",
+    "secretsRequiredHint": "İlk kayıtta kimlik bilgileri zorunludur.",
+    "secretsKeepHint": "Boş bırakılırsa kayıtlı kimlik bilgileri korunur; yalnızca son karakterleri gösterilir.",
+    "saveChannel": "Kaydet",
+    "test": "Test gönder",
+    "testSent": "Test mesajı gönderildi.",
+    "disabledDone": "Kanal kapatıldı.",
+    "enabledDone": "Kanal açıldı.",
+    "disable": "Kapat",
+    "enable": "Aç",
+    "cleared": "Kanal ayarları silindi.",
+    "clear": "Ayarları sil",
+    "channelsDescription": "SMS ve WhatsApp, Twilio üzerinden; test edilmeden açılamaz.",
+    "retried": "Yeniden denendi: {status}",
+    "deliveryStatus": {
+      "PENDING": "Bekliyor",
+      "SENT": "Gönderildi",
+      "FAILED": "Başarısız",
+      "SKIPPED": "Atlandı"
+    },
+    "retry": "Yeniden dene",
+    "deliveriesDescription": "E-posta, SMS ve WhatsApp gönderimleri; mesaj içerikleri saklanmaz.",
+    "deliveryFilters": "Teslim filtreleri",
+    "channel": "Kanal",
+    "all": "Tümü",
+    "status": "Durum",
+    "noDeliveries": "Kayıt yok.",
+    "created": "Zaman",
+    "attempts": "Deneme",
+    "lastError": "Son hata",
+    "contentSidPlaceholder": "HX…",
+    "accountSidPlaceholder": "AC…"
+  },
+  "adminAudit": {
+    "empty": "Kayıt yok.",
+    "time": "Zaman",
+    "actor": "Kim",
+    "action": "Aksiyon",
+    "target": "Hedef",
+    "outcome": "Sonuç",
+    "details": "Ayrıntı",
+    "reason": "Gerekçe",
+    "changes": "Değişiklikler",
+    "metadata": "Bağlam",
+    "request": "İstek",
+    "actorTypes": {
+      "USER": "Kullanıcı",
+      "ADMIN": "Yönetici",
+      "SYSTEM": "Sistem",
+      "CRON": "Zamanlanmış iş",
+      "ANONYMOUS": "Anonim"
+    },
+    "outcomes": {
+      "SUCCESS": "Başarılı",
+      "FAILURE": "Başarısız",
+      "DENIED": "Reddedildi"
+    },
+    "show": "Göster",
+    "title": "Audit log",
+    "description": "Kim, ne zaman, neyi değiştirdi. Kayıtlar değiştirilemez.",
+    "filters": "Kayıt filtreleri",
+    "area": "Alan",
+    "all": "Tümü",
+    "targetType": "Hedef türü",
+    "targetId": "Hedef kimliği",
+    "actorId": "Kişi kimliği",
+    "from": "Başlangıç",
+    "to": "Bitiş"
   }
 }

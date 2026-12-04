@@ -19,6 +19,9 @@ async function adminPaths(): Promise<string[]> {
   const [project] = await sql<{ id: string }>(
     `SELECT id FROM public."Project" WHERE slug = 'sample-project'`,
   );
+  const [user] = await sql<{ id: string }>(
+    `SELECT id FROM public."Profile" WHERE email = 'e2e-writer@example.test'`,
+  );
   const [experience] = await sql<{ id: string }>(
     `SELECT id FROM public."Experience" ORDER BY "startDate" DESC LIMIT 1`,
   );
@@ -38,6 +41,15 @@ async function adminPaths(): Promise<string[]> {
     "/tr/admin/comments",
     "/tr/admin/contacts",
     "/tr/admin/settings",
+    "/tr/admin/users",
+    `/tr/admin/users/${user!.id}`,
+    "/tr/admin/blog/review",
+    "/tr/admin/blog/review/e2e-community-post",
+    "/tr/admin/notifications",
+    "/tr/admin/notifications/preferences",
+    "/tr/admin/notifications/channels",
+    "/tr/admin/notifications/deliveries",
+    "/tr/admin/audit",
     "/en/admin",
     // Account settings (G10), with the admin's session.
     "/tr/profile",
@@ -66,7 +78,7 @@ for (const [scheme, width] of PR_SCOPE ? MATRIX.slice(0, 1) : MATRIX) {
     test("admin pages pass the gate", async ({ page }, testInfo) => {
       // Sixteen admin pages and the six profile sections, each rendered per request, with an
       // axe run.
-      test.setTimeout(240_000);
+      test.setTimeout(360_000);
       await page.setViewportSize({ width, height: 900 });
       for (const path of await adminPaths()) {
         await page.goto(path);
