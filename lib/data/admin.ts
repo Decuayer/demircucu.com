@@ -303,7 +303,7 @@ export async function adminListComments() {
   await requirePermission("comments.moderate");
   return prisma.comment.findMany({
     include: {
-      author: { select: { name: true, email: true } },
+      author: { select: { name: true, email: true, username: true, displayNamePreference: true } },
       post: { select: { titleTr: true, titleEn: true, slug: true } },
     },
     orderBy: { createdAt: "desc" },

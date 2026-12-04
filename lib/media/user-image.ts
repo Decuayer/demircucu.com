@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { fileTypeFromBuffer } from "file-type";
 import sharp from "sharp";
 import { MAX_INPUT_PIXELS } from "./image";
+import { USER_IMAGE_TYPES } from "./user-image-types";
 
 /**
  * Image processing for users' uploads and imported URLs (G3). Stricter than the admin pipeline:
@@ -13,13 +14,7 @@ import { MAX_INPUT_PIXELS } from "./image";
  *   (sharp keeps none unless asked), animation kept for GIF and WebP;
  * - width, height and a blur placeholder for `next/image`, a sha256 of the original bytes.
  */
-export const USER_IMAGE_TYPES = [
-  "image/jpeg",
-  "image/png",
-  "image/webp",
-  "image/gif",
-  "image/avif",
-] as const;
+export { USER_IMAGE_TYPES };
 export const USER_IMAGE_MAX_WIDTH = 2000;
 
 export interface PreparedUserImage {

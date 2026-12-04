@@ -2,7 +2,12 @@ import { type NextRequest, NextResponse } from "next/server";
 import createIntlMiddleware from "next-intl/middleware";
 import { createServerClient } from "@supabase/ssr";
 import { routing } from "@/i18n/routing";
-import { hasSupabaseAuthCookie, isProtectedPath, splitLocale } from "@/lib/auth/routes";
+import {
+  hasSupabaseAuthCookie,
+  isProtectedPath,
+  needsOnboardingRedirect,
+  splitLocale,
+} from "@/lib/auth/routes";
 import { newRequestId, REQUEST_ID_HEADER } from "@/lib/http/request-id";
 
 const handleI18nRouting = createIntlMiddleware(routing);
@@ -17,8 +22,9 @@ type CookieToSet = {
  * Runs before every page request:
  * 1. Refreshes the Supabase session (rotating tokens are written back as cookies). Requests
  *    without a Supabase auth cookie skip this, so anonymous page views never wait on Auth.
- * 2. Redirects anonymous visitors away from /admin and /profile. This is a convenience only;
- *    the security boundary is `requireAdmin()` / `requireUser()` on the server.
+ * 2. Redirects anonymous visitors away from /admin and /profile, and signed-in users whose
+ *    session token lacks `app_metadata.onboarded` to /onboarding (page loads only). Convenience
+ *    only; the security boundary is the guards (`requireUser({ onboarded: true })` etc.).
  * 3. Locale detection and prefixing (next-intl).
  * 4. A fresh request id (audit log correlation). Set on the request before next-intl runs: its
  *    rewrite/next responses forward every request header, so the app reads it with `headers()`.
@@ -30,6 +36,7 @@ export async function proxy(request: NextRequest) {
   const cookiesToSet: CookieToSet[] = [];
   const headersToSet: Record<string, string> = {};
   let signedIn = false;
+  let onboardingDue = false;
 
   if (hasSupabaseAuthCookie(request.cookies.getAll().map((cookie) => cookie.name))) {
     const supabase = createServerClient(
@@ -51,6 +58,13 @@ export async function proxy(request: NextRequest) {
     // server) and refreshes an expired session.
     const { data } = await supabase.auth.getClaims();
     signedIn = Boolean(data?.claims?.sub);
+    onboardingDue =
+      signedIn &&
+      needsOnboardingRedirect(
+        request.nextUrl.pathname,
+        request.method,
+        data?.claims?.app_metadata?.onboarded,
+      );
   }
 
   let response: NextResponse;
@@ -59,6 +73,11 @@ export async function proxy(request: NextRequest) {
     const login = new URL(`/${locale ?? routing.defaultLocale}/auth/login`, request.url);
     login.searchParams.set("next", `${request.nextUrl.pathname}${request.nextUrl.search}`);
     response = NextResponse.redirect(login);
+  } else if (onboardingDue) {
+    const { locale } = splitLocale(request.nextUrl.pathname);
+    const onboarding = new URL(`/${locale ?? routing.defaultLocale}/onboarding`, request.url);
+    onboarding.searchParams.set("next", `${request.nextUrl.pathname}${request.nextUrl.search}`);
+    response = NextResponse.redirect(onboarding);
   } else {
     response = handleI18nRouting(request);
   }

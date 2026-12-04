@@ -17,7 +17,7 @@ import { dispatchAfterResponse } from "@/lib/notifications/dispatch";
  */
 export async function addComment(input: z.input<typeof commentSchema>): Promise<ActionResult> {
   try {
-    const user = await requireUser();
+    const user = await requireUser({ onboarded: true });
     const { postId, content } = commentSchema.parse(input);
     const limit = await consumeAll([
       [RATE_LIMITS.commentPerUser, user.id],
@@ -56,7 +56,7 @@ export async function toggleLike(
   input: z.input<typeof likeSchema>,
 ): Promise<ActionResult<{ liked: boolean }>> {
   try {
-    const user = await requireUser();
+    const user = await requireUser({ onboarded: true });
     const { postId } = likeSchema.parse(input);
     const limit = await consumeAll([[RATE_LIMITS.likePerUser, user.id]]);
     if (!limit.allowed) return fail("rateLimited");

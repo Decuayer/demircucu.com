@@ -7,7 +7,8 @@ import { readingMinutes } from "@/lib/reading-time";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { displayInitial } from "@/lib/users/display-name";
 import { Separator } from "@/components/ui/separator";
 import { Link } from "@/i18n/navigation";
 import {
@@ -42,7 +43,7 @@ interface PublicComment {
   id: string;
   content: string;
   createdAt: Date;
-  author: { id: string; name: string | null };
+  author: { id: string; name: string | null; avatarUrl: string | null };
 }
 
 interface BlogDetailClientProps {
@@ -276,10 +277,11 @@ export default function BlogDetailClient({
                   <CardContent className="p-6">
                     <div className="mb-3 flex items-center gap-3">
                       <Avatar className="h-8 w-8 border border-border/50">
+                        {comment.author.avatarUrl && (
+                          <AvatarImage src={comment.author.avatarUrl} alt="" />
+                        )}
                         <AvatarFallback className="bg-muted text-xs text-link">
-                          {comment.author.name?.charAt(0).toUpperCase() || (
-                            <User className="h-4 w-4" />
-                          )}
+                          {displayInitial(comment.author.name) ?? <User className="h-4 w-4" />}
                         </AvatarFallback>
                       </Avatar>
                       <div>

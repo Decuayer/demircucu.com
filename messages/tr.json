@@ -627,7 +627,8 @@
     "usernameTooShort": "Kullanıcı adı en az 3 karakter olmalı.",
     "usernameTooLong": "Kullanıcı adı en fazla 30 karakter olabilir.",
     "usernameInvalid": "Yalnızca küçük harf, rakam, nokta ve alt çizgi kullanın; harf veya rakamla başlayıp bitirin, nokta ve alt çizgiyi art arda kullanmayın.",
-    "usernameReserved": "Bu kullanıcı adı kullanılamaz."
+    "usernameReserved": "Bu kullanıcı adı kullanılamaz.",
+    "bioTooLong": "En fazla 500 karakter yazabilirsiniz."
   },
   "uploader": {
     "uploading": "Yükleniyor...",
@@ -1067,6 +1068,127 @@
           "summary": "{job} işinin {step} adımı başarısız oldu."
         }
       }
+    }
+  },
+  "onboarding": {
+    "title": "Profilinizi tamamlayın",
+    "subtitle": "Yorum yapmadan ve yazı yazmadan önce birkaç bilgi gerekiyor.",
+    "submit": "Kaydet ve devam et",
+    "resuming": "Oturumunuz güncelleniyor…",
+    "nameHint": "Sağlayıcınızdan gelen ad; dilediğiniz gibi düzeltebilirsiniz."
+  },
+  "profile": {
+    "username": {
+      "label": "Kullanıcı adı",
+      "placeholder": "ornek.kullanici",
+      "hint": "3–30 karakter: küçük harf, rakam, nokta ve alt çizgi.",
+      "checking": "Kontrol ediliyor…",
+      "available": "Kullanılabilir.",
+      "taken": "Bu kullanıcı adı alınmış.",
+      "reserved": "Bu kullanıcı adı kullanılamaz.",
+      "invalid": "Geçersiz biçim.",
+      "rateLimited": "Çok fazla deneme; biraz sonra tekrar deneyin.",
+      "current": "Şu anki kullanıcı adınız.",
+      "cooldown": "Kullanıcı adınızı {date} tarihinden sonra yeniden değiştirebilirsiniz.",
+      "cooldownInfo": "Değiştirdikten sonra {days} gün boyunca yeniden değiştiremezsiniz.",
+      "save": "Kullanıcı adını kaydet",
+      "saved": "Kullanıcı adınız güncellendi."
+    },
+    "displayName": {
+      "legend": "Herkese açık adınız",
+      "fullName": "Ad soyad",
+      "username": "Kullanıcı adı",
+      "preview": "Yorumlarda böyle görünür: {name}"
+    },
+    "title": "Hesap ayarları",
+    "joined": "{date} tarihinden beri üye",
+    "sectionsLabel": "Ayar bölümleri",
+    "roles": {
+      "USER": "Üye",
+      "MODERATOR": "Moderatör",
+      "ADMIN": "Yönetici"
+    },
+    "sections": {
+      "profile": "Profil",
+      "account": "Hesap",
+      "activity": "Etkileşimlerim",
+      "notifications": "Bildirimler",
+      "security": "Güvenlik",
+      "danger": "Tehlikeli bölge"
+    },
+    "save": "Kaydet",
+    "saving": "Kaydediliyor…",
+    "saved": "Değişiklikler kaydedildi.",
+    "details": {
+      "title": "Profil bilgileri",
+      "name": "Ad soyad",
+      "namePlaceholder": "Ör. Ayşe Yılmaz",
+      "bio": "Hakkında",
+      "bioPlaceholder": "Kendinizi birkaç cümleyle anlatın.",
+      "bioCount": "{count}/{max}"
+    },
+    "avatar": {
+      "title": "Profil fotoğrafı",
+      "upload": "Fotoğraf yükle",
+      "change": "Değiştir",
+      "remove": "Kaldır",
+      "uploading": "Yükleniyor…",
+      "hint": "JPEG, PNG, WebP veya AVIF. Kare kırpılıp küçültülür.",
+      "updated": "Profil fotoğrafınız güncellendi.",
+      "removed": "Profil fotoğrafınız kaldırıldı.",
+      "alt": "{name} profil fotoğrafı"
+    },
+    "account": {
+      "title": "E-posta",
+      "emailHint": "Giriş ve bildirim e-postaları bu adrese gider.",
+      "password": "Şifre",
+      "passwordHint": "Yalnızca e-posta ve şifreyle giriş yapan hesaplarda.",
+      "noPassword": "Hesabınız sosyal girişle açıldı; şifre kullanmıyor.",
+      "passwordUpdated": "Şifreniz güncellendi.",
+      "updatePassword": "Şifreyi güncelle",
+      "linked": "Bağlı hesaplar",
+      "linkedHint": "Aynı hesaba farklı yollarla giriş yapın. Son giriş yöntemi kaldırılamaz.",
+      "connect": "Bağla",
+      "disconnect": "Bağlantıyı kaldır",
+      "connected": "Bağlı",
+      "notConnected": "Bağlı değil",
+      "disconnected": "Bağlantı kaldırıldı.",
+      "emailPassword": "E-posta ve şifre"
+    },
+    "providers": {
+      "google": "Google",
+      "linkedin_oidc": "LinkedIn",
+      "apple": "Apple"
+    },
+    "notifications": {
+      "title": "E-posta bildirimleri",
+      "statusEmails": "Yazılarımın inceleme sonuçları",
+      "statusEmailsHint": "Bir yazınız onaylandığında, değişiklik istendiğinde veya reddedildiğinde e-posta alın.",
+      "updated": "Tercihiniz kaydedildi."
+    },
+    "security": {
+      "title": "Oturumlar",
+      "othersHint": "Bu cihaz dışındaki tüm cihazlarda oturumunuzu kapatır.",
+      "signOutOthers": "Diğer oturumları kapat",
+      "signedOutOthers": "Diğer tüm oturumlar kapatıldı."
+    },
+    "danger": {
+      "title": "Hesabı sil",
+      "body": "Hesabınız, yorumlarınız ve beğenileriniz kalıcı olarak silinir. Bu işlem geri alınamaz.",
+      "posts": "Yayımlanmış yazılarım",
+      "postsAnonymize": "Yazarsız olarak yayında kalsın",
+      "postsRemove": "Silinsin",
+      "confirmLabel": "Onaylamak için kullanıcı adınızı yazın: {username}",
+      "confirmPlaceholder": "Kullanıcı adınız",
+      "delete": "Hesabımı sil",
+      "deleting": "Siliniyor…",
+      "dialogTitle": "Hesabınız silinsin mi?",
+      "dialogBody": "Bu işlem geri alınamaz.",
+      "cancel": "Vazgeç"
+    },
+    "activity": {
+      "likes": "Beğeniler",
+      "comments": "Yorumlar"
     }
   }
 }

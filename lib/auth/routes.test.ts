@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { hasSupabaseAuthCookie, isProtectedPath, safeNextPath, splitLocale } from "./routes";
+import {
+  hasSupabaseAuthCookie,
+  isProtectedPath,
+  needsOnboardingRedirect,
+  safeNextPath,
+  splitLocale,
+} from "./routes";
 
 describe("splitLocale", () => {
   it.each([
@@ -44,5 +50,27 @@ describe("safeNextPath", () => {
     ["javascript:alert(1)", "/tr"],
   ])("%s -> %s", (next, expected) => {
     expect(safeNextPath(next, "tr")).toBe(expected);
+  });
+});
+
+describe("needsOnboardingRedirect", () => {
+  it("sends page loads of users without the claim to onboarding", () => {
+    expect(needsOnboardingRedirect("/tr/blog", "GET", undefined)).toBe(true);
+    expect(needsOnboardingRedirect("/en/profile", "HEAD", false)).toBe(true);
+    expect(needsOnboardingRedirect("/tr", "GET", "true")).toBe(true);
+  });
+
+  it("never loops and leaves actions to the guards", () => {
+    expect(needsOnboardingRedirect("/tr/blog", "GET", true)).toBe(false);
+    expect(needsOnboardingRedirect("/tr/onboarding", "GET", undefined)).toBe(false);
+    expect(needsOnboardingRedirect("/en/auth/login", "GET", undefined)).toBe(false);
+    expect(needsOnboardingRedirect("/tr/auth/callback", "GET", undefined)).toBe(false);
+    expect(needsOnboardingRedirect("/tr/blog", "POST", undefined)).toBe(false);
+    // Not an exempt prefix, only a similar name.
+    expect(needsOnboardingRedirect("/tr/onboarding-guide", "GET", undefined)).toBe(true);
+  });
+
+  it("protects the onboarding page from anonymous visitors", () => {
+    expect(isProtectedPath("/tr/onboarding")).toBe(true);
   });
 });

@@ -627,7 +627,8 @@
     "usernameTooShort": "The username must be at least 3 characters.",
     "usernameTooLong": "The username can be at most 30 characters.",
     "usernameInvalid": "Use lowercase letters, digits, dots and underscores only; start and end with a letter or digit, and do not put dots or underscores next to each other.",
-    "usernameReserved": "This username is not available."
+    "usernameReserved": "This username is not available.",
+    "bioTooLong": "You can write at most 500 characters."
   },
   "uploader": {
     "uploading": "Uploading...",
@@ -1067,6 +1068,127 @@
           "summary": "The {step} step of the {job} job failed."
         }
       }
+    }
+  },
+  "onboarding": {
+    "title": "Complete your profile",
+    "subtitle": "A few details are needed before you comment or write posts.",
+    "submit": "Save and continue",
+    "resuming": "Updating your session…",
+    "nameHint": "The name your provider sent; correct it as you like."
+  },
+  "profile": {
+    "username": {
+      "label": "Username",
+      "placeholder": "your.name",
+      "hint": "3–30 characters: lowercase letters, digits, dots and underscores.",
+      "checking": "Checking…",
+      "available": "Available.",
+      "taken": "This username is taken.",
+      "reserved": "This username is not available.",
+      "invalid": "Invalid format.",
+      "rateLimited": "Too many attempts; try again in a moment.",
+      "current": "This is your current username.",
+      "cooldown": "You can change your username again after {date}.",
+      "cooldownInfo": "After a change you cannot change it again for {days} days.",
+      "save": "Save username",
+      "saved": "Your username has been updated."
+    },
+    "displayName": {
+      "legend": "Your public name",
+      "fullName": "Full name",
+      "username": "Username",
+      "preview": "Shown on comments as: {name}"
+    },
+    "title": "Account settings",
+    "joined": "Member since {date}",
+    "sectionsLabel": "Settings sections",
+    "roles": {
+      "USER": "Member",
+      "MODERATOR": "Moderator",
+      "ADMIN": "Administrator"
+    },
+    "sections": {
+      "profile": "Profile",
+      "account": "Account",
+      "activity": "My activity",
+      "notifications": "Notifications",
+      "security": "Security",
+      "danger": "Danger zone"
+    },
+    "save": "Save",
+    "saving": "Saving…",
+    "saved": "Changes saved.",
+    "details": {
+      "title": "Profile details",
+      "name": "Full name",
+      "namePlaceholder": "e.g. Jane Doe",
+      "bio": "About",
+      "bioPlaceholder": "Describe yourself in a few sentences.",
+      "bioCount": "{count}/{max}"
+    },
+    "avatar": {
+      "title": "Profile photo",
+      "upload": "Upload photo",
+      "change": "Change",
+      "remove": "Remove",
+      "uploading": "Uploading…",
+      "hint": "JPEG, PNG, WebP or AVIF. Cropped to a square and resized.",
+      "updated": "Your profile photo has been updated.",
+      "removed": "Your profile photo has been removed.",
+      "alt": "Profile photo of {name}"
+    },
+    "account": {
+      "title": "Email",
+      "emailHint": "Sign-in and notification emails go to this address.",
+      "password": "Password",
+      "passwordHint": "Only for accounts that sign in with email and password.",
+      "noPassword": "Your account was created with a social sign-in and has no password.",
+      "passwordUpdated": "Your password has been updated.",
+      "updatePassword": "Update password",
+      "linked": "Linked accounts",
+      "linkedHint": "Sign in to the same account in different ways. The last sign-in method cannot be removed.",
+      "connect": "Connect",
+      "disconnect": "Disconnect",
+      "connected": "Connected",
+      "notConnected": "Not connected",
+      "disconnected": "Disconnected.",
+      "emailPassword": "Email and password"
+    },
+    "providers": {
+      "google": "Google",
+      "linkedin_oidc": "LinkedIn",
+      "apple": "Apple"
+    },
+    "notifications": {
+      "title": "Email notifications",
+      "statusEmails": "Review results of my posts",
+      "statusEmailsHint": "Get an email when a post of yours is approved, needs changes or is rejected.",
+      "updated": "Your preference has been saved."
+    },
+    "security": {
+      "title": "Sessions",
+      "othersHint": "Signs you out on every device except this one.",
+      "signOutOthers": "Sign out other sessions",
+      "signedOutOthers": "All other sessions have been signed out."
+    },
+    "danger": {
+      "title": "Delete account",
+      "body": "Your account, comments and likes are deleted permanently. This cannot be undone.",
+      "posts": "My published posts",
+      "postsAnonymize": "Keep them online without an author",
+      "postsRemove": "Delete them",
+      "confirmLabel": "Type your username to confirm: {username}",
+      "confirmPlaceholder": "Your username",
+      "delete": "Delete my account",
+      "deleting": "Deleting…",
+      "dialogTitle": "Delete your account?",
+      "dialogBody": "This cannot be undone.",
+      "cancel": "Cancel"
+    },
+    "activity": {
+      "likes": "Likes",
+      "comments": "Comments"
     }
   }
 }

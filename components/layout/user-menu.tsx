@@ -11,13 +11,16 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { displayInitial } from "@/lib/users/display-name";
 import { KEEP_LOOK_WHILE_LOADING, useHydrated } from "@/lib/react/use-hydrated";
 import { cn } from "@/lib/utils";
 import { signOut } from "@/app/actions/auth";
 
 export interface SessionUser {
+  /** Public display name (lib/users/display-name.ts). */
   name: string | null;
+  avatarUrl: string | null;
   email: string;
   isAdmin: boolean;
 }
@@ -40,8 +43,9 @@ export function UserMenu({ user }: { user: SessionUser }) {
         aria-label={t("profile")}
       >
         <Avatar className="h-8 w-8 border border-border/50">
+          {user.avatarUrl && <AvatarImage src={user.avatarUrl} alt="" />}
           <AvatarFallback className="bg-muted text-link">
-            {user.name?.charAt(0).toUpperCase() || <User className="h-4 w-4" />}
+            {displayInitial(user.name) ?? <User className="h-4 w-4" />}
           </AvatarFallback>
         </Avatar>
       </DropdownMenuTrigger>
@@ -68,7 +72,7 @@ export function UserMenu({ user }: { user: SessionUser }) {
           <span>{t("profile")}</span>
         </DropdownMenuItem>
         <DropdownMenuItem
-          render={<Link href="/profile/likes" className="flex cursor-pointer items-center" />}
+          render={<Link href="/profile/activity" className="flex cursor-pointer items-center" />}
         >
           <Heart className="mr-2 h-4 w-4 text-destructive" />
           <span>{t("likes")}</span>

@@ -17,6 +17,7 @@ const EXCLUDED = [
   "app/[locale]/profile",
   "components/admin",
   "components/auth",
+  "components/profile",
   "components/ui",
 ];
 

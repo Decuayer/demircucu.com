@@ -79,7 +79,23 @@ test("register, verify e-mail, then reset the password", async ({ page }) => {
   await page.locator("main").getByLabel("New password").fill("E2e-User-Pass-2");
   await page.locator("main").getByLabel("Confirm password").fill("E2e-User-Pass-2");
   await page.getByRole("button", { name: "Save password" }).click();
+  // A new account finishes onboarding first, then continues where it was going.
+  await expect(page).toHaveURL(/\/en\/onboarding\?next=%2Fen$/);
+  await expect(page.locator("main").getByRole("textbox", { name: "Full name" })).toHaveValue(
+    "E2E User",
+  );
+  const username = `e2e.${randomUUID().slice(0, 8)}`;
+  await page.locator("main").getByRole("textbox", { name: "Username" }).fill(username);
+  await expect(page.locator("main").getByRole("status")).toHaveText("Available.");
+  await page
+    .locator("main")
+    .getByRole("radio", { name: /Username/ })
+    .check();
+  await page.locator("main").getByRole("button", { name: "Save and continue" }).click();
   await expect(page).toHaveURL(/\/en$/);
+  // The public name follows the choice.
+  await page.goto("/en/profile");
+  await expect(page.getByTestId("profile-display-name")).toHaveText(`@${username}`);
 
   await page.context().clearCookies();
   await page.goto("/en/auth/login");
