@@ -13,7 +13,7 @@ test("anonymous visitors are sent to login and back", async ({ page }) => {
   await expect(page).toHaveURL(/\/tr\/auth\/login\?next=%2Ftr%2Fadmin/);
   await page.locator("main").getByLabel("E-posta").fill(ADMIN.email);
   await page.locator("main").getByLabel("Şifre").fill(ADMIN.password);
-  await page.locator("main").getByRole("button", { name: "Giriş Yap" }).click();
+  await page.locator("main").getByRole("button", { name: "Giriş yap" }).click();
   await expect(page).toHaveURL(/\/tr\/admin$/);
 });
 
@@ -22,9 +22,9 @@ test("wrong credentials give one generic message", async ({ page }) => {
   for (const email of [ADMIN.email, `nobody-${randomUUID()}@example.test`]) {
     await page.locator("main").getByLabel("Email").fill(email);
     await page.locator("main").getByLabel("Password").fill("Wrong-Password-1");
-    await page.locator("main").getByRole("button", { name: "Sign In" }).click();
+    await page.locator("main").getByRole("button", { name: "Sign in" }).click();
     await expect(page.locator("main").getByRole("alert")).toHaveText(
-      "Incorrect e-mail or password.",
+      "Incorrect email or password.",
     );
   }
 });
@@ -33,7 +33,7 @@ test("open redirects through ?next are ignored", async ({ page }) => {
   await page.goto("/en/auth/login?next=https://evil.test/en");
   await page.locator("main").getByLabel("Email").fill(ADMIN.email);
   await page.locator("main").getByLabel("Password").fill(ADMIN.password);
-  await page.locator("main").getByRole("button", { name: "Sign In" }).click();
+  await page.locator("main").getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/localhost:\d+\/en$/);
 });
 
@@ -42,16 +42,16 @@ test("register, verify e-mail, then reset the password", async ({ page }) => {
   const email = `e2e-${randomUUID()}@example.test`;
 
   await page.goto("/en/auth/register");
-  await page.locator("main").getByLabel("Full Name").fill("E2E User");
+  await page.locator("main").getByLabel("Full name").fill("E2E User");
   await page.locator("main").getByLabel("Email").fill(email);
   await page.locator("main").getByLabel("Password", { exact: true }).fill("short");
-  await page.locator("main").getByLabel("Confirm Password").fill("short");
-  await page.locator("main").getByRole("button", { name: "Sign Up" }).click();
+  await page.locator("main").getByLabel("Confirm password").fill("short");
+  await page.locator("main").getByRole("button", { name: "Sign up" }).click();
   await expect(page.getByText("Password must be at least 10 characters.")).toBeVisible();
 
   await page.locator("main").getByLabel("Password", { exact: true }).fill("E2e-User-Pass-1");
-  await page.locator("main").getByLabel("Confirm Password").fill("E2e-User-Pass-1");
-  await page.locator("main").getByRole("button", { name: "Sign Up" }).click();
+  await page.locator("main").getByLabel("Confirm password").fill("E2e-User-Pass-1");
+  await page.locator("main").getByRole("button", { name: "Sign up" }).click();
   await expect(page).toHaveURL(/\/en\/auth\/check-email$/);
   await expect(page.locator("main").getByLabel("Email")).toHaveValue(email);
 
@@ -59,12 +59,12 @@ test("register, verify e-mail, then reset the password", async ({ page }) => {
   await page.goto("/en/auth/login");
   await page.locator("main").getByLabel("Email").fill(email);
   await page.locator("main").getByLabel("Password").fill("E2e-User-Pass-1");
-  await page.locator("main").getByRole("button", { name: "Sign In" }).click();
+  await page.locator("main").getByRole("button", { name: "Sign in" }).click();
   await expect(page.locator("main").getByRole("alert")).toContainText("not verified");
 
   await page.goto(await linkFromMail(email, "type=email"));
   await expect(page).toHaveURL(/\/en\/auth\/confirmed$/);
-  await expect(page.getByRole("heading", { name: "E-mail verified" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Email verified" })).toBeVisible();
 
   // Forgot password -> e-mailed link -> recovery session -> new password.
   await page.context().clearCookies();
@@ -77,7 +77,7 @@ test("register, verify e-mail, then reset the password", async ({ page }) => {
   await page.goto(await linkFromMail(email, "type=recovery"));
   await expect(page).toHaveURL(/\/en\/auth\/reset-password$/);
   await page.locator("main").getByLabel("New password").fill("E2e-User-Pass-2");
-  await page.locator("main").getByLabel("Confirm Password").fill("E2e-User-Pass-2");
+  await page.locator("main").getByLabel("Confirm password").fill("E2e-User-Pass-2");
   await page.getByRole("button", { name: "Save password" }).click();
   await expect(page).toHaveURL(/\/en$/);
 
@@ -85,7 +85,7 @@ test("register, verify e-mail, then reset the password", async ({ page }) => {
   await page.goto("/en/auth/login");
   await page.locator("main").getByLabel("Email").fill(email);
   await page.locator("main").getByLabel("Password").fill("E2e-User-Pass-2");
-  await page.locator("main").getByRole("button", { name: "Sign In" }).click();
+  await page.locator("main").getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/\/en$/);
   await expect(page.getByRole("button", { name: "Profile" })).toBeVisible();
 });

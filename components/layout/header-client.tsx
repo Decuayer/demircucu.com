@@ -1,14 +1,15 @@
 "use client";
 
 import { Suspense, useState, type ReactNode } from "react";
-import { useLocale, useTranslations } from "next-intl";
-import { ArrowLeft, Globe, Menu } from "lucide-react";
-import { Link, usePathname, useRouter } from "@/i18n/navigation";
+import { useTranslations } from "next-intl";
+import { ArrowLeft, Menu } from "lucide-react";
+import { Link, usePathname } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 import { KEEP_LOOK_WHILE_LOADING, useHydrated } from "@/lib/react/use-hydrated";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
+import { LocaleSwitch } from "./locale-switch";
 
 const navLinks = [
   { href: "/", key: "home" },
@@ -104,34 +105,6 @@ function BackToSite() {
   );
 }
 
-function LocaleSwitchButton({ onSwitch }: { onSwitch?: () => void }) {
-  const t = useTranslations("nav");
-  const hydrated = useHydrated();
-  return (
-    <Button
-      variant="ghost"
-      size="icon"
-      onClick={onSwitch}
-      disabled={!onSwitch || !hydrated}
-      className={cn("text-muted-foreground hover:text-foreground", KEEP_LOOK_WHILE_LOADING)}
-    >
-      <Globe className="h-4 w-4" />
-      <span className="sr-only">{t("switchLanguage")}</span>
-    </Button>
-  );
-}
-
-function ActiveLocaleSwitch() {
-  const pathname = usePathname();
-  const locale = useLocale();
-  const router = useRouter();
-  return (
-    <LocaleSwitchButton
-      onSwitch={() => router.replace(pathname, { locale: locale === "tr" ? "en" : "tr" })}
-    />
-  );
-}
-
 interface HeaderClientProps {
   /** Session-dependent controls, streamed in after the static shell. */
   desktopAuth: ReactNode;
@@ -169,9 +142,7 @@ export default function HeaderClient({ desktopAuth, mobileAuth }: HeaderClientPr
           />
 
           <div className="flex items-center gap-2">
-            <Suspense fallback={<LocaleSwitchButton />}>
-              <ActiveLocaleSwitch />
-            </Suspense>
+            <LocaleSwitch />
             <ThemeToggle />
 
             {desktopAuth}

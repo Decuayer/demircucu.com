@@ -29,3 +29,32 @@ test("switching locale keeps the other language intact", async ({ page }) => {
   await page.goto("/en/projects");
   await expect(page.locator("h1")).toContainText(EXPECTED.en.projects);
 });
+
+test("the language switch keeps the page, query and hash, by mouse and keyboard", async ({
+  page,
+}) => {
+  await page.goto("/tr/blog/hello-world?ref=e2e#comments");
+  const header = page.locator("header");
+  const english = header.getByRole("radio", { name: "English" });
+  await expect(english).toBeEnabled({ timeout: 30_000 });
+  await expect(header.getByRole("radio", { name: "Türkçe" })).toHaveAttribute(
+    "aria-checked",
+    "true",
+  );
+  await english.click();
+  await expect(page).toHaveURL(/\/en\/blog\/hello-world\?ref=e2e#comments$/);
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+
+  // Keyboard: Tab reaches the current language, an arrow key selects the other one.
+  const current = header.getByRole("radio", { name: "English" });
+  await expect(current).toHaveAttribute("aria-checked", "true");
+  // A full page load: wait until the controls are interactive again.
+  await expect(current).toBeEnabled({ timeout: 30_000 });
+  await current.focus();
+  await page.keyboard.press("ArrowLeft");
+  await expect(page).toHaveURL(/\/tr\/blog\/hello-world\?ref=e2e#comments$/);
+  await expect(header.getByRole("radio", { name: "Türkçe" })).toHaveAttribute(
+    "aria-checked",
+    "true",
+  );
+});

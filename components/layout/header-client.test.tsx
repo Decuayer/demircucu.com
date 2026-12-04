@@ -15,7 +15,10 @@ vi.mock("@/i18n/navigation", () => ({
   ),
   usePathname: () => nav.pathname,
   useRouter: () => ({ replace }),
+  getPathname: ({ href, locale }: { href: string; locale: string }) => `/${locale}${href}`,
 }));
+vi.mock("@/lib/react/navigate", () => ({ navigateTo: (url: string) => replace(url) }));
+vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams() }));
 
 afterEach(() => {
   cleanup();
@@ -51,8 +54,8 @@ describe("HeaderClient", () => {
   it("names the icon-only controls and switches the language", () => {
     renderHeader();
     expect(screen.getByRole("button", { name: "Menüyü aç" })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: tr.nav.switchLanguage }));
-    expect(replace).toHaveBeenCalledWith("/projects", { locale: "en" });
+    fireEvent.click(screen.getByRole("radio", { name: "English" }));
+    expect(replace).toHaveBeenCalledWith("/en/projects");
   });
 
   it("gives way to the admin menu on admin pages: a link back to the site, no site menu", () => {
@@ -63,7 +66,7 @@ describe("HeaderClient", () => {
     expect(screen.queryByRole("navigation", { name: "Ana gezinme" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Menüyü aç" })).toBeNull();
     // Theme, language and the account menu stay.
-    expect(screen.getByRole("button", { name: tr.nav.switchLanguage })).toBeInTheDocument();
+    expect(screen.getByRole("radiogroup", { name: tr.nav.language })).toBeInTheDocument();
     expect(screen.getByText("desktop-auth")).toBeInTheDocument();
   });
 });

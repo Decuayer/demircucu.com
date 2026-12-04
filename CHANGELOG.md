@@ -4,6 +4,21 @@ Notable changes to demircucu.com. The site is deployed continuously from `main` 
 version numbers, so entries are grouped by phase of the 2026 overhaul, newest first, with their
 pull requests. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## Unreleased: community phase 3a, auth forms and language switch
+
+### Changed
+
+- The language control is a sliding TR / EN switch (a radio group: two named options, arrow
+  keys, visible focus, no animation under reduced motion, fixed size). It keeps the path, query
+  and hash.
+- Auth forms: placeholders in both languages on every field, field errors translated and tied to
+  their fields, consistent terms (sentence case; "email" in English).
+
+### Added
+
+- Tests: tr.json and en.json have the same keys and message arguments; every auth form field has a
+  label, a placeholder and the right autocomplete in both languages.
+
 ## Unreleased: community phase 2f, notifications
 
 ### Added
