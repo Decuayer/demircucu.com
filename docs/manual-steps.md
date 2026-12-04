@@ -16,11 +16,13 @@ work and done in one go; each item says where and why. Done items move to the bo
 2. **Allow manual linking:** Authentication → Sign In / Providers → "Allow manual linking": on.
    Needed for linking Google and LinkedIn on the profile page (`docs/auth-setup.md`).
 
-3. **Google sign-in:** create the OAuth client and turn the provider on
-   (`docs/auth-setup.md` → Google).
-4. **LinkedIn sign-in:** create the app with "Sign In with LinkedIn using OpenID Connect" and
-   turn on **LinkedIn (OIDC)** (`docs/auth-setup.md` → LinkedIn).
-5. **Check automatic linking once** after 6: with an existing e-mail and password account,
+3. **Google sign-in:** create the OAuth client, turn the provider on in Supabase, then set
+   `AUTH_GOOGLE_ENABLED=true` in Vercel (Production) and redeploy (`docs/auth-setup.md` →
+   Google). Until then the Google button stays hidden.
+4. **LinkedIn sign-in:** create the app with "Sign In with LinkedIn using OpenID Connect", turn
+   on **LinkedIn (OIDC)** in Supabase, then set `AUTH_LINKEDIN_ENABLED=true` in Vercel
+   (Production) and redeploy (`docs/auth-setup.md` → LinkedIn).
+5. **Check automatic linking once** after 3: with an existing e-mail and password account,
    sign in with Google using the same (verified) address; the result must be one account with
    both providers (profile shows both), not a second account.
 

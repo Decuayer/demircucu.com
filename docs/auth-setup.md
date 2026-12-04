@@ -12,11 +12,15 @@ the code for a session (PKCE, `exchangeCodeForSession`). `next` is only ever a s
 under a locale (`safeNextPath`); anything else falls back to the locale home. Provider errors
 (`?error=`) end on the login page with one generic message.
 
-| Provider | Supabase provider | State                                                                                                                       |
-| -------- | ----------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| Google   | `google`          | on                                                                                                                          |
-| LinkedIn | `linkedin_oidc`   | on                                                                                                                          |
-| Apple    | `apple`           | off until `AUTH_APPLE_ENABLED=true` (server env); without it the button is not rendered and the server refuses the provider |
+| Provider | Supabase provider | Server flag             |
+| -------- | ----------------- | ----------------------- |
+| Google   | `google`          | `AUTH_GOOGLE_ENABLED`   |
+| LinkedIn | `linkedin_oidc`   | `AUTH_LINKEDIN_ENABLED` |
+| Apple    | `apple`           | `AUTH_APPLE_ENABLED`    |
+
+Every provider is off until its flag is `true` (Vercel environment, server-only): without it the
+button is not rendered and the server refuses the provider (`providerDisabled`). Turn a flag on
+only after the provider works in the Supabase panel.
 
 ### Supabase redirect URLs
 
@@ -33,6 +37,7 @@ e-mail links. Each provider's console gets Supabase's own callback,
 2. Credentials → Create OAuth client ID → Web application. Authorised JavaScript origin
    `https://demircucu.com`; authorised redirect URI `https://<project-ref>.supabase.co/auth/v1/callback`.
 3. Supabase → Authentication → Sign In / Providers → Google: on, paste the client ID and secret.
+4. Vercel (Production): `AUTH_GOOGLE_ENABLED=true`, then redeploy.
 
 ### LinkedIn (OpenID Connect)
 
@@ -41,6 +46,7 @@ e-mail links. Each provider's console gets Supabase's own callback,
 2. Auth → Authorized redirect URL: `https://<project-ref>.supabase.co/auth/v1/callback`.
 3. Supabase → Providers → **LinkedIn (OIDC)** (not the deprecated "LinkedIn"): on, client ID
    and secret.
+4. Vercel (Production): `AUTH_LINKEDIN_ENABLED=true`, then redeploy.
 
 ### Apple (prepared, off)
 

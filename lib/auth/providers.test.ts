@@ -1,14 +1,25 @@
 import { describe, expect, it } from "vitest";
-import { enabledOAuthProviders, isAppleEnabled, isProviderEnabled } from "./providers";
+import { enabledOAuthProviders, isProviderEnabled } from "./providers";
 import { authErrorCode, SUPABASE_AUTH_ERRORS } from "./error-map";
 import { ACTION_ERROR_CODES } from "@/lib/actions/result";
 
 describe("OAuth providers", () => {
-  it("has Google and LinkedIn on, Apple only with the server flag", () => {
-    expect(enabledOAuthProviders({})).toEqual(["google", "linkedin_oidc"]);
-    expect(isAppleEnabled({ AUTH_APPLE_ENABLED: "1" })).toBe(false);
-    expect(isProviderEnabled("apple", { AUTH_APPLE_ENABLED: " true " })).toBe(true);
-    expect(enabledOAuthProviders({ AUTH_APPLE_ENABLED: "true" })).toContain("apple");
+  it("keeps every provider off without its server flag", () => {
+    expect(enabledOAuthProviders({})).toEqual([]);
+  });
+
+  it("turns each provider on only with its own flag set to true", () => {
+    expect(enabledOAuthProviders({ AUTH_GOOGLE_ENABLED: "true" })).toEqual(["google"]);
+    expect(enabledOAuthProviders({ AUTH_LINKEDIN_ENABLED: " true " })).toEqual(["linkedin_oidc"]);
+    expect(isProviderEnabled("apple", { AUTH_APPLE_ENABLED: "true" })).toBe(true);
+    expect(isProviderEnabled("google", { AUTH_GOOGLE_ENABLED: "1" })).toBe(false);
+    expect(
+      enabledOAuthProviders({
+        AUTH_GOOGLE_ENABLED: "true",
+        AUTH_LINKEDIN_ENABLED: "true",
+        AUTH_APPLE_ENABLED: "true",
+      }),
+    ).toEqual(["google", "linkedin_oidc", "apple"]);
   });
 });
 
