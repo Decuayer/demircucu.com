@@ -1,118 +1,94 @@
 "use client";
 
-import { getPublicDisplayName, type DisplayNameFields } from "@/lib/users/display-name";
-import { useState, useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { toast } from "sonner";
-import { Eye, EyeOff, MessageSquare, Trash2 } from "lucide-react";
-import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Link } from "@/i18n/navigation";
-import { getTranslated } from "@/lib/i18n-utils";
+import { BulkBar, useSelection } from "@/components/admin/bulk";
+import { bulkModerateComments } from "@/app/actions/admin-users";
 import { formatDate } from "@/lib/format-date";
-import { deleteComment, setCommentHidden } from "@/app/actions/admin";
-import { useActionErrorMessage } from "@/lib/actions/use-action-error";
+import { getPublicDisplayName, type DisplayNameFields } from "@/lib/users/display-name";
 
-interface ModeratedComment {
+export interface ModeratedComment {
   id: string;
   content: string;
   hidden: boolean;
   createdAt: Date;
-  author: DisplayNameFields & { email: string };
-  post: { titleTr: string | null; titleEn: string | null; slug: string };
+  author: DisplayNameFields & { id: string; email: string };
+  post: { slug: string; titleTr: string | null; titleEn: string | null };
 }
 
-export default function AdminCommentsClient({
-  initialComments,
-}: {
-  initialComments: ModeratedComment[];
-}) {
-  const t = useTranslations("admin");
+/** Comments of the current page with selection and bulk hide, show and delete (G5). */
+export default function AdminCommentsClient({ comments }: { comments: ModeratedComment[] }) {
+  const t = useTranslations("adminModeration");
   const locale = useLocale();
-  const errorMessage = useActionErrorMessage();
-  const [comments, setComments] = useState(initialComments);
-  const [isPending, startTransition] = useTransition();
-
-  const toggleHidden = (comment: ModeratedComment) =>
-    startTransition(async () => {
-      const res = await setCommentHidden({ id: comment.id, hidden: !comment.hidden });
-      if (res.error) return void toast.error(errorMessage(res.error));
-      setComments((prev) =>
-        prev.map((c) => (c.id === comment.id ? { ...c, hidden: !comment.hidden } : c)),
-      );
-      toast.success(comment.hidden ? t("commentShown") : t("commentHidden"));
-    });
-
-  const remove = (id: string) =>
-    startTransition(async () => {
-      if (!window.confirm(t("commentDeleteConfirm"))) return;
-      const res = await deleteComment(id);
-      if (res.error) return void toast.error(errorMessage(res.error));
-      setComments((prev) => prev.filter((c) => c.id !== id));
-      toast.success(t("commentDeleted"));
-    });
+  const selection = useSelection(comments.map((comment) => comment.id));
+  const run = (action: "hide" | "show" | "delete") => async (ids: string[]) =>
+    bulkModerateComments(action, { ids });
 
   return (
-    <div className="space-y-6">
-      <h1 className="flex items-center gap-3 text-2xl font-bold">
-        <MessageSquare className="h-6 w-6 text-link" />
-        {t("comments")}
-      </h1>
-
-      {comments.length === 0 && <p className="text-muted-foreground">{t("noComments")}</p>}
-
-      <div className="space-y-3">
-        {comments.map((comment) => (
-          <Card key={comment.id} className="border-border/50 bg-card/50">
-            <CardContent className="space-y-3 p-4">
-              <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-                <div className="flex flex-wrap items-center gap-2">
+    <div className="space-y-3">
+      <BulkBar
+        selected={selection.selected}
+        onDone={selection.clear}
+        selectAll={
+          <label className="flex items-center gap-2 px-2 text-sm">
+            <input
+              type="checkbox"
+              checked={selection.all}
+              onChange={selection.toggleAll}
+              className="accent-primary"
+            />
+            {t("selectAll")}
+          </label>
+        }
+        actions={[
+          { key: "hide", label: t("hide"), run: run("hide") },
+          { key: "show", label: t("show"), run: run("show") },
+          { key: "delete", label: t("delete"), destructive: true, run: run("delete") },
+        ]}
+      />
+      {comments.length === 0 ? (
+        <p className="text-sm text-muted-foreground">{t("noComments")}</p>
+      ) : (
+        <ul
+          className="divide-y divide-border/60 rounded-lg border border-border/60"
+          data-testid="comment-list"
+        >
+          {comments.map((comment) => (
+            <li key={comment.id} className="flex gap-3 p-4">
+              <input
+                type="checkbox"
+                aria-label={t("select", {
+                  name: getPublicDisplayName(comment.author) ?? comment.author.email,
+                })}
+                checked={selection.selected.has(comment.id)}
+                onChange={() => selection.toggle(comment.id)}
+                className="mt-1 accent-primary"
+              />
+              <div className="min-w-0 flex-1 space-y-1">
+                <div className="flex flex-wrap items-center gap-2 text-sm">
                   <span className="font-medium">
                     {getPublicDisplayName(comment.author) ?? comment.author.email}
                   </span>
-                  <span className="text-muted-foreground">
-                    {formatDate(comment.createdAt, locale, {
-                      dateStyle: "medium",
-                      timeStyle: "short",
-                    })}
+                  {comment.hidden && <Badge variant="outline">{t("hidden")}</Badge>}
+                  <span className="text-xs text-muted-foreground">
+                    {formatDate(comment.createdAt, locale)}
                   </span>
-                  {comment.hidden && <Badge variant="secondary">{t("hiddenBadge")}</Badge>}
                 </div>
-                <Link href={`/blog/${comment.post.slug}`} className="text-link hover:underline">
-                  {getTranslated(comment.post, "title", locale)}
-                </Link>
-              </div>
-              <p className="text-sm whitespace-pre-wrap text-muted-foreground">{comment.content}</p>
-              <div className="flex gap-2">
-                <Button
-                  size="sm"
-                  variant="outline"
-                  disabled={isPending}
-                  onClick={() => toggleHidden(comment)}
+                <p className="text-sm break-words whitespace-pre-wrap text-muted-foreground">
+                  {comment.content}
+                </p>
+                <a
+                  href={`/${locale}/blog/${comment.post.slug}`}
+                  className="text-xs text-link hover:underline"
                 >
-                  {comment.hidden ? (
-                    <Eye className="mr-2 h-4 w-4" />
-                  ) : (
-                    <EyeOff className="mr-2 h-4 w-4" />
-                  )}
-                  {comment.hidden ? t("showComment") : t("hideComment")}
-                </Button>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  className="text-destructive"
-                  disabled={isPending}
-                  onClick={() => remove(comment.id)}
-                >
-                  <Trash2 className="mr-2 h-4 w-4" />
-                  {t("delete")}
-                </Button>
+                  {(locale === "en" ? comment.post.titleEn : comment.post.titleTr) ||
+                    comment.post.slug}
+                </a>
               </div>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

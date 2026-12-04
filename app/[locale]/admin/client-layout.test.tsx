@@ -3,6 +3,7 @@ import { NextIntlClientProvider } from "next-intl";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import tr from "@/messages/tr.json";
+import { ROLE_PERMISSIONS } from "@/lib/auth/permissions";
 import AdminLayout, { activeAdminItem } from "./client-layout";
 
 const nav = vi.hoisted(() => ({ pathname: "/admin/projects/abc/edit" }));
@@ -41,7 +42,7 @@ afterEach(cleanup);
 const renderLayout = () =>
   render(
     <NextIntlClientProvider locale="tr" messages={tr}>
-      <AdminLayout>
+      <AdminLayout permissions={ROLE_PERMISSIONS.ADMIN}>
         <p>content</p>
       </AdminLayout>
     </NextIntlClientProvider>,

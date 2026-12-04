@@ -227,9 +227,19 @@ const ADMIN_READS: { name: string; run: () => Promise<unknown> }[] = [
   { name: "adminListExperiences", run: () => adminData.adminListExperiences() },
   { name: "adminListPosts", run: () => adminData.adminListPosts() },
   { name: "adminGetPost", run: async () => adminData.adminGetPost((await helloPost()).id) },
-  { name: "adminListContactMessages", run: () => adminData.adminListContactMessages() },
+  { name: "adminSearchMessages", run: () => adminData.adminSearchMessages({}) },
   { name: "adminListMediaFiles", run: () => adminData.adminListMediaFiles() },
-  { name: "adminListComments", run: () => adminData.adminListComments() },
+  { name: "adminSearchComments", run: () => adminData.adminSearchComments({}) },
+  { name: "adminListUsers", run: () => adminData.adminListUsers({}) },
+  { name: "adminGetUser", run: () => adminData.adminGetUser(SEED_USER_ID) },
+  { name: "adminReviewQueue", run: () => adminData.adminReviewQueue({}) },
+  {
+    name: "adminReviewDetail",
+    run: async () => adminData.adminReviewDetail((await helloPost()).id),
+  },
+  { name: "adminListAudit", run: () => adminData.adminListAudit({}) },
+  { name: "adminNotificationChannels", run: () => adminData.adminNotificationChannels() },
+  { name: "adminListDeliveries", run: () => adminData.adminListDeliveries({}) },
   { name: "adminGetSiteSettings", run: () => adminData.adminGetSiteSettings() },
   { name: "adminListTags", run: () => adminData.adminListTags() },
   { name: "adminListTagOptions", run: () => adminData.adminListTagOptions() },
@@ -292,9 +302,9 @@ const EXPECTED_AUDIT: Record<string, AuditAction> = {
   deleteTag: "tag.deleted",
 };
 
-/** What a MODERATOR may do: comment moderation and the comment list. */
+/** What a MODERATOR may do: comment moderation, the comment list and the review screens. */
 const MODERATOR_ACTIONS = new Set(["setCommentHidden", "deleteComment"]);
-const MODERATOR_READS = new Set(["adminListComments"]);
+const MODERATOR_READS = new Set(["adminSearchComments", "adminReviewQueue", "adminReviewDetail"]);
 
 const actionAudits = () =>
   prisma.auditLog.findMany({ where: { NOT: { action: "auth.access_denied" } } });
@@ -362,9 +372,12 @@ describe("authorization matrix: admin actions", () => {
       },
     );
 
-    it("reads the comment list", async () => {
+    it("reads the comment list and the review screens", async () => {
       await setRole("MODERATOR");
-      await expect(adminData.adminListComments()).resolves.toBeDefined();
+      await expect(adminData.adminSearchComments({})).resolves.toBeDefined();
+      await expect(adminData.adminReviewQueue({})).resolves.toEqual([]);
+      // The owner's post is no community post: nothing to review.
+      await expect(adminData.adminReviewDetail((await helloPost()).id)).resolves.toBeNull();
     });
   });
 

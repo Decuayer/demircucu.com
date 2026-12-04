@@ -213,3 +213,13 @@ owner key), for the admin clean-up tool.
 - A community post is written in one language: on the other locale's page its title, summary
   and body carry `lang`, a note names the language, canonical and hreflang point to the post's
   own language, and `BlogPosting` names the author as a Person with a link to their posts.
+
+**Reviewers** (`/admin/blog/review`, `blog.review`: admins and moderators):
+
+- The queue: new posts and revisions waiting for review, filtered by kind and language, oldest
+  first by default.
+- One post: a new post as it would be published, or the open revision next to the live version
+  with a word diff of title, summary and text (`<del>` / `<ins>`, `lib/blog/review.ts` with
+  `diff`) and a preview. Decisions: approve, request changes, reject (a note to the author is
+  required for these, sent by e-mail), unpublish; admins also republish, delete and open the full
+  editor.

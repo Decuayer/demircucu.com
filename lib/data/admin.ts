@@ -3,9 +3,15 @@ import { prisma } from "@/lib/prisma";
 import type { MediaScope, MediaSource } from "@prisma/client";
 import type { z } from "zod";
 import { requirePermission } from "@/lib/auth/guards";
+import { reviewDetail, reviewQueueView, type reviewQueueSchema } from "@/lib/blog/review";
+import { listAuditLog, type AuditQuery } from "@/lib/audit/query";
 import { preferenceMatrix } from "@/lib/notifications/preferences";
 import { channelViews } from "@/lib/notifications/config";
-import { listDeliveries, type deliveryQuerySchema } from "@/lib/notifications/inbox";
+import {
+  listDeliveries,
+  listNotifications,
+  type deliveryQuerySchema,
+} from "@/lib/notifications/inbox";
 import { getUserDetail, listUsers, type UserListQuery } from "@/lib/admin/users";
 import {
   listComments,
@@ -161,11 +167,6 @@ export async function adminGetPost(id: string) {
   return row && { ...row, tags: toLinks(row.tags) };
 }
 
-export async function adminListContactMessages() {
-  await requirePermission("messages.manage");
-  return prisma.contactMessage.findMany({ orderBy: { createdAt: "desc" } });
-}
-
 export interface AdminMediaItem {
   id: string;
   name: string;
@@ -299,18 +300,6 @@ export async function unusedGithubMediaIds(): Promise<string[]> {
   return files.filter((f) => Object.values(f._count).every((n) => n === 0)).map((f) => f.id);
 }
 
-export async function adminListComments() {
-  await requirePermission("comments.moderate");
-  return prisma.comment.findMany({
-    include: {
-      author: { select: { name: true, email: true, username: true, displayNamePreference: true } },
-      post: { select: { titleTr: true, titleEn: true, slug: true } },
-    },
-    orderBy: { createdAt: "desc" },
-    take: 200,
-  });
-}
-
 export async function adminGetSiteSettings() {
   await requirePermission("settings.manage");
   return prisma.siteSettings.findUnique({ where: { id: "main" } });
@@ -390,6 +379,11 @@ export async function adminSearchMessages(query: z.input<typeof messageListSchem
 
 // --- Notifications (community phase 2f) ---------------------------------------------------------
 
+export async function adminMyNotifications(unread: boolean, locale: "tr" | "en") {
+  const user = await requirePermission("admin.access");
+  return listNotifications(user.id, { unread, take: 30 }, locale);
+}
+
 export async function adminNotificationPreferences() {
   const user = await requirePermission("admin.access");
   return preferenceMatrix(user.id);
@@ -403,4 +397,23 @@ export async function adminNotificationChannels() {
 export async function adminListDeliveries(query: z.input<typeof deliveryQuerySchema>) {
   await requirePermission("notifications.manage");
   return listDeliveries(query);
+}
+
+// --- Audit log (community phase 3d) --------------------------------------------------------------
+
+export async function adminListAudit(query: AuditQuery) {
+  await requirePermission("audit.view");
+  return listAuditLog(query);
+}
+
+// --- Community review (community phase 3d) -------------------------------------------------------
+
+export async function adminReviewQueue(query: z.input<typeof reviewQueueSchema>) {
+  await requirePermission("blog.review");
+  return reviewQueueView(query);
+}
+
+export async function adminReviewDetail(postId: string) {
+  await requirePermission("blog.review");
+  return reviewDetail(postId);
 }

@@ -4,6 +4,25 @@ Notable changes to demircucu.com. The site is deployed continuously from `main` 
 version numbers, so entries are grouped by phase of the 2026 overhaul, newest first, with their
 pull requests. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## Unreleased: community phase 3d, admin screens
+
+### Added
+
+- Users: server-side search, filters, sort and pages; a user's page with profile edit, ban and
+  unban, role, quota, posts, comments, audit timeline and deletion.
+- Review queue for community posts and revisions with a word diff against the live version and
+  decisions with a note to the author.
+- Comment and message moderation with server-side search and bulk actions.
+- Notification centre: the bell with the unread count, the list, the preference matrix, SMS and
+  WhatsApp settings with test and switch, and the delivery log with retry.
+- Audit log viewer with filters.
+
+### Changed
+
+- The admin menu shows only the sections the role may open; moderators start at the review
+  queue.
+- `diff` is a direct dependency (it was in the lockfile already).
+
 ## Unreleased: community phase 3c, community editor and public blog
 
 ### Added

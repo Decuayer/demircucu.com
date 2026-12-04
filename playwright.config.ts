@@ -56,6 +56,7 @@ const CROSS_BROWSER_SPECS = [/[\\/]smoke\.spec\.ts$/, /[\\/]a11y-gate\.spec\.ts$
 const ADMIN_SPECS = [
   "a11y-errors",
   "admin-a11y",
+  "admin-community",
   "admin-cache",
   "admin-header",
   "admin-media",

@@ -77,6 +77,13 @@ not added (decision of 2026-12-04):
 
 For this single-owner site, the triggers plus database backups are the proportionate control.
 
+## Viewer
+
+`/admin/audit` (`audit.view`, ADMIN): read-only, newest first, filters on the indexed columns
+(area / action prefix, outcome, target type and id, actor id, time range), 50 records a page; the
+changes, context, reason, request id, IP address and user agent of a record open per row. A user's
+page shows that user's timeline (records by and about them).
+
 ## Retention
 
 Records are kept for `PlatformSettings.auditRetentionMonths` (default 12 months), then removed by
