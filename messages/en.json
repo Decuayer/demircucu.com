@@ -581,7 +581,13 @@
     "providerDisabled": "This sign-in method is not available right now.",
     "reauthenticationNeeded": "Sign in again to do this.",
     "usernameTaken": "This username is taken.",
-    "usernameCooldown": "You changed your username recently; you can change it again after the waiting period."
+    "usernameCooldown": "You changed your username recently; you can change it again after the waiting period.",
+    "imageTooLarge": "The image is too large. Choose a file within the size limit.",
+    "dailyImageLimit": "You reached today's image upload limit. You can try again tomorrow.",
+    "storageQuotaExceeded": "Your storage is full. Delete images you no longer use to make room.",
+    "dailyLimitReached": "You reached today's limit. You can try again tomorrow.",
+    "blockedUrl": "Images cannot be taken from this address. Use a public https address.",
+    "fetchFailed": "The image could not be downloaded from this address."
   },
   "validation": {
     "required": "This field is required.",

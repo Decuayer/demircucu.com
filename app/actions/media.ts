@@ -1,6 +1,8 @@
 "use server";
 
+import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+import { unusedUserImages } from "@/lib/media/user-media";
 import { requirePermission } from "@/lib/auth/guards";
 import { actorOf, withAudit } from "@/lib/audit/record";
 import { fieldChanges } from "@/lib/audit/redact";
@@ -95,7 +97,8 @@ export async function listLibraryImages(): Promise<ActionResult<{ images: Librar
   try {
     await requirePermission("media.manage");
     const images = await prisma.mediaFile.findMany({
-      where: { type: { startsWith: "image/" }, NOT: { type: "image/x-icon" } },
+      // The admin library only: users' own uploads stay out of the admin editor's picker.
+      where: { scope: "ADMIN", type: { startsWith: "image/" }, NOT: { type: "image/x-icon" } },
       orderBy: { createdAt: "desc" },
       take: 200,
       select: { id: true, name: true, path: true, width: true, height: true },
@@ -103,5 +106,56 @@ export async function listLibraryImages(): Promise<ActionResult<{ images: Librar
     return ok({ images });
   } catch (error) {
     return toActionFailure(error, "listLibraryImages");
+  }
+}
+
+const unusedInput = z.object({ ids: z.array(idSchema).min(1).max(500) });
+
+/**
+ * Deletes users' images that are older than the clean-up age and referenced nowhere, after the
+ * admin confirmed the list. Ids that are no longer unused are skipped; each deletion is recorded.
+ */
+export async function deleteUnusedUserImages(
+  input: z.input<typeof unusedInput>,
+): Promise<ActionResult<{ deleted: number }>> {
+  try {
+    const actor = await requirePermission("media.manage");
+    const { ids } = unusedInput.parse(input);
+    const settings = await prisma.platformSettings.findUnique({
+      where: { id: "main" },
+      select: { unusedImageAgeDays: true },
+    });
+    const unused = new Map(
+      (await unusedUserImages(settings?.unusedImageAgeDays ?? 30)).map((file) => [file.id, file]),
+    );
+    let deleted = 0;
+    for (const id of ids) {
+      const file = unused.get(id);
+      if (!file) continue;
+      try {
+        await withAudit(actorOf(actor), async (tx, audit) => {
+          await tx.mediaFile.delete({ where: { id } });
+          const storage = await deleteFileFromStorage(file.path);
+          if (!storage.success) throw new StorageDeleteError();
+          audit({
+            action: "media.user_unused_deleted",
+            targetType: "media_file",
+            targetId: id,
+            metadata: { ownerId: file.ownerId, size: file.size },
+          });
+        });
+        deleted++;
+      } catch (error) {
+        // Referenced again in the meantime (foreign key) or storage unavailable: keep the file.
+        console.error(
+          "[action:deleteUnusedUserImages]",
+          error instanceof Error ? error.name : "unknown",
+        );
+      }
+    }
+    invalidate({ entity: "media" });
+    return ok({ deleted });
+  } catch (error) {
+    return toActionFailure(error, "deleteUnusedUserImages");
   }
 }

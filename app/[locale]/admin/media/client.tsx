@@ -97,6 +97,8 @@ export default function AdminMediaClient({ initialFiles }: AdminMediaClientProps
         source: "UPLOAD",
         repoFullName: null,
         originUrl: null,
+        scope: "ADMIN",
+        ownerId: null,
         usageCount: 0,
         usedIn: [],
       },

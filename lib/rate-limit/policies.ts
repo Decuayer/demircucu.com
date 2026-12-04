@@ -34,6 +34,9 @@ export const RATE_LIMITS = {
   // Live username availability checks while typing (debounced in the browser).
   usernameCheckPerUser: { name: "username-check-user", limit: 60, windowSeconds: MINUTE },
   usernameCheckPerIp: { name: "username-check-ip", limit: 120, windowSeconds: MINUTE },
+  // Users' image uploads and URL imports (signing, completing, importing).
+  userMediaPerUser: { name: "user-media-user", limit: 30, windowSeconds: 10 * MINUTE },
+  userMediaImportPerUser: { name: "user-media-import-user", limit: 10, windowSeconds: 10 * MINUTE },
   // Starting a social sign-in or an account link.
   oauthStartPerIp: { name: "oauth-start-ip", limit: 20, windowSeconds: 10 * MINUTE },
   // Analytics beacons: a page view, its engagement beacon and a few clicks per page.

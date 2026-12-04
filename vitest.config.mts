@@ -112,11 +112,11 @@ export default defineConfig({
         autoUpdate: process.env.CI
           ? false
           : (newThreshold: number) => Math.floor(newThreshold * 100) / 100,
-        lines: 89.96,
-        statements: 88.59,
-        functions: 87.15,
-        branches: 81.63,
-        "lib/**": { lines: 91.16, statements: 89.95, functions: 89.1, branches: 82.3 },
+        lines: 90.43,
+        statements: 88.93,
+        functions: 87.65,
+        branches: 81.97,
+        "lib/**": { lines: 91.66, statements: 90.39, functions: 89.87, branches: 82.78 },
       },
     },
   },

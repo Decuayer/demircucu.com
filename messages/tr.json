@@ -581,7 +581,13 @@
     "providerDisabled": "Bu giriş yöntemi şu anda kullanılamıyor.",
     "reauthenticationNeeded": "Bu işlem için yeniden giriş yapmanız gerekiyor.",
     "usernameTaken": "Bu kullanıcı adı alınmış.",
-    "usernameCooldown": "Kullanıcı adınızı yakın zamanda değiştirdiniz; bekleme süresi dolmadan yeniden değiştiremezsiniz."
+    "usernameCooldown": "Kullanıcı adınızı yakın zamanda değiştirdiniz; bekleme süresi dolmadan yeniden değiştiremezsiniz.",
+    "imageTooLarge": "Görsel çok büyük. İzin verilen en büyük boyutu aşmayan bir dosya seçin.",
+    "dailyImageLimit": "Bugünkü görsel yükleme sınırına ulaştınız. Yarın yeniden deneyebilirsiniz.",
+    "storageQuotaExceeded": "Depolama alanınız doldu. Kullanmadığınız görselleri silerek yer açın.",
+    "dailyLimitReached": "Bugünkü sınıra ulaştınız. Yarın yeniden deneyebilirsiniz.",
+    "blockedUrl": "Bu adresten görsel alınamıyor. Herkese açık bir https adresi kullanın.",
+    "fetchFailed": "Görsel bu adresten indirilemedi."
   },
   "validation": {
     "required": "Bu alan zorunludur.",
