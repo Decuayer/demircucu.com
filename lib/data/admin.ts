@@ -1,7 +1,15 @@
 import "server-only";
 import { prisma } from "@/lib/prisma";
 import type { MediaScope, MediaSource } from "@prisma/client";
+import type { z } from "zod";
 import { requirePermission } from "@/lib/auth/guards";
+import { getUserDetail, listUsers, type UserListQuery } from "@/lib/admin/users";
+import {
+  listComments,
+  listMessages,
+  type commentListSchema,
+  type messageListSchema,
+} from "@/lib/admin/moderation";
 import type { TagSource } from "@prisma/client";
 import type { TagOption } from "@/lib/tags/options";
 
@@ -351,4 +359,28 @@ export async function adminListTags(): Promise<AdminTag[]> {
       posts: _count.blogPostTags,
     },
   }));
+}
+
+// --- Users, comments and messages (community phase 2e) ----------------------------------------
+
+/** `/admin/users`: search, filters, sort and pages from the query string. */
+export async function adminListUsers(query: UserListQuery) {
+  await requirePermission("users.manage");
+  return listUsers(query);
+}
+
+/** `/admin/users/[id]`: profile, posts, comments, quota and audit timeline. */
+export async function adminGetUser(id: string) {
+  await requirePermission("users.manage");
+  return getUserDetail(id);
+}
+
+export async function adminSearchComments(query: z.input<typeof commentListSchema>) {
+  await requirePermission("comments.moderate");
+  return listComments(query);
+}
+
+export async function adminSearchMessages(query: z.input<typeof messageListSchema>) {
+  await requirePermission("messages.manage");
+  return listMessages(query);
 }

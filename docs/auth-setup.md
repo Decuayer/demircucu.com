@@ -133,3 +133,31 @@ React `cache`), so these changes apply to the **next server call**, whatever the
 `app_metadata.onboarded` is only read by the proxy to decide on a redirect (UX); the guards use
 the profile (`onboardingCompletedAt`, `usernameConfirmedAt`). Existing users get
 `onboarded: false` from the username backfill until they confirm their username.
+
+## User management
+
+`lib/admin/users.ts` (actions in `app/actions/admin-users.ts`, all `users.manage`, ADMIN only):
+
+- **Ban:** until a time or permanently, with a required reason. Applied in the app
+  (`Profile.bannedAt/bannedUntil/banReason`, read by every guard on every call) and in Supabase
+  Auth (`ban_duration`, so session refreshes fail), in one transaction: if Supabase refuses, the
+  database change is rolled back (`authProviderFailed`). Lifting the ban clears both.
+- **Roles:** USER, MODERATOR, ADMIN; a change applies to the next server call.
+- **Protections:** the last active admin can never be demoted, banned or deleted
+  (`lastAdmin`); nobody bans themselves (`selfBan`).
+- **Profile edits:** name, username (the admin skips the change cooldown), bio, display name
+  preference, avatar removal.
+- **Deletion** (by an admin, or by the user themselves, also when banned): `anonymize` keeps
+  published and archived posts without an author ("deleted user") and the images they use;
+  `remove` deletes the user's posts and images too. Unpublished work and unused images go in
+  both cases. The Supabase user is deleted after the database transaction (its trigger then
+  deletes the profile, comments and likes); a failed Auth deletion is reported and can be
+  retried.
+
+Every change is recorded in the audit log (`user.banned`, `user.unbanned`, `user.role_changed`,
+`user.profile_updated`, `user.username_changed`, `user.deleted`).
+
+Admin searches (users, comments, messages) are case-insensitive substring searches over these
+small tables (`ILIKE`, with `%` and `_` escaped so they match literally); an index-backed search
+(`pg_trgm`) is the next step only if the tables grow large. Bulk comment and message actions
+write one audit record per item.

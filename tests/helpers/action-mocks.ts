@@ -46,9 +46,18 @@ vi.mock("next/headers", () => ({
 /** Supabase admin API used by account services (`app_metadata` updates); calls are recorded. */
 export const supabaseAdmin = {
   updates: [] as { id: string; attributes: Record<string, unknown> }[],
+  deleted: [] as string[],
   failNext: false,
   auth: {
     admin: {
+      deleteUser: vi.fn(async (id: string) => {
+        if (supabaseAdmin.failNext) {
+          supabaseAdmin.failNext = false;
+          return { data: { user: null }, error: { code: "unexpected_failure", status: 500 } };
+        }
+        supabaseAdmin.deleted.push(id);
+        return { data: { user: null }, error: null };
+      }),
       updateUserById: vi.fn(async (id: string, attributes: Record<string, unknown>) => {
         if (supabaseAdmin.failNext) {
           supabaseAdmin.failNext = false;
