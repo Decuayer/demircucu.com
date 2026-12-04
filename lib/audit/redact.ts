@@ -9,6 +9,7 @@ export const SENSITIVE_KEY =
   /(pass(word|wd|phrase)?|secret|token|api[-_]?key|authorization|cookie|credential|private[-_]?key|otp|signature|ciphertext|auth[-_]?tag|iv$)/i;
 
 const MAX_STRING = 500;
+const PROTOTYPE_KEYS: ReadonlySet<string> = new Set(["__proto__", "constructor", "prototype"]);
 const MAX_DEPTH = 6;
 
 export type Json = string | number | boolean | null | Json[] | { [key: string]: Json };
@@ -25,11 +26,13 @@ export function redact(value: unknown, depth = 0): Json {
   if (depth >= MAX_DEPTH) return "[truncated]";
   if (Array.isArray(value)) return value.map((item) => redact(item, depth + 1));
   if (typeof value === "object") {
-    const out: { [key: string]: Json } = {};
-    for (const [key, item] of Object.entries(value)) {
-      out[key] = SENSITIVE_KEY.test(key) ? REDACTED : redact(item, depth + 1);
-    }
-    return out;
+    // Built with fromEntries (own data properties) and without prototype keys, so a key taken
+    // from request data can never write to an object prototype.
+    return Object.fromEntries(
+      Object.entries(value)
+        .filter(([key]) => !PROTOTYPE_KEYS.has(key))
+        .map(([key, item]) => [key, SENSITIVE_KEY.test(key) ? REDACTED : redact(item, depth + 1)]),
+    );
   }
   return null;
 }

@@ -36,6 +36,14 @@ describe("redact", () => {
     expect(value).toMatchObject({ at: "2026-01-01T00:00:00.000Z", size: "10" });
     expect((value as { text: string }).text).toHaveLength(501);
   });
+
+  it("drops prototype keys from untrusted objects", () => {
+    const untrusted: unknown = JSON.parse(
+      '{"__proto__": {"polluted": true}, "constructor": 1, "ok": 2}',
+    );
+    expect(redact(untrusted)).toEqual({ ok: 2 });
+    expect(Object.prototype).not.toHaveProperty("polluted");
+  });
 });
 
 describe("fieldChanges", () => {
