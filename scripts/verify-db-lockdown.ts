@@ -44,13 +44,38 @@ async function main(): Promise<boolean> {
     SELECT tgname FROM pg_trigger WHERE tgrelid = 'auth.users'::regclass AND NOT tgisinternal
     ORDER BY 1`);
     const names = triggers.map((t) => t.tgname);
+    // The community identity migration replaced on_auth_user_email_changed with
+    // on_auth_user_updated (e-mail, confirmation, last sign-in, providers).
+    const [community] = await q<{ applied: boolean }>(`
+    SELECT EXISTS (
+      SELECT 1 FROM "_prisma_migrations"
+      WHERE migration_name = '20261204100000_community_identity' AND finished_at IS NOT NULL
+    ) AS applied`);
+    const expected = community?.applied
+      ? ["on_auth_user_created", "on_auth_user_deleted", "on_auth_user_updated"]
+      : ["on_auth_user_created", "on_auth_user_deleted", "on_auth_user_email_changed"];
     check(
       "auth.users profile triggers",
-      ["on_auth_user_created", "on_auth_user_deleted", "on_auth_user_email_changed"].every((t) =>
-        names.includes(t),
-      ),
+      expected.every((t) => names.includes(t)) && names.length === expected.length,
       names,
     );
+
+    // Present once the community migrations are applied.
+    const integrity = await q<{ tgname: string }>(`
+    SELECT tgname FROM pg_trigger
+    WHERE tgrelid IN (to_regclass('public."BlogPost"'), to_regclass('public."AuditLog"'))
+      AND NOT tgisinternal
+    ORDER BY 1`);
+    if (community?.applied) {
+      const integrityNames = integrity.map((t) => t.tgname);
+      check(
+        "blog status sync and audit log immutability triggers",
+        ["audit_log_immutable_rows", "audit_log_immutable_truncate", "blog_post_status_sync"].every(
+          (t) => integrityNames.includes(t),
+        ),
+        integrityNames,
+      );
+    }
 
     const [orphans] = await q<{ n: number }>(`
     SELECT count(*)::int AS n FROM auth.users u
