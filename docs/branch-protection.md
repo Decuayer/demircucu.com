@@ -35,7 +35,7 @@ squash commit takes the pull request title, head branches are deleted after merg
 | `Dependency review`                    | `security.yml` (pull requests only)              |
 | `Secret scan (gitleaks)`               | `security.yml`                                   |
 
-The E2E shards (`E2E (shard 1/2)`, `E2E (shard 2/2)`), `E2E scope`, `E2E report` and
+The E2E shards (`E2E shard (1)`, `E2E shard (2)`), `E2E scope`, `E2E report` and
 `Lighthouse (report only)` are not required: the combining job carries their result, and passes
 when only documentation changed (`docs/testing.md`, "CI E2E scope").
 
