@@ -23,6 +23,9 @@ pull requests. The format follows [Keep a Changelog](https://keepachangelog.com/
 
 ### Fixed
 
+- Transactional e-mail through Resend: Supabase Auth's confirmation and password reset e-mails
+  move from the built-in service, which only delivers to the Supabase team, to Resend over SMTP
+  (panel setup in `docs/email.md`); the admins get an e-mail for each contact message.
 - Header controls and the admin phone menu are disabled until the page is interactive, so an
   early tap is not lost (#53, #54).
 - The `minimatch` advisory, through `shadcn` 4.23.1 (#52).
