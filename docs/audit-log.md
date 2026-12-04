@@ -23,6 +23,29 @@ are added by later phases.
 Indexes: `(occurredAt)`, `(actorId, occurredAt)`, `(targetType, targetId, occurredAt)`,
 `(action, occurredAt)`, `(ipAddress, occurredAt)`.
 
+## Writing records
+
+- One writer, `lib/audit/record.ts`. A mutation runs inside `withAudit(actor, (tx, audit) => …)`:
+  its audit entries are written in the same transaction after the work, so a rolled-back mutation
+  leaves no record. (Exception: `media.uploaded` is written right after the upload's single
+  insert, because image processing takes longer than a transaction should stay open.)
+- Actions come from the typed catalog `lib/audit/actions.ts`; target types from the same file.
+- `changes` holds only the fields that changed. Long values are cut at 500 characters; keys that
+  look sensitive (`password`, `token`, `secret`, `apiKey`, `authorization`, `cookie`, `credential`,
+  `privateKey`, `otp`, `signature`, ciphertext parts) are replaced by `[redacted]` at any depth
+  (`lib/audit/redact.ts`).
+- A deleted contact message is recorded by id only: its sender's data is not copied into the log.
+  A deleted comment keeps its text (up to 500 characters) as moderation evidence.
+- Denied attempts at privileged actions (and any call by a banned account) are written by the
+  guards as `auth.access_denied` with outcome `DENIED`, sampled to 20 records per actor (or IP
+  address for anonymous visitors) per 10 minutes.
+- `requestId` is set by `proxy.ts` on every page request and server action (a client-supplied
+  value is replaced); route handlers under `/api` use the platform request id instead.
+
+Covered so far: every admin and moderator action (content, tags, comments, contact messages,
+media, settings, GitHub sync) and denied access. Authentication events, user content actions and
+jobs are added with their phases.
+
 ## Append-only
 
 - A row trigger rejects every `UPDATE` and `DELETE`, a statement trigger every `TRUNCATE`

@@ -4,6 +4,19 @@ Notable changes to demircucu.com. The site is deployed continuously from `main` 
 version numbers, so entries are grouped by phase of the 2026 overhaul, newest first, with their
 pull requests. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## Unreleased: community phase 2a, permissions and audit log
+
+### Added
+
+- Permission map with a moderator role (`lib/auth/permissions.ts`); every server action, route
+  handler and admin read checks a permission, the ban, and (where asked) onboarding and e-mail
+  confirmation, on every call.
+- Audit records for every admin and moderator action, written in the same transaction, with
+  central redaction; sampled records of denied access; a request id from the proxy.
+- Username impersonation protection (protected words and the owner's name, also with look-alike
+  digits).
+- `docs/manual-steps.md`: panel settings the owner applies in one go.
+
 ## Unreleased: community phase 1, database
 
 ### Added
