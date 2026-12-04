@@ -598,7 +598,10 @@
     "contentTooLong": "The text is longer than allowed.",
     "pendingLimit": "You reached the limit of posts and edits waiting for review. You can submit again when one is decided.",
     "autosaveTooSoon": "Autosave will try again in a few seconds.",
-    "reasonRequired": "Write a note for this decision."
+    "reasonRequired": "Write a note for this decision.",
+    "selfBan": "You cannot ban yourself.",
+    "lastAdmin": "The last active admin cannot be demoted, banned or deleted.",
+    "authProviderFailed": "The sign-in service could not apply the change; nothing was changed. Please try again."
   },
   "validation": {
     "required": "This field is required.",

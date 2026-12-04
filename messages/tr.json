@@ -598,7 +598,10 @@
     "contentTooLong": "Metin izin verilen uzunluğu aşıyor.",
     "pendingLimit": "İncelemeyi bekleyen yazı ve düzenleme sınırına ulaştınız. Biri sonuçlanınca yeniden gönderebilirsiniz.",
     "autosaveTooSoon": "Otomatik kaydetme birkaç saniye sonra yeniden denenecek.",
-    "reasonRequired": "Bu karar için bir not yazın."
+    "reasonRequired": "Bu karar için bir not yazın.",
+    "selfBan": "Kendinizi banlayamazsınız.",
+    "lastAdmin": "Son aktif yönetici düşürülemez, banlanamaz veya silinemez.",
+    "authProviderFailed": "Kimlik doğrulama servisi değişikliği uygulayamadı; hiçbir şey değiştirilmedi. Lütfen yeniden deneyin."
   },
   "validation": {
     "required": "Bu alan zorunludur.",

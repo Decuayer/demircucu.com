@@ -5,6 +5,7 @@ import { TagCycleError, TagInUseError } from "@/lib/tags/errors";
 import { UsernameError } from "@/lib/users/errors";
 import { QuotaError } from "@/lib/quota/errors";
 import { BlogError, BlogNotFound } from "@/lib/blog/errors";
+import { AdminRuleError, UserNotFound } from "@/lib/admin/errors";
 
 /**
  * Error codes returned by server actions. They are i18n keys under `errors.*`; the client
@@ -50,6 +51,9 @@ export const ACTION_ERROR_CODES = [
   "pendingLimit",
   "autosaveTooSoon",
   "reasonRequired",
+  "selfBan",
+  "lastAdmin",
+  "authProviderFailed",
   "unsupportedType",
   "tooLarge",
   "mediaInUse",
@@ -99,7 +103,8 @@ export function toActionFailure(error: unknown, label: string): ActionFailure {
   if (error instanceof UnknownMediaError) return fail("invalidInput");
   if (error instanceof UsernameError) return fail(error.code);
   if (error instanceof QuotaError) return fail(error.code);
-  if (error instanceof BlogNotFound) return fail("notFound");
+  if (error instanceof BlogNotFound || error instanceof UserNotFound) return fail("notFound");
+  if (error instanceof AdminRuleError) return fail(error.code);
   if (error instanceof BlogError) {
     return error.fields ? fail(error.code, { _: error.fields }) : fail(error.code);
   }

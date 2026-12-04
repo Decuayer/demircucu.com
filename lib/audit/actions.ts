@@ -17,6 +17,10 @@ export const AUDIT_ACTIONS = [
   // Accounts
   "user.profile_updated",
   "user.username_changed",
+  "user.banned",
+  "user.unbanned",
+  "user.role_changed",
+  "user.deleted",
   // Content (admin)
   "project.created",
   "project.updated",
@@ -60,6 +64,8 @@ export const AUDIT_ACTIONS = [
   "contact_message.marked_read",
   "contact_message.marked_unread",
   "contact_message.deleted",
+  "contact_message.archived",
+  "contact_message.unarchived",
   // Media
   "media.uploaded",
   "media.deleted",
