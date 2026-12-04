@@ -7,7 +7,8 @@ import { getEmailSender } from "./index";
 import { contactMessageEmail } from "./templates/contact-message";
 import type { EmailMessage } from "./types";
 
-const KEY = "re_test_0123456789abcdef";
+// A fake key with no entropy, so secret scanners do not mistake it for a real one.
+const KEY = `re_${"x".repeat(24)}`;
 const config = { apiKey: KEY, from: "Demir Cücü <no-reply@mail.example.com>" };
 
 const message: EmailMessage = {
