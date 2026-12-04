@@ -56,6 +56,32 @@ Owner posts keep the admin form's published switch (`DRAFT` or `PUBLISHED`, no r
 On approval, the revision's `tagIds` are checked: tags deleted since the revision was written are
 skipped and named in the review note.
 
+## Services
+
+`lib/blog/community.ts` holds every rule; the actions in `app/actions/community-blog.ts` only
+authenticate, parse and call it.
+
+- **Who:** writing needs a signed-in user with a confirmed e-mail address, finished onboarding
+  and no ban; reviewing needs `blog.review` (moderators, admins); republishing an archived post
+  needs `content.manage` (admins). An author deletes their own post in any status.
+- **Ownership:** every operation locks the post row (`SELECT ... FOR UPDATE`) and checks that it
+  is the author's community post. Someone else's post, or one of the owner's own posts, answers
+  `notFound` exactly like a missing one.
+- **Content:** a TipTap document validated against an allow-list (`lib/blog/content.ts`):
+  headings 2-4, paragraphs, lists, quotes, code blocks, links (http, https, mailto), the author's
+  own images, hard breaks and rules. The HTML is rendered on the server
+  (`@tiptap/static-renderer`) and sanitised; every link gets `target="_blank"` and
+  `rel="nofollow ugc noopener noreferrer"`. HTML from the browser is never accepted.
+- **Checks on save:** title, excerpt and text within the limits; images and cover from the author's
+  own uploads; at most the image limit; tags from the existing, visible tags only (at most 10).
+  Autosave is refused more often than the autosave interval and is not recorded in the audit log.
+- **Checks on submit:** title, excerpt and text present, every image with alternative text, the
+  pending items limit, and the daily quota. A first submission counts as a new post; a
+  resubmission after review counts as a revision submission.
+- **Slugs:** the title's slug plus a random suffix, set at creation; only an admin changes it.
+- **Audit:** every step is recorded (`blog_post.draft_created`, `submitted`, `approved`,
+  `revision_*`...); review notes are the record's reason.
+
 ## Limits and quotas
 
 Defaults (`PlatformSettings`, editable in the admin panel; every value must be positive):

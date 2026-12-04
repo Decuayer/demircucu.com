@@ -4,6 +4,18 @@ Notable changes to demircucu.com. The site is deployed continuously from `main` 
 version numbers, so entries are grouped by phase of the 2026 overhaul, newest first, with their
 pull requests. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## Unreleased: community phase 2d, community posts
+
+### Added
+
+- Community post service: drafts, submission, review (approve, request changes, reject, archive,
+  republish) and revisions of published posts that change the live post only when approved; one
+  state machine for every transition.
+- Content as a TipTap document validated against an allow-list, rendered and sanitised on the
+  server (`@tiptap/static-renderer`), users' links nofollow and ugc.
+- Ownership checks on every operation, submission quotas under a per-user lock, the pending
+  items limit, autosave interval, audit records for each step.
+
 ## Unreleased: community phase 2c, users' images
 
 ### Added
