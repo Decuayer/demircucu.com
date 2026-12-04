@@ -4,6 +4,25 @@ Notable changes to demircucu.com. The site is deployed continuously from `main` 
 version numbers, so entries are grouped by phase of the 2026 overhaul, newest first, with their
 pull requests. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## Unreleased: community phase 1, database
+
+### Added
+
+- Schema for accounts, the community blog, notifications and the audit log in seven named,
+  additive migrations: usernames and display-name preference, moderator role, bans, mirrored
+  sign-in data; post kind, language, review status and revisions; per-owner media; daily quota
+  counters and editable limits; notification outbox, deliveries, preferences and encrypted
+  channel configuration; an append-only audit log (`docs/community-blog.md`, `docs/audit-log.md`).
+- `scripts/backfill-usernames.ts`: proposes a username for every existing profile (dry run by
+  default; the per-user plan goes to `.local/`).
+
+### Changed
+
+- Public blog reads filter on the post status; the legacy `published` flag is kept in sync by a
+  trigger until it is dropped.
+- Auth triggers mirror confirmation time, last sign-in and providers into the profile and never
+  block a sign-up or a sign-in.
+
 ## Unreleased: Phase 10, documentation
 
 ### Added

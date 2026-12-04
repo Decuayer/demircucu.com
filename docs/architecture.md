@@ -98,16 +98,19 @@ erDiagram
   PageView ||--o{ OutboundClick : "click on"
 ```
 
-| Area             | Models                                                                                                     |
-| ---------------- | ---------------------------------------------------------------------------------------------------------- |
-| Accounts         | `Profile` (one per Supabase user, created by a trigger on `auth.users`; `role` USER or ADMIN)              |
-| Content          | `BlogPost`, `Project`, `Experience`, `SiteSettings` (single row: hero, about, contact, CVs)                |
-| Tags and skills  | `Tag` (tree via `parentId`, `kind`, `isSkill`), `TagAlias`, `ProjectTag` / `ExperienceTag` / `BlogPostTag` |
-| GitHub           | `ProjectDocument`, `ProjectSlugHistory`, `GithubSyncSettings`, `GithubSyncRun`, `GithubEtag`               |
-| Interaction      | `Comment` (moderated: `hidden`), `Like`, `ContactMessage`                                                  |
-| Media            | `MediaFile` (path is the key), `MediaUsage` (where a file appears in rich text)                            |
-| Analytics        | `PageView`, `OutboundClick` (raw, 90 days), `DailyStat` (aggregates), `AnalyticsSalt` (daily)              |
-| Abuse protection | `RateLimitBucket`                                                                                          |
+| Area             | Models                                                                                                                              |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Accounts         | `Profile` (one per Supabase user, created and mirrored by triggers on `auth.users`; `role` USER, MODERATOR or ADMIN; username, ban) |
+| Content          | `BlogPost`, `Project`, `Experience`, `SiteSettings` (single row: hero, about, contact, CVs)                                         |
+| Tags and skills  | `Tag` (tree via `parentId`, `kind`, `isSkill`), `TagAlias`, `ProjectTag` / `ExperienceTag` / `BlogPostTag`                          |
+| GitHub           | `ProjectDocument`, `ProjectSlugHistory`, `GithubSyncSettings`, `GithubSyncRun`, `GithubEtag`                                        |
+| Interaction      | `Comment` (moderated: `hidden`), `Like`, `ContactMessage` (archivable)                                                              |
+| Community blog   | `BlogPost` (`kind`, `language`, `status`), `BlogPostRevision`, `UsageCounter`, `PlatformSettings` (`docs/community-blog.md`)        |
+| Notifications    | `NotificationEvent` (outbox), `Notification`, `NotificationDelivery`, preference overrides, `NotificationChannelConfig`             |
+| Audit            | `AuditLog`, append-only (`docs/audit-log.md`)                                                                                       |
+| Media            | `MediaFile` (path is the key; ADMIN or USER scope with an owner), `MediaUsage` (where a file appears in rich text)                  |
+| Analytics        | `PageView`, `OutboundClick` (raw, 90 days), `DailyStat` (aggregates), `AnalyticsSalt` (daily)                                       |
+| Abuse protection | `RateLimitBucket`                                                                                                                   |
 
 **Access.** Only the application talks to the database, as the table owner through Prisma. Every
 table in `public` has row level security enabled without policies, and the Supabase client roles
