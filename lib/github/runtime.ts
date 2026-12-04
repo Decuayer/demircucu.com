@@ -6,6 +6,7 @@ import { putObject } from "@/lib/supabase/storage";
 import { authFromEnv, githubOwner } from "./auth";
 import { GithubClient } from "./client";
 import { startRun, syncAll, syncOne, type StartResult, type SyncDeps } from "./sync";
+import { signalSyncFailed } from "@/lib/notifications/signals";
 
 /**
  * App wiring of the sync: Prisma, the media bucket, GitHub credentials from the environment and
@@ -50,5 +51,13 @@ export async function runSync(runId: string, request: SyncRequest) {
   } catch (error) {
     console.error("[github-sync] run failed:", (error as Error).message);
     return null;
+  } finally {
+    // A run that ended with errors is reported to the admins.
+    const run = await prisma.githubSyncRun.findUnique({
+      where: { id: runId },
+      select: { status: true },
+    });
+    if (run?.status === "ERROR" || run?.status === "PARTIAL")
+      await signalSyncFailed(runId, run.status);
   }
 }

@@ -8,6 +8,8 @@ import { consumeAll, RATE_LIMITS } from "@/lib/rate-limit";
 import { fail, ok, toActionFailure, type ActionResult } from "@/lib/actions/result";
 import { commentSchema, likeSchema } from "@/lib/validation/interactions";
 import type { z } from "zod";
+import { emitEvent } from "@/lib/notifications/outbox";
+import { dispatchAfterResponse } from "@/lib/notifications/dispatch";
 
 /**
  * The cache entries to refresh are derived on the server from the post id; the client cannot
@@ -26,7 +28,23 @@ export async function addComment(input: z.input<typeof commentSchema>): Promise<
     const post = await findPublishedPost(postId);
     if (!post) return fail("notFound");
 
-    await prisma.comment.create({ data: { content, postId: post.id, authorId: user.id } });
+    const eventId = await prisma.$transaction(async (tx) => {
+      const comment = await tx.comment.create({
+        data: { content, postId: post.id, authorId: user.id },
+        select: { id: true },
+      });
+      return emitEvent(
+        tx,
+        "comment.created",
+        {
+          commentId: comment.id,
+          postId: post.id,
+          postTitle: post.titleTr ?? post.titleEn ?? post.slug,
+        },
+        { actorId: user.id, targetType: "comment", targetId: comment.id },
+      );
+    });
+    dispatchAfterResponse([eventId]);
     invalidate({ entity: "postInteractions", postId: post.id });
     return ok();
   } catch (error) {

@@ -9,6 +9,8 @@ import { invalidate } from "@/lib/cache/tags";
 import { clearMediaUsage, syncMediaUsage } from "@/lib/media/usage";
 import { chargeDaily, lockUserQuota, readLimits } from "@/lib/quota/service";
 import { BlogError, BlogNotFound } from "./errors";
+import { emitEvent } from "@/lib/notifications/outbox";
+import { dispatchAfterResponse } from "@/lib/notifications/dispatch";
 
 export { BlogNotFound };
 import { communitySlug } from "./slug";
@@ -289,7 +291,8 @@ export async function saveDraft(author: Author, postId: string, input: DraftInpu
 
 /** Sends a draft to review: complete, within the pending limit and the daily submission quota. */
 export async function submitPost(author: Author, postId: string) {
-  return withAudit(actorOf(author), async (tx, audit) => {
+  const events: string[] = [];
+  const result = await withAudit(actorOf(author), async (tx, audit) => {
     const post = await ownPost(tx, author, postId);
     const to = transition("submit", post);
     const language = post.language ?? "TR";
@@ -315,8 +318,18 @@ export async function submitPost(author: Author, postId: string) {
       data: { status: to, submittedAt: now, firstSubmittedAt: post.firstSubmittedAt ?? now },
     });
     audit({ action: "blog_post.submitted", targetType: "blog_post", targetId: post.id });
+    events.push(
+      await emitEvent(
+        tx,
+        "blog.submitted",
+        { postId: post.id, title: post[titleColumn(language)] || post.slug },
+        { actorId: author.id, targetType: "blog_post", targetId: post.id },
+      ),
+    );
     return updated;
   });
+  dispatchAfterResponse(events);
+  return result;
 }
 
 /** Takes a post back from the review queue (only before it was reviewed). */
@@ -455,7 +468,8 @@ export async function saveRevision(author: Author, revisionId: string, input: Dr
 }
 
 export async function submitRevision(author: Author, revisionId: string) {
-  return withAudit(actorOf(author), async (tx, audit) => {
+  const events: string[] = [];
+  const result = await withAudit(actorOf(author), async (tx, audit) => {
     const { post, revision } = await ownRevision(tx, author, revisionId);
     const to = revisionStep("submit", revision);
     checkComplete(revision.title, revision.excerpt, storedDocument(revision.contentJson));
@@ -474,8 +488,18 @@ export async function submitRevision(author: Author, revisionId: string) {
       targetId: post.id,
       metadata: { revision: revision.number },
     });
+    events.push(
+      await emitEvent(
+        tx,
+        "blog.revision_submitted",
+        { postId: post.id, revisionId: revision.id, title: revision.title || post.slug },
+        { actorId: author.id, targetType: "blog_post", targetId: post.id },
+      ),
+    );
     return updated;
   });
+  dispatchAfterResponse(events);
+  return result;
 }
 
 export async function withdrawRevision(author: Author, revisionId: string) {
@@ -519,6 +543,7 @@ export async function reviewPost(
   const note = reviewNoteSchema.parse(noteInput ?? "");
   if (action !== "approve" && action !== "republish" && !note)
     throw new BlogError("reasonRequired");
+  const events: string[] = [];
   const updated = await withAudit(actorOf(reviewer), async (tx, audit) => {
     const post = await reviewablePost(tx, postId);
     const to = transition(action, post);
@@ -546,12 +571,37 @@ export async function reviewPost(
       reason: note || null,
       changes: fieldChanges({ status: post.status }, { status: to }),
     });
+    const title = post[titleColumn(post.language ?? "TR")] || post.slug;
+    const meta = { actorId: reviewer.id, targetType: "blog_post", targetId: post.id };
+    events.push(
+      await emitEvent(
+        tx,
+        "blog.author_status_changed",
+        { postId: post.id, title, decision: AUTHOR_DECISION[action], revision: false },
+        meta,
+      ),
+    );
+    if (to === "PUBLISHED") {
+      events.push(
+        await emitEvent(tx, "blog.published", { postId: post.id, slug: post.slug, title }, meta),
+      );
+    }
     return result;
   });
+  dispatchAfterResponse(events);
   if (action === "approve" || action === "archive" || action === "republish")
     invalidatePublic(updated.slug);
   return updated;
 }
+
+/** The decision as the author's e-mail names it. */
+const AUTHOR_DECISION = {
+  approve: "approved",
+  requestChanges: "changesRequested",
+  reject: "rejected",
+  archive: "archived",
+  republish: "republished",
+} as const;
 
 const REVIEW_AUDIT = {
   approve: "approved",
@@ -575,6 +625,7 @@ export async function reviewRevision(
   requireReviewer(reviewer);
   const note = reviewNoteSchema.parse(noteInput ?? "");
   if (action !== "approve" && !note) throw new BlogError("reasonRequired");
+  const events: string[] = [];
   const result = await withAudit(actorOf(reviewer), async (tx, audit) => {
     const candidate = await tx.blogPostRevision.findUnique({ where: { id: revisionId } });
     if (!candidate) throw new BlogNotFound();
@@ -633,8 +684,22 @@ export async function reviewRevision(
       reason: finalNote || null,
       metadata: { revision: revision.number },
     });
+    events.push(
+      await emitEvent(
+        tx,
+        "blog.author_status_changed",
+        {
+          postId: post.id,
+          title: revision.title || post.slug,
+          decision: AUTHOR_DECISION[action],
+          revision: true,
+        },
+        { actorId: reviewer.id, targetType: "blog_post", targetId: post.id },
+      ),
+    );
     return { revision: updated, slug: post.slug };
   });
+  dispatchAfterResponse(events);
   if (action === "approve") invalidatePublic(result.slug);
   return result.revision;
 }

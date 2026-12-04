@@ -4,7 +4,7 @@ import { readEmailConfig } from "./config";
 import { createResendSender, RESEND_ENDPOINT } from "./resend";
 import { escapeHtml, escapeMultiline, singleLine } from "./html";
 import { getEmailSender } from "./index";
-import { contactMessageEmail } from "./templates/contact-message";
+import { digestEmail, notificationEmail } from "./templates/notification";
 import type { EmailMessage } from "./types";
 
 // A fake key with no entropy, so secret scanners do not mistake it for a real one.
@@ -232,40 +232,37 @@ describe("html helpers", () => {
   });
 });
 
-describe("contactMessageEmail", () => {
-  const input = {
-    name: "<script>alert(1)</script>\r\nBcc: x@example.com",
-    email: "visitor@example.org",
-    subject: 'Teklif <img src=x onerror="y">',
-    message: "Merhaba,\n<b>kalın</b> değil",
-    receivedAt: new Date("2026-12-04T09:30:00Z"),
-    adminUrl: "https://demircucu.com/tr/admin/contacts",
+describe("notification e-mails", () => {
+  const message = {
+    eventType: "contact_message.received",
+    severity: "INFO" as const,
+    locale: "tr" as const,
+    title: "Yeni mesaj\r\nBcc: x@example.com",
+    summary: "<b>özet</b>",
+    link: "https://demircucu.com/tr/admin/contacts",
+    details: ["Ayşe <ayse@example.org>", "<script>alert(1)</script>\nikinci satır"],
+    idempotencyKey: "e1",
   };
 
-  it("renders Turkish and English texts", () => {
-    const tr = contactMessageEmail(input, "tr");
-    const en = contactMessageEmail(input, "en");
-    expect(tr.subject).toMatch(/^Yeni iletişim mesajı: /);
-    expect(en.subject).toMatch(/^New contact message: /);
-    expect(tr.html).toContain('<html lang="tr">');
-    expect(en.text).toContain("Open the message in the admin panel: https://demircucu.com/");
-    // Istanbul time, not UTC.
-    expect(tr.text).toContain("12:30");
-  });
-
-  it("escapes every visitor value in the HTML and keeps the subject on one line", () => {
-    const { subject, html, text } = contactMessageEmail(input, "tr");
+  it("escapes every value and keeps the subject on one line", () => {
+    const { subject, html, text } = notificationEmail(message);
     expect(subject).not.toMatch(/[\r\n]/);
     expect(html).not.toContain("<script>");
-    expect(html).not.toContain("<img");
-    expect(html).not.toContain("<b>");
-    expect(html).toContain("&lt;script&gt;");
-    expect(html).toContain("Merhaba,<br />&lt;b&gt;kalın&lt;/b&gt; değil");
-    expect(text).toContain("<b>kalın</b> değil");
+    expect(html).not.toContain("<b>özet</b>");
+    expect(html).toContain("&lt;script&gt;alert(1)&lt;/script&gt;<br />ikinci satır");
+    expect(html).toContain('<html lang="tr">');
+    expect(text).toContain("Ayşe <ayse@example.org>");
+    expect(text).toContain("Yönetim panelinde aç: https://demircucu.com/tr/admin/contacts");
   });
 
-  it("names a missing subject", () => {
-    const { subject } = contactMessageEmail({ ...input, subject: null }, "en");
-    expect(subject).toContain("(no subject)");
+  it("lists several notifications in one digest", () => {
+    const { subject, text, html } = digestEmail(
+      "en",
+      [message, { ...message, title: "Second" }],
+      "https://x.test/en/admin",
+    );
+    expect(subject).toBe("Daily digest: 2 notifications");
+    expect(text).toContain("- Second: https://demircucu.com/tr/admin/contacts");
+    expect(html).toContain('<html lang="en">');
   });
 });

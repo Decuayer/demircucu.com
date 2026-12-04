@@ -6,6 +6,7 @@ import { UsernameError } from "@/lib/users/errors";
 import { QuotaError } from "@/lib/quota/errors";
 import { BlogError, BlogNotFound } from "@/lib/blog/errors";
 import { AdminRuleError, UserNotFound } from "@/lib/admin/errors";
+import { NotificationConfigError } from "@/lib/notifications/errors";
 
 /**
  * Error codes returned by server actions. They are i18n keys under `errors.*`; the client
@@ -54,6 +55,9 @@ export const ACTION_ERROR_CODES = [
   "selfBan",
   "lastAdmin",
   "authProviderFailed",
+  "secretsRequired",
+  "channelNotVerified",
+  "secretsKeyMissing",
   "unsupportedType",
   "tooLarge",
   "mediaInUse",
@@ -105,6 +109,7 @@ export function toActionFailure(error: unknown, label: string): ActionFailure {
   if (error instanceof QuotaError) return fail(error.code);
   if (error instanceof BlogNotFound || error instanceof UserNotFound) return fail("notFound");
   if (error instanceof AdminRuleError) return fail(error.code);
+  if (error instanceof NotificationConfigError) return fail(error.code);
   if (error instanceof BlogError) {
     return error.fields ? fail(error.code, { _: error.fields }) : fail(error.code);
   }

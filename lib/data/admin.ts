@@ -3,6 +3,9 @@ import { prisma } from "@/lib/prisma";
 import type { MediaScope, MediaSource } from "@prisma/client";
 import type { z } from "zod";
 import { requirePermission } from "@/lib/auth/guards";
+import { preferenceMatrix } from "@/lib/notifications/preferences";
+import { channelViews } from "@/lib/notifications/config";
+import { listDeliveries, type deliveryQuerySchema } from "@/lib/notifications/inbox";
 import { getUserDetail, listUsers, type UserListQuery } from "@/lib/admin/users";
 import {
   listComments,
@@ -383,4 +386,21 @@ export async function adminSearchComments(query: z.input<typeof commentListSchem
 export async function adminSearchMessages(query: z.input<typeof messageListSchema>) {
   await requirePermission("messages.manage");
   return listMessages(query);
+}
+
+// --- Notifications (community phase 2f) ---------------------------------------------------------
+
+export async function adminNotificationPreferences() {
+  const user = await requirePermission("admin.access");
+  return preferenceMatrix(user.id);
+}
+
+export async function adminNotificationChannels() {
+  await requirePermission("notifications.manage");
+  return channelViews();
+}
+
+export async function adminListDeliveries(query: z.input<typeof deliveryQuerySchema>) {
+  await requirePermission("notifications.manage");
+  return listDeliveries(query);
 }

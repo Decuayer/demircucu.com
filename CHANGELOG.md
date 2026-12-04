@@ -4,6 +4,25 @@ Notable changes to demircucu.com. The site is deployed continuously from `main` 
 version numbers, so entries are grouped by phase of the 2026 overhaul, newest first, with their
 pull requests. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## Unreleased: community phase 2f, notifications
+
+### Added
+
+- Notification engine: typed event catalog, outbox written in the mutation's transaction,
+  dispatcher with per-recipient preferences, in-app notifications with grouping, deliveries with
+  idempotency keys, retries with backoff and a manual retry, daily e-mail digests, quiet hours.
+- Channels behind one interface: in-app, e-mail (Resend), SMS and WhatsApp (Twilio adapter,
+  off until configured and verified); credentials encrypted with AES-256-GCM bound to channel and
+  version, key rotation script.
+- Events from contact messages, comments, community posts and reviews, user management, failed
+  admin sign-ins, quotas, the GitHub sync and the nightly job.
+
+### Changed
+
+- The nightly schedule runs isolated, time-budgeted steps (analytics, dispatch, retries, digest,
+  audit log retention); a failing step is reported and the others run.
+- The contact message e-mail goes through the notification engine.
+
 ## Unreleased: community phase 2e, user management and moderation
 
 ### Added

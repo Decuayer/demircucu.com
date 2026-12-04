@@ -22,6 +22,8 @@ import { mediaPathsInHtml } from "@/lib/media/url";
 import { clearMediaUsage, syncMediaUsage } from "@/lib/media/usage";
 import { applyContentTags } from "@/lib/tags/content-tags";
 import { z } from "zod";
+import { emitEvent } from "@/lib/notifications/outbox";
+import { dispatchAfterResponse } from "@/lib/notifications/dispatch";
 
 function filesJson(files: Attachment[] | undefined) {
   return files ? (files as Prisma.InputJsonValue) : undefined;
@@ -285,7 +287,7 @@ export async function updateBlogPost(idInput: string, input: BlogPostInput): Pro
     const id = idSchema.parse(idInput);
     const { tagIds, hiddenTagIds, filesList, published, ...data } = blogPostSchema.parse(input);
     const files: Attachment[] | undefined = filesList;
-    const { previous, post } = await withAudit(actorOf(actor), async (tx, audit) => {
+    const { previous, post, eventId } = await withAudit(actorOf(actor), async (tx, audit) => {
       const previous = await tx.blogPost.findUniqueOrThrow({ where: { id } });
       const status = ownerPostStatus(published);
       const post = await tx.blogPost.update({
@@ -307,8 +309,19 @@ export async function updateBlogPost(idInput: string, input: BlogPostInput): Pro
         required: { files: attachmentPaths(files) },
         optional: { content: htmlPaths(data.contentTr, data.contentEn) },
       });
-      return { previous, post };
+      // A community post edited by an admin: the other reviewers hear about it.
+      const eventId =
+        previous.kind === "COMMUNITY"
+          ? await emitEvent(
+              tx,
+              "blog.edited_by_admin",
+              { postId: id, title: previous.titleTr ?? previous.titleEn ?? previous.slug },
+              { actorId: actor.id, targetType: "blog_post", targetId: id },
+            )
+          : null;
+      return { previous, post, eventId };
     });
+    dispatchAfterResponse([eventId]);
     invalidate(
       { entity: "post", slug: post.slug, previousSlug: previous.slug },
       { entity: "postInteractions", postId: id },

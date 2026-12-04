@@ -5,6 +5,8 @@ import { requirePermission, requireUser } from "@/lib/auth/guards";
 import { ok, toActionFailure, type ActionResult } from "@/lib/actions/result";
 import { id as idSchema } from "@/lib/validation/common";
 import * as community from "@/lib/blog/community";
+import { QuotaError } from "@/lib/quota/errors";
+import { signalQuotaExceeded } from "@/lib/notifications/signals";
 
 /**
  * Community posts: thin actions (authentication, input parsing, the service call). Writing needs
@@ -38,7 +40,13 @@ export async function saveCommunityDraft(postId: unknown, input: unknown): Promi
 
 export async function submitCommunityPost(postId: unknown): Promise<ActionResult> {
   try {
-    await community.submitPost(await writer(), idSchema.parse(postId));
+    const author = await writer();
+    try {
+      await community.submitPost(author, idSchema.parse(postId));
+    } catch (error) {
+      if (error instanceof QuotaError) await signalQuotaExceeded(author.id, error.code);
+      throw error;
+    }
     return ok();
   } catch (error) {
     return toActionFailure(error, "submitCommunityPost");
@@ -90,7 +98,13 @@ export async function savePostRevision(revisionId: unknown, input: unknown): Pro
 
 export async function submitPostRevision(revisionId: unknown): Promise<ActionResult> {
   try {
-    await community.submitRevision(await writer(), idSchema.parse(revisionId));
+    const author = await writer();
+    try {
+      await community.submitRevision(author, idSchema.parse(revisionId));
+    } catch (error) {
+      if (error instanceof QuotaError) await signalQuotaExceeded(author.id, error.code);
+      throw error;
+    }
     return ok();
   } catch (error) {
     return toActionFailure(error, "submitPostRevision");

@@ -1,16 +1,15 @@
-import { revalidateTag } from "next/cache";
 import { cronGate } from "@/lib/http/cron-auth";
-import { CacheTags } from "@/lib/cache/tags";
-import { runDailyAggregation } from "@/lib/analytics/job";
+import { runDailyJobs } from "@/lib/jobs/daily";
 
-/** Vercel Cron, 00:15 UTC (vercel.json): aggregates yesterday and applies retention. */
-export const maxDuration = 120;
+/**
+ * Vercel Schedule, 00:15 UTC (vercel.json; the path keeps its first job's name). Runs the
+ * nightly steps: analytics, notification dispatch, retries and digests, audit log retention.
+ */
+export const maxDuration = 300;
 
 export async function GET(request: Request): Promise<Response> {
   const denied = cronGate(request);
   if (denied) return denied;
-  const result = await runDailyAggregation(new Date());
-  // Blog view counts are shown on cached public pages.
-  if (result.updatedPosts > 0) revalidateTag(CacheTags.posts, { expire: 0 });
-  return Response.json({ ok: true, ...result });
+  const steps = await runDailyJobs(new Date());
+  return Response.json({ ok: steps.every((step) => step.ok), steps });
 }

@@ -34,6 +34,8 @@ export const RATE_LIMITS = {
   // Live username availability checks while typing (debounced in the browser).
   usernameCheckPerUser: { name: "username-check-user", limit: 60, windowSeconds: MINUTE },
   usernameCheckPerIp: { name: "username-check-ip", limit: 120, windowSeconds: MINUTE },
+  // Failed password sign-ins on one admin account before a security notification.
+  adminLoginFailures: { name: "admin-login-failures", limit: 5, windowSeconds: 15 * MINUTE },
   // Users' image uploads and URL imports (signing, completing, importing).
   userMediaPerUser: { name: "user-media-user", limit: 30, windowSeconds: 10 * MINUTE },
   userMediaImportPerUser: { name: "user-media-import-user", limit: 10, windowSeconds: 10 * MINUTE },

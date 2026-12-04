@@ -10,6 +10,7 @@ import { importProviderAvatar, providerAvatarUrl } from "@/lib/media/user-media"
 import { userMediaStore } from "@/lib/media/user-routes";
 import { actorOf, ANONYMOUS_ACTOR, recordEvent } from "@/lib/audit/record";
 import { RATE_LIMITS } from "@/lib/rate-limit/policies";
+import { signalRegistered } from "@/lib/notifications/signals";
 
 const OTP_TYPES: ReadonlySet<string> = new Set([
   "signup",
@@ -80,6 +81,16 @@ export async function GET(
     const profile = await ensureProfile(data.user);
     // The provider's avatar is copied into our storage after the response (never linked to the
     // provider's URL); a failure never affects the sign-in.
+    // A new account: the confirmation of an e-mail sign-up, or a social sign-in that just
+    // created the profile.
+    const fresh = profile !== null && Date.now() - profile.createdAt.getTime() < 15 * 60_000;
+    if (
+      method === "email:signup" ||
+      method === "email:email" ||
+      (fresh && !method.startsWith("email"))
+    ) {
+      after(() => signalRegistered(data.user.id, method));
+    }
     const avatarUrl = providerAvatarUrl(data.user.user_metadata);
     if (profile && !profile.avatarPath && avatarUrl) {
       after(() => importProviderAvatar(profile, avatarUrl, { store: userMediaStore }));

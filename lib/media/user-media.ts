@@ -5,6 +5,7 @@ import { actorOf, withAudit, type AuditActor } from "@/lib/audit/record";
 import { safeFetch } from "@/lib/net/safe-fetch";
 import { chargeImage, lockUserQuota, QuotaError, readLimits } from "@/lib/quota/service";
 import { prepareUserImage, USER_IMAGE_TYPES } from "./user-image";
+import { signalQuotaExceeded } from "@/lib/notifications/signals";
 
 /**
  * Users' own images (G3): uploads and images taken from a URL share this path.
@@ -141,6 +142,7 @@ export async function ingestUserImage(
   } catch (error) {
     if (error instanceof QuotaError) {
       await deps.store.remove(path);
+      await signalQuotaExceeded(ownerKey, error.code);
       return {
         ok: false,
         reason: error.code === "dailyLimitReached" ? "dailyImageLimit" : error.code,

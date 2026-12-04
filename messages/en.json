@@ -601,7 +601,10 @@
     "reasonRequired": "Write a note for this decision.",
     "selfBan": "You cannot ban yourself.",
     "lastAdmin": "The last active admin cannot be demoted, banned or deleted.",
-    "authProviderFailed": "The sign-in service could not apply the change; nothing was changed. Please try again."
+    "authProviderFailed": "The sign-in service could not apply the change; nothing was changed. Please try again.",
+    "secretsRequired": "Enter the account credentials for this channel.",
+    "channelNotVerified": "The channel can be switched on only after a test send with the current settings succeeded.",
+    "secretsKeyMissing": "The server has no encryption key (NOTIFICATION_SECRETS_KEY)."
   },
   "validation": {
     "required": "This field is required.",
@@ -975,15 +978,89 @@
   },
   "emails": {
     "footer": "This e-mail was sent automatically by demircucu.com.",
-    "contactMessage": {
-      "subject": "New contact message: {name} · {topic}",
-      "intro": "A new message arrived through the contact form.",
-      "from": "From",
-      "topic": "Subject",
-      "received": "Received",
-      "noSubject": "(no subject)",
-      "open": "Open the message in the admin panel",
-      "replyHint": "Replying to this e-mail answers the sender directly."
+    "notification": {
+      "open": "Open in the admin panel",
+      "preferences": "You can turn these e-mails off in your notification preferences."
+    },
+    "digest": {
+      "subject": "Daily digest: {count} notifications",
+      "intro": "These notifications arrived in the last 24 hours:"
+    }
+  },
+  "notifications": {
+    "events": {
+      "contact_message": {
+        "received": {
+          "title": "New contact message",
+          "summary": "A new message arrived through the contact form."
+        }
+      },
+      "comment": {
+        "created": {
+          "title": "New comment: {post}",
+          "summary": "Someone commented on \"{post}\"."
+        }
+      },
+      "blog": {
+        "submitted": {
+          "title": "Submitted for review: {title}",
+          "summary": "A community post is waiting for your review."
+        },
+        "revision_submitted": {
+          "title": "Edit in review: {title}",
+          "summary": "An edit of a published post is waiting for your review."
+        },
+        "published": {
+          "title": "Published: {title}",
+          "summary": "A community post was published."
+        },
+        "edited_by_admin": {
+          "title": "Edited by an admin: {title}",
+          "summary": "An admin edited a community post."
+        },
+        "author_status_changed": {
+          "title": "Your post: {title}",
+          "summary": "{decision, select, approved {Your post was approved and published.} changesRequested {Changes were requested for your post; see the note on \"My posts\".} rejected {Your post was rejected; see the reason on \"My posts\".} archived {Your post was unpublished; see the reason on \"My posts\".} other {Your post was published again.}}"
+        }
+      },
+      "user": {
+        "registered": {
+          "title": "New member",
+          "summary": "A new user signed up ({method})."
+        },
+        "banned": {
+          "title": "A user was banned",
+          "summary": "{permanent, select, 1 {A user was banned permanently.} other {A user was banned for a while.}}"
+        },
+        "role_changed": {
+          "title": "Role changed: {role}",
+          "summary": "A user's role was changed to {role}."
+        }
+      },
+      "security": {
+        "admin_login_failed_burst": {
+          "title": "Failed sign-ins on an admin account",
+          "summary": "{failures} failed sign-in attempts hit an admin account in a short time."
+        }
+      },
+      "quota": {
+        "exceeded_repeatedly": {
+          "title": "Quota limit reached",
+          "summary": "A user reached the {quota} limit today."
+        }
+      },
+      "github_sync": {
+        "failed": {
+          "title": "GitHub sync failed",
+          "summary": "The last GitHub sync ended with {status}."
+        }
+      },
+      "system": {
+        "job_failed": {
+          "title": "Scheduled job failed: {step}",
+          "summary": "The {step} step of the {job} job failed."
+        }
+      }
     }
   }
 }

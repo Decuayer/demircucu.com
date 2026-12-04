@@ -1,3 +1,7 @@
+/**
+ * The contact form end to end: the message and its notification event are stored, and after the
+ * response the notification engine e-mails the admins through Resend (reply-to: the visitor).
+ */
 import { afterTasks } from "../helpers/action-mocks";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { prisma } from "@/lib/prisma";
@@ -32,7 +36,6 @@ describe("contact form admin notification", () => {
   });
 
   it("stores the message, then e-mails the admins through Resend after the response", async () => {
-    // A fake key with no entropy, so secret scanners do not mistake it for a real one.
     vi.stubEnv("RESEND_API_KEY", `re_${"x".repeat(24)}`);
     vi.stubEnv("EMAIL_FROM", "demircucu.com <no-reply@demircucu.com>");
     const fetchSpy = vi
@@ -40,20 +43,22 @@ describe("contact form admin notification", () => {
       .mockResolvedValue(Response.json({ id: "em_integration" }));
 
     expect(await contact.submitContactMessage(message)).toEqual({ success: true });
-    const stored = await prisma.contactMessage.findFirstOrThrow();
+    expect(await prisma.contactMessage.count()).toBe(1);
     expect(fetchSpy).not.toHaveBeenCalled();
 
-    const [result] = await runAfterTasks();
-    expect(result).toEqual({ status: "sent", id: "em_integration" });
+    await runAfterTasks();
     expect(fetchSpy).toHaveBeenCalledTimes(1);
     const [url, init] = fetchSpy.mock.calls[0]!;
     expect(url).toBe(RESEND_ENDPOINT);
-    expect(init?.headers).toMatchObject({ "idempotency-key": `contact-message/${stored.id}` });
     const body = JSON.parse(String(init?.body));
     // The seeded admin only; the seeded USER profile gets nothing.
     expect(body.to).toEqual(["admin@example.test"]);
     expect(body.reply_to).toBe("ayse@example.org");
     expect(body.text).toContain(message.message);
+    expect(await prisma.notificationDelivery.findFirst()).toMatchObject({
+      status: "SENT",
+      providerMessageId: "em_integration",
+    });
   });
 
   it("keeps the submission successful when e-mail is not configured", async () => {
@@ -62,9 +67,12 @@ describe("contact form admin notification", () => {
     const fetchSpy = vi.spyOn(globalThis, "fetch");
 
     expect(await contact.submitContactMessage(message)).toEqual({ success: true });
-    const [result] = await runAfterTasks();
-    expect(result).toEqual({ status: "skipped", reason: "unconfigured" });
+    await runAfterTasks();
     expect(fetchSpy).not.toHaveBeenCalled();
+    expect(await prisma.notificationDelivery.findFirst()).toMatchObject({
+      status: "SKIPPED",
+      skipReason: "unconfigured",
+    });
     expect(await prisma.contactMessage.count()).toBe(1);
   });
 
