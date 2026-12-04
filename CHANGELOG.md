@@ -4,6 +4,16 @@ Notable changes to demircucu.com. The site is deployed continuously from `main` 
 version numbers, so entries are grouped by phase of the 2026 overhaul, newest first, with their
 pull requests. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## Unreleased: community phase 2b, sign-in and onboarding services
+
+### Added
+
+- Social sign-in (Google, LinkedIn OIDC; Apple behind `AUTH_APPLE_ENABLED`), linking and
+  unlinking providers (never the last one), profile repair in the callback.
+- Onboarding and username services: confirmation without cooldown, 30-day cooldown for later
+  changes (admins may skip it), case-insensitive uniqueness, live availability endpoint.
+- Supabase auth error codes mapped to translated messages; audit records for sign-in events.
+
 ## Unreleased: community phase 2a, permissions and audit log
 
 ### Added

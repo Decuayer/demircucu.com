@@ -43,8 +43,10 @@ Indexes: `(occurredAt)`, `(actorId, occurredAt)`, `(targetType, targetId, occurr
   value is replaced); route handlers under `/api` use the platform request id instead.
 
 Covered so far: every admin and moderator action (content, tags, comments, contact messages,
-media, settings, GitHub sync) and denied access. Authentication events, user content actions and
-jobs are added with their phases.
+media, settings, GitHub sync), denied access, and authentication: sign-up, sign-in (success with
+the method; failures sampled per IP, without the e-mail address), sign-out, password reset
+request and change, linking and unlinking providers, onboarding, username and profile changes.
+User content actions and jobs are added with their phases.
 
 ## Append-only
 
