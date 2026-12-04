@@ -8,20 +8,67 @@ datasource db {
 
 enum Role {
   USER
+  MODERATOR
   ADMIN
 }
 
-model Profile {
-  id        String   @id // matches Supabase auth.users.id
-  email     String   @unique
-  name      String?
-  avatar    String?
-  role      Role     @default(USER)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+/// Name shown publicly (lib/users/display-name.ts).
+enum DisplayNamePreference {
+  FULL_NAME
+  USERNAME
+}
 
-  comments Comment[]
-  likes    Like[]
+model Profile {
+  id                    String                @id // matches Supabase auth.users.id
+  email                 String                @unique
+  /// Full name.
+  name                  String?
+  /// Legacy, never written or read; dropped by the contract migration.
+  avatar                String?
+  /// Lowercase only; format enforced by the Profile_username_format CHECK and zod. Null until the
+  /// user picks one (onboarding) or the backfill proposes one.
+  username              String?               @unique
+  /// Set when the user confirms or changes the proposed username; null means the onboarding
+  /// step is still shown.
+  usernameConfirmedAt   DateTime?
+  /// Start of the change cooldown; the first confirmation or change does not set it.
+  usernameChangedAt     DateTime?
+  displayNamePreference DisplayNamePreference @default(FULL_NAME)
+  bio                   String?               @db.VarChar(500)
+  /// Storage path of the avatar in the `media` bucket (provider avatars are imported).
+  avatarPath            String?
+  onboardingCompletedAt DateTime?
+  editorTourCompletedAt DateTime?
+  /// Mirrored from auth.users / auth.identities by triggers; read-only for the application.
+  emailVerifiedAt       DateTime?
+  lastSignInAt          DateTime?
+  authProviders         String[]              @default([])
+  /// Ban: bannedAt set and bannedUntil null = permanent; Profile_ban_consistency CHECK.
+  bannedAt              DateTime?
+  bannedUntil           DateTime?
+  banReason             String?               @db.VarChar(1000)
+  /// Admin who banned; no foreign key, the record outlives that admin.
+  bannedById            String?
+  role                  Role                  @default(USER)
+  createdAt             DateTime              @default(now())
+  updatedAt             DateTime              @updatedAt
+
+  comments                Comment[]
+  likes                   Like[]
+  avatarMedia             MediaFile?                   @relation("ProfileAvatar", fields: [avatarPath], references: [path], onDelete: Restrict, onUpdate: Cascade)
+  posts                   BlogPost[]                   @relation("PostAuthor")
+  revisions               BlogPostRevision[]           @relation("RevisionAuthor")
+  media                   MediaFile[]                  @relation("MediaOwner")
+  usageCounters           UsageCounter[]
+  notifications           Notification[]
+  notificationDeliveries  NotificationDelivery[]
+  notificationPreferences NotificationPreference[]
+  notificationSections    NotificationSectionSetting[]
+  notificationChannels    NotificationChannelSetting[]
+
+  @@index([role])
+  @@index([createdAt])
+  @@index([bannedAt])
 }
 
 enum TagKind {
@@ -322,30 +369,119 @@ model GithubEtag {
   updatedAt DateTime @updatedAt
 }
 
+/// OWNER: the site owner's bilingual posts; COMMUNITY: users' single-language posts. Set when the
+/// post is created, never derived from the author's current role.
+enum BlogPostKind {
+  OWNER
+  COMMUNITY
+}
+
+enum ContentLanguage {
+  TR
+  EN
+}
+
+/// Allowed transitions: lib/blog/status (docs/community-blog.md).
+enum BlogPostStatus {
+  DRAFT
+  PENDING_REVIEW
+  CHANGES_REQUESTED
+  PUBLISHED
+  REJECTED
+  ARCHIVED
+}
+
+enum RevisionStatus {
+  DRAFT
+  PENDING_REVIEW
+  CHANGES_REQUESTED
+  APPROVED
+  REJECTED
+  SUPERSEDED
+}
+
+/// Text columns are per language. Owner posts (language null) fill both languages, community
+/// posts only their own (BlogPost_language_content CHECK).
 model BlogPost {
-  id        String   @id @default(cuid())
-  titleTr   String
-  titleEn   String
-  slug      String   @unique
-  excerptTr String
-  excerptEn String
-  contentTr String   @db.Text
-  contentEn String   @db.Text
+  id               String           @id @default(cuid())
+  titleTr          String?
+  titleEn          String?
+  slug             String           @unique
+  excerptTr        String?
+  excerptEn        String?
+  contentTr        String?          @db.Text
+  contentEn        String?          @db.Text
+  kind             BlogPostKind     @default(OWNER)
+  /// Null for bilingual owner posts.
+  language         ContentLanguage?
+  /// TipTap document of community posts; the HTML columns are generated from it on the server.
+  contentJson      Json?
+  status           BlogPostStatus   @default(DRAFT)
+  firstSubmittedAt DateTime?
+  submittedAt      DateTime?
+  reviewedAt       DateTime?
+  /// Reviewer; no foreign key, the record outlives that account.
+  reviewedById     String?
+  reviewNote       String?          @db.VarChar(2000)
+  publishedAt      DateTime?
+  lastAutosavedAt  DateTime?
   /// Storage path of the cover image in the `media` bucket.
-  coverPath String?
+  coverPath        String?
   /// Array of { name, path } (own media) or { name, url } (external link); see lib/media/attachments.
-  files     Json?
-  published Boolean  @default(false)
-  featured  Boolean  @default(false)
-  viewCount Int      @default(0)
-  authorId  String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  files            Json?
+  /// Legacy flag, kept equal to `status = PUBLISHED` by the blog_post_status_sync trigger until
+  /// the contract migration drops it. Read and write `status`.
+  published        Boolean          @default(false)
+  featured         Boolean          @default(false)
+  viewCount        Int              @default(0)
+  /// Null after the author's account was deleted with anonymisation ("deleted user").
+  authorId         String?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
 
   comments   Comment[]
   likes      Like[]
-  coverMedia MediaFile?    @relation("BlogPostCover", fields: [coverPath], references: [path], onDelete: Restrict, onUpdate: Cascade)
+  author     Profile?           @relation("PostAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+  coverMedia MediaFile?         @relation("BlogPostCover", fields: [coverPath], references: [path], onDelete: Restrict, onUpdate: Cascade)
   tags       BlogPostTag[]
+  revisions  BlogPostRevision[]
+
+  @@index([status, publishedAt])
+  @@index([authorId, status])
+  @@index([kind, status, publishedAt])
+}
+
+/// A pending edit of a PUBLISHED community post; the live post changes only when a reviewer
+/// approves it (one transaction). At most one open revision per post (service, advisory lock).
+model BlogPostRevision {
+  id           String         @id @default(cuid())
+  postId       String
+  /// 1, 2, ... per post.
+  number       Int
+  authorId     String?
+  status       RevisionStatus @default(DRAFT)
+  title        String         @db.VarChar(120)
+  excerpt      String         @db.VarChar(300)
+  contentJson  Json
+  /// Generated from contentJson and sanitised on the server.
+  contentHtml  String         @db.Text
+  coverPath    String?
+  /// Checked on approval: tags deleted since are skipped and named in the review note.
+  tagIds       String[]       @default([])
+  submittedAt  DateTime?
+  reviewedAt   DateTime?
+  reviewedById String?
+  reviewNote   String?        @db.VarChar(2000)
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  post       BlogPost   @relation(fields: [postId], references: [id], onDelete: Cascade)
+  author     Profile?   @relation("RevisionAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+  coverMedia MediaFile? @relation("RevisionCover", fields: [coverPath], references: [path], onDelete: Restrict, onUpdate: Cascade)
+
+  @@unique([postId, number])
+  @@index([status, submittedAt])
+  @@index([authorId, status])
 }
 
 model Comment {
@@ -362,6 +498,8 @@ model Comment {
   author Profile  @relation(fields: [authorId], references: [id], onDelete: Cascade)
 
   @@index([postId, hidden, createdAt])
+  @@index([authorId, createdAt])
+  @@index([createdAt])
 }
 
 model Like {
@@ -377,13 +515,17 @@ model Like {
 }
 
 model ContactMessage {
-  id        String   @id @default(cuid())
-  name      String
-  email     String
-  subject   String?
-  message   String   @db.Text
-  read      Boolean  @default(false)
-  createdAt DateTime @default(now())
+  id         String    @id @default(cuid())
+  name       String
+  email      String
+  subject    String?
+  message    String    @db.Text
+  read       Boolean   @default(false)
+  archivedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([read, archivedAt, createdAt])
+  @@index([createdAt])
 }
 
 enum MediaSource {
@@ -391,39 +533,64 @@ enum MediaSource {
   GITHUB
 }
 
+/// ADMIN: the site's media library. USER: a user's own uploads under `user-content/<userId>/`,
+/// visible only to that user (and admins).
+enum MediaScope {
+  ADMIN
+  USER
+}
+
+/// AVATAR files do not count toward a user's storage quota.
+enum MediaPurpose {
+  CONTENT
+  AVATAR
+}
+
 /// A file in the `media` bucket. Content stores the storage `path`; the public URL is derived at
 /// render time (lib/media/url.ts), so rows stay valid across environments and hosts.
 model MediaFile {
-  id           String      @id @default(cuid())
+  id           String       @id @default(cuid())
   name         String
   type         String
   size         Int
-  bucket       String      @default("media")
-  path         String      @unique
-  source       MediaSource @default(UPLOAD)
+  bucket       String       @default("media")
+  path         String       @unique
+  source       MediaSource  @default(UPLOAD)
   /// Where a mirrored file was downloaded from.
   originUrl    String?
   repoFullName String?
-  /// sha256 of the original bytes (the downloaded file for mirrors); one row per distinct content.
-  contentHash  String?     @unique
+  /// sha256 of the original bytes (the downloaded file for mirrors); one row per distinct content
+  /// and owner (`ownerKey`), so deduplication never hands one owner's file to another.
+  contentHash  String?
+  scope        MediaScope   @default(ADMIN)
+  purpose      MediaPurpose @default(CONTENT)
+  /// USER scope only; null after the owner's account is deleted (listed by the cleanup tool).
+  ownerId      String?
+  /// "admin" for ADMIN scope, the owner's id for USER scope (MediaFile_owner_consistency CHECK).
+  ownerKey     String       @default("admin")
   width        Int?
   height       Int?
-  blurDataUrl  String?     @db.Text
+  blurDataUrl  String?      @db.Text
   altTr        String?
   altEn        String?
-  createdAt    DateTime    @default(now())
+  createdAt    DateTime     @default(now())
 
   usages             MediaUsage[]
   documents          ProjectDocument[]
-  projectLogos       Project[]         @relation("ProjectLogo")
-  experienceLogos    Experience[]      @relation("ExperienceLogo")
-  blogPostCovers     BlogPost[]        @relation("BlogPostCover")
-  settingsAboutPhoto SiteSettings[]    @relation("SettingsAboutPhoto")
-  settingsFavicon    SiteSettings[]    @relation("SettingsFavicon")
-  settingsCvTr       SiteSettings[]    @relation("SettingsCvTr")
-  settingsCvEn       SiteSettings[]    @relation("SettingsCvEn")
+  projectLogos       Project[]          @relation("ProjectLogo")
+  experienceLogos    Experience[]       @relation("ExperienceLogo")
+  blogPostCovers     BlogPost[]         @relation("BlogPostCover")
+  settingsAboutPhoto SiteSettings[]     @relation("SettingsAboutPhoto")
+  settingsFavicon    SiteSettings[]     @relation("SettingsFavicon")
+  settingsCvTr       SiteSettings[]     @relation("SettingsCvTr")
+  settingsCvEn       SiteSettings[]     @relation("SettingsCvEn")
+  owner              Profile?           @relation("MediaOwner", fields: [ownerId], references: [id], onDelete: SetNull)
+  profileAvatars     Profile[]          @relation("ProfileAvatar")
+  revisionCovers     BlogPostRevision[] @relation("RevisionCover")
 
+  @@unique([ownerKey, contentHash])
   @@index([source, repoFullName])
+  @@index([scope, ownerId, createdAt])
 }
 
 enum MediaEntityType {
@@ -431,6 +598,8 @@ enum MediaEntityType {
   EXPERIENCE
   BLOG_POST
   SITE_SETTINGS
+  BLOG_POST_REVISION
+  PROFILE
 }
 
 /// References to media that cannot be a column foreign key: attachment lists, images inside
@@ -623,4 +792,279 @@ model AnalyticsSalt {
   date      DateTime @id @db.Date
   salt      String
   createdAt DateTime @default(now())
+}
+
+// --- Community limits and quotas -------------------------------------------------------------
+
+enum UsageMetric {
+  POSTS_SUBMITTED
+  REVISIONS_SUBMITTED
+  IMAGES_UPLOADED
+  IMAGE_BYTES_UPLOADED
+}
+
+/// Daily quota counters, monotonic (deleting a post or image does not give the quota back).
+/// `day` is the Europe/Istanbul calendar day, computed by the database.
+model UsageCounter {
+  userId String
+  metric UsageMetric
+  day    DateTime    @default(dbgenerated("((now() AT TIME ZONE 'Europe/Istanbul'::text))::date")) @db.Date
+  value  BigInt      @default(0)
+
+  user Profile @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, metric, day])
+}
+
+/// Single row (id "main"): limits and retention periods, edited in the admin panel.
+/// Every value is positive (PlatformSettings_positive CHECK).
+model PlatformSettings {
+  id                         String   @id @default("main")
+  dailyPostSubmissions       Int      @default(3)
+  maxPendingItems            Int      @default(5)
+  dailyRevisionSubmissions   Int      @default(10)
+  titleMaxLength             Int      @default(120)
+  excerptMaxLength           Int      @default(300)
+  contentMaxChars            Int      @default(60000)
+  maxImagesPerPost           Int      @default(15)
+  maxImageBytes              Int      @default(5242880)
+  dailyImageCount            Int      @default(30)
+  dailyImageBytes            BigInt   @default(52428800)
+  storageQuotaBytes          BigInt   @default(209715200)
+  autosaveMinIntervalSeconds Int      @default(10)
+  usernameCooldownDays       Int      @default(30)
+  unusedImageAgeDays         Int      @default(30)
+  auditRetentionMonths       Int      @default(12)
+  notificationGroupMinutes   Int      @default(15)
+  updatedAt                  DateTime @updatedAt
+  updatedById                String?
+}
+
+// --- Notifications (docs/notifications.md) ----------------------------------------------------
+
+enum NotificationSeverity {
+  INFO
+  WARNING
+  CRITICAL
+}
+
+enum NotificationChannelKind {
+  IN_APP
+  EMAIL
+  SMS
+  WHATSAPP
+}
+
+enum NotificationSection {
+  MESSAGES
+  COMMENTS
+  BLOG
+  USERS
+  SECURITY
+  SYSTEM
+}
+
+enum DeliveryStatus {
+  PENDING
+  SENT
+  FAILED
+  SKIPPED
+}
+
+enum EmailDeliveryMode {
+  INSTANT
+  DAILY_DIGEST
+}
+
+enum ChannelConfigStatus {
+  UNCONFIGURED
+  CONFIGURED
+  VERIFIED
+}
+
+/// Outbox: written in the same transaction as the mutation that caused it, then dispatched.
+model NotificationEvent {
+  id               String               @id @default(cuid())
+  /// Event catalog key (lib/notifications), validated with zod; not an enum, so a new event needs
+  /// no migration.
+  type             String
+  severity         NotificationSeverity
+  payload          Json
+  actorId          String?
+  targetType       String?
+  targetId         String?
+  groupKey         String?
+  createdAt        DateTime             @default(now())
+  dispatchedAt     DateTime?
+  dispatchAttempts Int                  @default(0)
+  lastError        String?              @db.VarChar(500)
+
+  notifications Notification[]
+  deliveries    NotificationDelivery[]
+
+  @@index([dispatchedAt, createdAt])
+  @@index([type, createdAt])
+}
+
+/// In-app notification of one admin; repeated events in a short window are grouped (`count`).
+model Notification {
+  id          String               @id @default(cuid())
+  recipientId String
+  eventId     String
+  type        String
+  severity    NotificationSeverity
+  groupKey    String?
+  count       Int                  @default(1)
+  params      Json
+  link        String
+  readAt      DateTime?
+  createdAt   DateTime             @default(now())
+  updatedAt   DateTime             @updatedAt
+
+  recipient Profile           @relation(fields: [recipientId], references: [id], onDelete: Cascade)
+  event     NotificationEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@index([recipientId, readAt, createdAt])
+  @@index([recipientId, groupKey, readAt])
+  @@index([eventId])
+}
+
+/// One channel delivery of one event to one recipient.
+model NotificationDelivery {
+  id                String                  @id @default(cuid())
+  eventId           String
+  recipientId       String?
+  channel           NotificationChannelKind
+  status            DeliveryStatus          @default(PENDING)
+  attempts          Int                     @default(0)
+  nextAttemptAt     DateTime?
+  lastError         String?                 @db.VarChar(500)
+  skipReason        String?                 @db.VarChar(100)
+  /// eventId:recipient:channel; a repeated dispatch cannot create a second delivery.
+  idempotencyKey    String                  @unique
+  /// Groups deliveries sent together in one daily digest.
+  digestKey         String?
+  providerMessageId String?
+  sentAt            DateTime?
+  createdAt         DateTime                @default(now())
+  updatedAt         DateTime                @updatedAt
+
+  event     NotificationEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  recipient Profile?          @relation(fields: [recipientId], references: [id], onDelete: SetNull)
+
+  @@index([status, nextAttemptAt])
+  @@index([channel, status, createdAt])
+  @@index([eventId])
+}
+
+/// Only choices that differ from the event catalog's defaults are stored.
+model NotificationPreference {
+  userId    String
+  eventType String
+  channel   NotificationChannelKind
+  enabled   Boolean
+  updatedAt DateTime                @updatedAt
+
+  user Profile @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, eventType, channel])
+}
+
+/// Section master switch; stored only when it differs from the default (on).
+model NotificationSectionSetting {
+  userId    String
+  section   NotificationSection
+  enabled   Boolean
+  updatedAt DateTime            @updatedAt
+
+  user Profile @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, section])
+}
+
+/// Per-channel switch, e-mail mode and quiet hours (minutes after local midnight); overrides only.
+model NotificationChannelSetting {
+  userId        String
+  channel       NotificationChannelKind
+  enabled       Boolean?
+  emailMode     EmailDeliveryMode?
+  quietStartMin Int?
+  quietEndMin   Int?
+  timeZone      String                  @default("Europe/Istanbul")
+  updatedAt     DateTime                @updatedAt
+
+  user Profile @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, channel])
+}
+
+/// Provider configuration of the SMS and WhatsApp channels, entered in the admin panel.
+/// Secrets: AES-256-GCM, a random 96-bit IV per encryption, AAD "<channel>:<configVersion>", key
+/// from NOTIFICATION_SECRETS_KEY (version `secretKeyVersion`). Never returned to the client;
+/// `secretHints` holds the masked last four characters only. A channel can be enabled only when
+/// the current configuration version passed a test send (NotificationChannelConfig_enabled_verified).
+model NotificationChannelConfig {
+  channel               NotificationChannelKind @id
+  provider              String?
+  status                ChannelConfigStatus     @default(UNCONFIGURED)
+  enabled               Boolean                 @default(false)
+  /// Non-secret settings (sender, recipient E.164, WhatsApp template name and language).
+  settings              Json?
+  secretCiphertext      Bytes?
+  secretIv              Bytes?
+  secretAuthTag         Bytes?
+  secretKeyVersion      Int?
+  secretHints           Json?
+  configVersion         Int                     @default(0)
+  verifiedConfigVersion Int?
+  lastTestAt            DateTime?
+  lastTestOk            Boolean?
+  lastTestError         String?                 @db.VarChar(500)
+  updatedById           String?
+  updatedAt             DateTime                @updatedAt
+}
+
+// --- Audit log (docs/audit-log.md) ------------------------------------------------------------
+
+enum ActorType {
+  USER
+  ADMIN
+  SYSTEM
+  CRON
+  ANONYMOUS
+}
+
+enum AuditOutcome {
+  SUCCESS
+  FAILURE
+  DENIED
+}
+
+/// Append-only: the audit_log_immutable triggers reject UPDATE, DELETE and TRUNCATE; retention
+/// purges go through app_private.purge_audit_log(). No foreign keys: records outlive accounts.
+model AuditLog {
+  id         String       @id @default(cuid())
+  occurredAt DateTime     @default(now()) @db.Timestamptz(3)
+  actorId    String?
+  actorType  ActorType
+  /// Role at the time of the action.
+  actorRole  Role?
+  /// Action catalog key (lib/audit), e.g. blog_post.approved.
+  action     String
+  targetType String?
+  targetId   String?
+  outcome    AuditOutcome
+  reason     String?      @db.VarChar(2000)
+  /// Field-level { before, after }; secrets are redacted before writing.
+  changes    Json?
+  requestId  String?
+  ipAddress  String?      @db.Inet
+  userAgent  String?      @db.VarChar(512)
+  metadata   Json?
+
+  @@index([occurredAt])
+  @@index([actorId, occurredAt])
+  @@index([targetType, targetId, occurredAt])
+  @@index([action, occurredAt])
+  @@index([ipAddress, occurredAt])
 }

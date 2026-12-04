@@ -3,6 +3,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { CacheTags } from "@/lib/cache/tags";
 import { canonicalize } from "@/lib/tags/normalize";
+import { PUBLISHED_POST } from "@/lib/blog/visibility";
 import {
   buildSkillForest,
   flattenForest,
@@ -62,7 +63,7 @@ async function loadGraph(): Promise<{ tags: TreeTag[]; links: TagLink[] }> {
       select: { tagId: true, experienceId: true },
     }),
     prisma.blogPostTag.findMany({
-      where: { ...visibleLink, blogPost: { published: true } },
+      where: { ...visibleLink, blogPost: PUBLISHED_POST },
       select: { tagId: true, blogPostId: true },
     }),
   ]);
@@ -176,7 +177,7 @@ async function loadSkillPage(
     }),
     prisma.blogPost.findMany({
       ...publicPostQuery,
-      where: { published: true, tags: linkedTo },
+      where: { ...PUBLISHED_POST, tags: linkedTo },
       orderBy: { createdAt: "desc" },
     }),
   ]);

@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import type { PrismaClient } from "@prisma/client";
 import { prepareImage } from "@/lib/media/image";
+import { ADMIN_OWNER_KEY } from "@/lib/media/owner";
 import { evaluateUpload, type UploadRejection, type UPLOAD_FOLDERS } from "@/lib/upload/policy";
 import { fileTypeFromBuffer } from "file-type";
 
@@ -60,7 +61,7 @@ export async function ingestUpload(
 
   const contentHash = createHash("sha256").update(input.bytes).digest("hex");
   const existing = await deps.db.mediaFile.findUnique({
-    where: { contentHash },
+    where: { ownerKey_contentHash: { ownerKey: ADMIN_OWNER_KEY, contentHash } },
     select: ingestSelect,
   });
   if (existing) return { ok: true, file: existing, reused: true };
@@ -103,7 +104,7 @@ export async function ingestUpload(
     // A concurrent upload of the same content won the insert; use its row.
     if (isUniqueViolation(error)) {
       const winner = await deps.db.mediaFile.findUnique({
-        where: { contentHash },
+        where: { ownerKey_contentHash: { ownerKey: ADMIN_OWNER_KEY, contentHash } },
         select: ingestSelect,
       });
       if (winner) {

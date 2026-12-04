@@ -1,0 +1,70 @@
+/**
+ * Usernames nobody can take: route segments, roles, system words and the site owner's names.
+ * The single list for zod validation, the availability check and the backfill script.
+ */
+export const RESERVED_USERNAMES: ReadonlySet<string> = new Set([
+  // Roles and system words
+  "admin",
+  "administrator",
+  "moderator",
+  "mod",
+  "root",
+  "system",
+  "support",
+  "help",
+  "staff",
+  "owner",
+  "official",
+  "security",
+  "abuse",
+  "postmaster",
+  "webmaster",
+  "hostmaster",
+  "noreply",
+  "null",
+  "undefined",
+  "anonymous",
+  "deleted",
+  "user",
+  "users",
+  "me",
+  // The site owner
+  "demir",
+  "demircucu",
+  "demir.cucu",
+  "demir_cucu",
+  // Route segments (app/[locale]/*, app/api/*)
+  "api",
+  "auth",
+  "login",
+  "logout",
+  "register",
+  "signin",
+  "signup",
+  "callback",
+  "onboarding",
+  "profile",
+  "settings",
+  "account",
+  "blog",
+  "projects",
+  "experience",
+  "skills",
+  "about",
+  "contact",
+  "privacy",
+  "notifications",
+  "audit",
+  "media",
+  "upload",
+  "static",
+  "assets",
+  "www",
+  "mail",
+  "tr",
+  "en",
+]);
+
+export function isReservedUsername(username: string): boolean {
+  return RESERVED_USERNAMES.has(username.toLowerCase());
+}

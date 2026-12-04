@@ -8,6 +8,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Link } from "@/i18n/navigation";
+import { getTranslated } from "@/lib/i18n-utils";
 import { formatDate } from "@/lib/format-date";
 import { deleteComment, setCommentHidden } from "@/app/actions/admin";
 import { useActionErrorMessage } from "@/lib/actions/use-action-error";
@@ -18,7 +19,7 @@ interface ModeratedComment {
   hidden: boolean;
   createdAt: Date;
   author: { name: string | null; email: string };
-  post: { titleTr: string; titleEn: string; slug: string };
+  post: { titleTr: string | null; titleEn: string | null; slug: string };
 }
 
 export default function AdminCommentsClient({
@@ -76,7 +77,7 @@ export default function AdminCommentsClient({
                   {comment.hidden && <Badge variant="secondary">{t("hiddenBadge")}</Badge>}
                 </div>
                 <Link href={`/blog/${comment.post.slug}`} className="text-link hover:underline">
-                  {locale === "tr" ? comment.post.titleTr : comment.post.titleEn}
+                  {getTranslated(comment.post, "title", locale)}
                 </Link>
               </div>
               <p className="text-sm whitespace-pre-wrap text-muted-foreground">{comment.content}</p>

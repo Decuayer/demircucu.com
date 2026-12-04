@@ -18,6 +18,7 @@ import { USER_AGENT, type FetchLike } from "./auth";
 
 import { MIRROR_LIMITS } from "@/lib/upload/policy";
 import { MAX_IMAGE_EDGE, prepareImage } from "@/lib/media/image";
+import { ADMIN_OWNER_KEY } from "@/lib/media/owner";
 
 export { MIRROR_LIMITS, MAX_IMAGE_EDGE, prepareImage };
 
@@ -167,7 +168,7 @@ export class RepoMirror {
       // A concurrent sync stored the same content first.
       if (!isUniqueViolation(error)) throw error;
       return this.db.mediaFile.findFirstOrThrow({
-        where: { OR: [{ contentHash: hash }, { path }] },
+        where: { OR: [{ ownerKey: ADMIN_OWNER_KEY, contentHash: hash }, { path }] },
         select: fileSelect,
       });
     }
@@ -175,7 +176,7 @@ export class RepoMirror {
 
   private async existing(hash: string): Promise<MirroredFile | null> {
     const found = await this.db.mediaFile.findUnique({
-      where: { contentHash: hash },
+      where: { ownerKey_contentHash: { ownerKey: ADMIN_OWNER_KEY, contentHash: hash } },
       select: fileSelect,
     });
     if (found) this.stats.reused++;

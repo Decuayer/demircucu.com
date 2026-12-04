@@ -63,3 +63,6 @@ links.md
 
 # Local Claude Code settings
 /.claude/
+
+# Local-only outputs (dry runs with personal data)
+/.local/

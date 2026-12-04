@@ -7,9 +7,10 @@ type Row = Record<string, unknown> & { contentHash: string; path: string };
 
 function fakeDb(rows: Row[] = []) {
   const mediaFile = {
-    findUnique: vi.fn(async ({ where }: { where: { contentHash: string } }) => {
-      return rows.find((r) => r.contentHash === where.contentHash) ?? null;
-    }),
+    findUnique: vi.fn(
+      async ({ where }: { where: { ownerKey_contentHash: { contentHash: string } } }) =>
+        rows.find((r) => r.contentHash === where.ownerKey_contentHash.contentHash) ?? null,
+    ),
     create: vi.fn(async ({ data }: { data: Row }) => {
       const row = { id: `m${rows.length + 1}`, createdAt: new Date(0), ...data };
       rows.push(row);

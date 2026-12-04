@@ -114,10 +114,14 @@ describe("RepoMirror", () => {
     }[] = [];
     const db = {
       mediaFile: {
-        findUnique: vi.fn(async ({ where }: { where: { contentHash: string } }) => {
-          const row = rows.find((r) => r.contentHash === where.contentHash);
-          return row ? { id: row.id, path: row.path, width: row.width, height: row.height } : null;
-        }),
+        findUnique: vi.fn(
+          async ({ where }: { where: { ownerKey_contentHash: { contentHash: string } } }) => {
+            const row = rows.find((r) => r.contentHash === where.ownerKey_contentHash.contentHash);
+            return row
+              ? { id: row.id, path: row.path, width: row.width, height: row.height }
+              : null;
+          },
+        ),
         create: vi.fn(
           async ({
             data,

@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 
 export interface NavPost {
   slug: string;
-  titleTr: string;
+  titleTr: string | null;
   titleEn: string | null;
   createdAt: Date | string;
 }

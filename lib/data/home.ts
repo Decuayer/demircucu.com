@@ -16,6 +16,7 @@ import {
   publicProjectQuery,
 } from "./present";
 import { getSkillForest } from "./skills";
+import { PUBLISHED_POST } from "@/lib/blog/visibility";
 
 /** Featured projects (admin order, at most four) with a cover image when one is available. */
 export async function getHomeProjects() {
@@ -93,7 +94,7 @@ export async function getHomePosts() {
   cacheLife("hours");
   const rows = await prisma.blogPost.findMany({
     ...publicPostQuery,
-    where: { published: true },
+    where: PUBLISHED_POST,
     orderBy: { createdAt: "desc" },
     take: 3,
   });

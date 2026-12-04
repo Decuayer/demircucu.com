@@ -51,16 +51,36 @@ const tagLinks = (...slugs: string[]) => ({
   create: slugs.map((slug) => ({ source: "MANUAL" as const, tag: { connect: { slug } } })),
 });
 
+/** Profile fields of a user who finished onboarding and confirmed the username. */
+const onboarded = (username: string) => {
+  const at = new Date("2026-01-01T00:00:00Z");
+  return { username, usernameConfirmedAt: at, onboardingCompletedAt: at, emailVerifiedAt: at };
+};
+
 export async function seed(prisma: PrismaClient): Promise<void> {
+  // The migration inserts this row; tests truncate every table, so the seed restores it.
+  await prisma.platformSettings.upsert({ where: { id: "main" }, update: {}, create: {} });
   await prisma.profile.upsert({
     where: { id: SEED_ADMIN_ID },
     update: {},
-    create: { id: SEED_ADMIN_ID, email: "admin@example.test", name: "Admin", role: "ADMIN" },
+    create: {
+      id: SEED_ADMIN_ID,
+      email: "admin@example.test",
+      name: "Admin",
+      role: "ADMIN",
+      ...onboarded("site.admin"),
+    },
   });
   await prisma.profile.upsert({
     where: { id: SEED_USER_ID },
     update: {},
-    create: { id: SEED_USER_ID, email: "user@example.test", name: "Test User", role: "USER" },
+    create: {
+      id: SEED_USER_ID,
+      email: "user@example.test",
+      name: "Test User",
+      role: "USER",
+      ...onboarded("test.user"),
+    },
   });
 
   for (const tag of TAGS) {
@@ -162,7 +182,7 @@ export async function seed(prisma: PrismaClient): Promise<void> {
       excerptEn: "First post.",
       contentTr: "<p>Merhaba dünya.</p>",
       contentEn: "<p>Hello world.</p>",
-      published: true,
+      status: "PUBLISHED",
       authorId: SEED_ADMIN_ID,
       tags: tagLinks("machine-learning"),
     },
@@ -179,7 +199,7 @@ export async function seed(prisma: PrismaClient): Promise<void> {
       excerptEn: "Unpublished.",
       contentTr: "<p>Taslak</p>",
       contentEn: "<p>Draft</p>",
-      published: false,
+      status: "DRAFT",
       authorId: SEED_ADMIN_ID,
     },
   });
@@ -290,9 +310,10 @@ export async function seedTypographySample(prisma: PrismaClient): Promise<void> 
       excerptEn: "A short sample post on line length, scale and rhythm.",
       contentTr: body("tr"),
       contentEn: body("en"),
-      published: true,
+      status: "PUBLISHED",
       authorId: SEED_ADMIN_ID,
       createdAt: new Date("2025-01-15T09:00:00Z"),
+      publishedAt: new Date("2025-01-15T09:00:00Z"),
     },
   });
   // An older, short post: the long one gets both a previous and a next post, and this one has
@@ -310,9 +331,10 @@ export async function seedTypographySample(prisma: PrismaClient): Promise<void> 
         "<p>Kısa bir giriş.</p><h2>Birinci not</h2><p>İlk not.</p><h2>İkinci not</h2><p>İkinci not.</p>",
       contentEn:
         "<p>A short introduction.</p><h2>First note</h2><p>The first note.</p><h2>Second note</h2><p>The second note.</p>",
-      published: true,
+      status: "PUBLISHED",
       authorId: SEED_ADMIN_ID,
       createdAt: new Date("2024-11-01T09:00:00Z"),
+      publishedAt: new Date("2024-11-01T09:00:00Z"),
     },
   });
 }
