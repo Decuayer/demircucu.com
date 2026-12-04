@@ -9,7 +9,7 @@ import type { EmailMessage } from "./types";
 
 // A fake key with no entropy, so secret scanners do not mistake it for a real one.
 const KEY = `re_${"x".repeat(24)}`;
-const config = { apiKey: KEY, from: "Demir Cücü <no-reply@mail.example.com>" };
+const config = { apiKey: KEY, from: "Demir Cücü <no-reply@example.com>" };
 
 const message: EmailMessage = {
   to: ["admin@example.com"],
@@ -36,7 +36,7 @@ describe("readEmailConfig", () => {
   });
 
   it("accepts a plain address or a display name with an address", () => {
-    for (const from of ["no-reply@mail.example.com", "Demir Cücü <no-reply@mail.example.com>"]) {
+    for (const from of ["no-reply@example.com", "Demir Cücü <no-reply@example.com>"]) {
       expect(readEmailConfig({ RESEND_API_KEY: KEY, EMAIL_FROM: from })).toEqual({
         status: "configured",
         config: { apiKey: KEY, from },
@@ -47,7 +47,7 @@ describe("readEmailConfig", () => {
   it("keeps an optional reply-to address", () => {
     const state = readEmailConfig({
       RESEND_API_KEY: KEY,
-      EMAIL_FROM: "no-reply@mail.example.com",
+      EMAIL_FROM: "no-reply@example.com",
       EMAIL_REPLY_TO: "hello@example.com",
     });
     expect(state).toMatchObject({ status: "configured", config: { replyTo: "hello@example.com" } });
@@ -86,7 +86,7 @@ describe("getEmailSender", () => {
 
   it("uses Resend when configured", async () => {
     const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue(json({ id: "em_1" }));
-    const sender = getEmailSender({ RESEND_API_KEY: KEY, EMAIL_FROM: "a@mail.example.com" });
+    const sender = getEmailSender({ RESEND_API_KEY: KEY, EMAIL_FROM: "a@example.com" });
     await expect(sender.send(message)).resolves.toEqual({ status: "sent", id: "em_1" });
     expect(fetchSpy).toHaveBeenCalledWith(RESEND_ENDPOINT, expect.anything());
   });

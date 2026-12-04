@@ -34,7 +34,7 @@ describe("contact form admin notification", () => {
   it("stores the message, then e-mails the admins through Resend after the response", async () => {
     // A fake key with no entropy, so secret scanners do not mistake it for a real one.
     vi.stubEnv("RESEND_API_KEY", `re_${"x".repeat(24)}`);
-    vi.stubEnv("EMAIL_FROM", "demircucu.com <no-reply@mail.example.com>");
+    vi.stubEnv("EMAIL_FROM", "demircucu.com <no-reply@demircucu.com>");
     const fetchSpy = vi
       .spyOn(globalThis, "fetch")
       .mockResolvedValue(Response.json({ id: "em_integration" }));

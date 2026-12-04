@@ -40,7 +40,7 @@ engine (outbox, delivery log), which will route this notice through it.
 | Variable         | Where              | Value                                                   |
 | ---------------- | ------------------ | ------------------------------------------------------- |
 | `RESEND_API_KEY` | Vercel, Production | Resend API key, "Sending access", limited to the domain |
-| `EMAIL_FROM`     | Vercel, Production | `demircucu.com <no-reply@mail.demircucu.com>`           |
+| `EMAIL_FROM`     | Vercel, Production | `demircucu.com <no-reply@demircucu.com>`                |
 | `EMAIL_REPLY_TO` | optional           | Default Reply-To when an e-mail sets none               |
 
 Leave them unset for Preview and Development: previews must not e-mail real people.
@@ -49,49 +49,65 @@ Leave them unset for Preview and Development: previews must not e-mail real peop
 
 ### 1. Resend domain
 
-1. Create the Resend account. Region: **eu-west-1 (Ireland)**; the privacy page names it.
-2. Domains → Add domain → `mail.demircucu.com` (a sending subdomain keeps the root domain's
-   reputation and any existing SPF record untouched).
-3. Add the records Resend shows at the DNS provider of `demircucu.com`. Names are relative to
-   `demircucu.com`; copy the values from Resend, they are per account:
+The sending domain is the root domain `demircucu.com`; the sender address is
+`no-reply@demircucu.com`. `demircucu.com` has no MX record, so nothing is received at that
+address: replies to the contact notice go to the visitor through Reply-To.
 
-   | Type | Name                      | Value                                   | Purpose                |
-   | ---- | ------------------------- | --------------------------------------- | ---------------------- |
-   | TXT  | `resend._domainkey.mail`  | `p=MIGfMA0...` (from Resend)            | DKIM signature         |
-   | MX   | `send.mail` (priority 10) | `feedback-smtp.eu-west-1.amazonses.com` | Bounces (Return-Path)  |
-   | TXT  | `send.mail`               | `v=spf1 include:amazonses.com ~all`     | SPF of the Return-Path |
-   | TXT  | `_dmarc`                  | `v=DMARC1; p=none;`                     | DMARC policy           |
+1. Resend → Domains → Add domain → `demircucu.com`, and choose the region. The privacy page names
+   the region (`privacy.processors` in `messages/*.json`); keep both in line.
+2. DNS is on Cloudflare: use Resend's Cloudflare integration ("Auto configure"), which adds the
+   records itself. Expected result, as published on 2026-12-04:
 
-   Start DMARC with `p=none`; after two to four weeks without failures in Resend's logs, move to
-   `p=quarantine`. A `rua=mailto:<address>` tag adds daily reports if a mailbox reads them. If
-   `_dmarc.demircucu.com` already exists, keep the existing record instead of adding a second.
+   | Type  | Name                | Points to                                         | Purpose                      |
+   | ----- | ------------------- | ------------------------------------------------- | ---------------------------- |
+   | TXT   | `resend._domainkey` | `p=MIGfMA0...` (DKIM public key)                  | DKIM signature               |
+   | CNAME | `send`              | `send.forge.rmta.net` (Resend's MX and SPF there) | Return-Path: bounces and SPF |
+   | TXT   | `_dmarc`            | `v=DMARC1; p=none; rua=mailto:...`                | DMARC policy and reports     |
 
-4. Wait for "Verified" in Resend.
-5. Domain settings → turn **off** click tracking and open tracking. Click tracking rewrites
-   links, which breaks confirmation links and sends visitors through a tracking host.
+   The integration does not take care of DMARC. Check it separately: exactly one TXT record at
+   `_dmarc.demircucu.com`. Start with `p=none`; after two to four weeks of passing reports (the
+   `rua` address is Cloudflare's DMARC Management), move to `p=quarantine`.
+
+   Exactly one TXT record may exist at `resend._domainkey`, the one Resend shows for the domain.
+   A second one (left over from an earlier domain or account) makes DKIM verification ambiguous;
+   delete the record that does not match Resend's value.
+
+3. Wait for "Verified" in Resend.
+4. Domain settings → click tracking and open tracking must stay **off**. Click tracking rewrites
+   links, which breaks confirmation links and sends visitors through a tracking host; open
+   tracking adds a tracking pixel the privacy page does not describe.
+
+To check the published records without the dashboard:
+
+```sh
+dig +noall +answer TXT resend._domainkey.demircucu.com
+dig +noall +answer MX send.demircucu.com
+dig +noall +answer TXT _dmarc.demircucu.com
+```
 
 ### 2. API keys
 
-Create two keys, both "Sending access" and limited to `mail.demircucu.com`:
+Use one key per sender, each "Sending access" and limited to `demircucu.com`, so either can be
+revoked alone:
 
-- `supabase-smtp`: the SMTP password for Supabase Auth;
-- `app-production`: `RESEND_API_KEY` in Vercel (Production, marked Sensitive).
+- Supabase Auth SMTP password: its own key;
+- `RESEND_API_KEY` in Vercel (Production, marked Sensitive): a separate key.
 
-Separate keys can be revoked one at a time.
+Delete keys that are no longer used.
 
 ### 3. Supabase Auth SMTP
 
 Supabase panel → the production project → Authentication → Emails → SMTP Settings:
 
-| Field              | Value                         |
-| ------------------ | ----------------------------- |
-| Enable custom SMTP | on                            |
-| Sender email       | `no-reply@mail.demircucu.com` |
-| Sender name        | `demircucu.com`               |
-| Host               | `smtp.resend.com`             |
-| Port               | `465`                         |
-| Username           | `resend`                      |
-| Password           | the `supabase-smtp` key       |
+| Field              | Value                    |
+| ------------------ | ------------------------ |
+| Enable custom SMTP | on                       |
+| Sender email       | `no-reply@demircucu.com` |
+| Sender name        | `demircucu.com`          |
+| Host               | `smtp.resend.com`        |
+| Port               | `465`                    |
+| Username           | `resend`                 |
+| Password           | the Supabase SMTP key    |
 
 Then:
 

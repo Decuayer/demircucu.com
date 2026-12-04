@@ -9,7 +9,7 @@ import { z } from "zod";
 
 const address = z.email().max(254);
 
-/** `no-reply@mail.example.com` or `Display Name <no-reply@mail.example.com>`. */
+/** `no-reply@example.com` or `Display Name <no-reply@example.com>`. */
 const FROM_PATTERN = /^(?:[^<>"\r\n]{1,100} <([^<>\s]+)>|([^<>\s"]+))$/;
 
 const fromSchema = z
