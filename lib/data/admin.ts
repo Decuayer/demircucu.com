@@ -1,6 +1,6 @@
 import "server-only";
 import { prisma } from "@/lib/prisma";
-import type { MediaSource } from "@prisma/client";
+import type { MediaScope, MediaSource } from "@prisma/client";
 import { requirePermission } from "@/lib/auth/guards";
 import type { TagSource } from "@prisma/client";
 import type { TagOption } from "@/lib/tags/options";
@@ -167,6 +167,9 @@ export interface AdminMediaItem {
   width: number | null;
   height: number | null;
   createdAt: Date;
+  /** ADMIN library or a user's own upload (then `ownerId`, null after the account was deleted). */
+  scope: MediaScope;
+  ownerId: string | null;
   /** Content rows that reference the file (foreign keys and MediaUsage). */
   usageCount: number;
   /** Where it is used: "<entity> <field>" labels with the row's slug or id. */
@@ -181,12 +184,31 @@ const mediaCountSelect = {
   blogPostCovers: true,
   settingsAboutPhoto: true,
   settingsFavicon: true,
+  settingsCvTr: true,
+  settingsCvEn: true,
+  profileAvatars: true,
+  revisionCovers: true,
 } as const;
 
-export async function adminListMediaFiles(typePrefix?: string): Promise<AdminMediaItem[]> {
+export interface AdminMediaFilter {
+  typePrefix?: string;
+  /** The library (ADMIN) or users' uploads (USER); both when omitted. */
+  scope?: MediaScope;
+  /** One user's files. */
+  ownerId?: string;
+}
+
+/** Every file of the bucket for the admin, filterable by type, scope and owner. */
+export async function adminListMediaFiles(
+  filter: AdminMediaFilter = {},
+): Promise<AdminMediaItem[]> {
   await requirePermission("media.manage");
   const files = await prisma.mediaFile.findMany({
-    where: typePrefix ? { type: { startsWith: typePrefix } } : {},
+    where: {
+      ...(filter.typePrefix ? { type: { startsWith: filter.typePrefix } } : {}),
+      ...(filter.scope ? { scope: filter.scope } : {}),
+      ...(filter.ownerId ? { ownerId: filter.ownerId } : {}),
+    },
     orderBy: { createdAt: "desc" },
     select: {
       id: true,
@@ -200,6 +222,8 @@ export async function adminListMediaFiles(typePrefix?: string): Promise<AdminMed
       width: true,
       height: true,
       createdAt: true,
+      scope: true,
+      ownerId: true,
       _count: { select: mediaCountSelect },
       usages: { select: { entityType: true, entityId: true, field: true } },
       documents: { select: { project: { select: { slug: true } } } },

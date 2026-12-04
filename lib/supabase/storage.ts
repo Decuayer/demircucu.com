@@ -62,12 +62,15 @@ export async function putObject(
   if (error) throw new Error(`storage upload failed: ${error.message}`);
 }
 
-/** One-time upload URL for `incoming/<uuid>` (valid two hours, no overwrite). */
-export async function createIncomingUpload(): Promise<
-  { ok: true; path: string; signedUrl: string } | { ok: false }
-> {
+/**
+ * One-time upload URL (valid two hours, no overwrite): `incoming/<uuid>` for the admin library,
+ * `incoming/<ownerId>.<uuid>` for a user, so completing an upload proves it was issued to them.
+ */
+export async function createIncomingUpload(
+  ownerId?: string,
+): Promise<{ ok: true; path: string; signedUrl: string } | { ok: false }> {
   try {
-    const path = `${INCOMING_FOLDER}/${randomUUID()}`;
+    const path = `${INCOMING_FOLDER}/${ownerId ? `${ownerId}.` : ""}${randomUUID()}`;
     const { data, error } = await getSupabaseAdmin()
       .storage.from(BUCKET_NAME)
       .createSignedUploadUrl(path);

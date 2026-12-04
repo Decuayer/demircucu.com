@@ -1,4 +1,4 @@
-import { type NextRequest, NextResponse } from "next/server";
+import { after, type NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { hasLocale } from "next-intl";
@@ -6,6 +6,8 @@ import { routing } from "@/i18n/routing";
 import { createClient } from "@/lib/supabase/server";
 import { safeNextPath } from "@/lib/auth/routes";
 import { ensureProfile } from "@/lib/auth/profile-repair";
+import { importProviderAvatar, providerAvatarUrl } from "@/lib/media/user-media";
+import { userMediaStore } from "@/lib/media/user-routes";
 import { actorOf, ANONYMOUS_ACTOR, recordEvent } from "@/lib/audit/record";
 import { RATE_LIMITS } from "@/lib/rate-limit/policies";
 
@@ -76,6 +78,12 @@ export async function GET(
   const { data } = await supabase.auth.getUser();
   if (data.user) {
     const profile = await ensureProfile(data.user);
+    // The provider's avatar is copied into our storage after the response (never linked to the
+    // provider's URL); a failure never affects the sign-in.
+    const avatarUrl = providerAvatarUrl(data.user.user_metadata);
+    if (profile && !profile.avatarPath && avatarUrl) {
+      after(() => importProviderAvatar(profile, avatarUrl, { store: userMediaStore }));
+    }
     await recordEvent(profile ? actorOf(profile) : { id: data.user.id, type: "USER", role: null }, {
       action: "auth.login_succeeded",
       targetType: "user",

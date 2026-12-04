@@ -4,6 +4,23 @@ Notable changes to demircucu.com. The site is deployed continuously from `main` 
 version numbers, so entries are grouped by phase of the 2026 overhaul, newest first, with their
 pull requests. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## Unreleased: community phase 2c, users' images
+
+### Added
+
+- Users' image uploads and images from a URL: magic-byte check (no SVG), a 40 MP limit against
+  decompression bombs (admin uploads too), WebP at most 2000 px without metadata, storage under
+  `user-content/<userId>/`.
+- SSRF guard for server-side downloads: public addresses only, checked at connect time, at most
+  three re-checked redirects, timeouts and a byte limit.
+- Quotas under a per-user lock (daily count and bytes, total storage, per file); provider avatars
+  imported into our storage; admin clean-up of unused user images.
+
+### Changed
+
+- Media isolation: deduplication per owner, users see only their own files, the admin editor's
+  picker shows the admin library only.
+
 ## Unreleased: community phase 2b, sign-in and onboarding services
 
 ### Added

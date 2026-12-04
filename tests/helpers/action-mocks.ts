@@ -14,7 +14,15 @@ export const afterTasks: (() => unknown)[] = [];
 
 vi.mock("@/lib/auth/session", () => ({
   getCurrentUser: vi.fn(async () => auth.current),
-  getAuthUser: vi.fn(async () => (auth.current ? { id: auth.current.id } : null)),
+  // A profile with emailVerifiedAt stands for a confirmed Supabase account.
+  getAuthUser: vi.fn(async () =>
+    auth.current
+      ? {
+          id: auth.current.id,
+          email_confirmed_at: auth.current.emailVerifiedAt?.toISOString() ?? null,
+        }
+      : null,
+  ),
 }));
 
 vi.mock("next/cache", () => ({
@@ -53,11 +61,30 @@ export const supabaseAdmin = {
   },
 };
 
+/** In-memory bucket: path -> bytes. Uploads, downloads and deletes act on it. */
+export const storageObjects = new Map<string, Uint8Array>();
+
 vi.mock("@/lib/supabase/storage", () => ({
   BUCKET_NAME: "media",
-  deleteFileFromStorage: vi.fn(async () => ({ success: true })),
+  deleteFileFromStorage: vi.fn(async (path: string) => {
+    storageObjects.delete(path);
+    return { success: true };
+  }),
   uploadFileToStorage: vi.fn(),
   getSupabaseAdmin: () => supabaseAdmin,
+  putObject: vi.fn(async (path: string, bytes: Uint8Array) => {
+    storageObjects.set(path, bytes);
+  }),
+  downloadObject: vi.fn(async (path: string, maxBytes: number) => {
+    const bytes = storageObjects.get(path);
+    if (!bytes) return { ok: false, reason: "missing" };
+    if (bytes.byteLength > maxBytes) return { ok: false, reason: "tooLarge" };
+    return { ok: true, bytes };
+  }),
+  createIncomingUpload: vi.fn(async (ownerId?: string) => {
+    const path = `incoming/${ownerId ? `${ownerId}.` : ""}${crypto.randomUUID()}`;
+    return { ok: true, path, signedUrl: `https://storage.test/upload/${path}` };
+  }),
 }));
 
 vi.mock("@/i18n/navigation", () => ({

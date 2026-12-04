@@ -13,6 +13,12 @@ import sharp from "sharp";
 /** Longest edge kept for stored images; larger ones are scaled down. */
 export const MAX_IMAGE_EDGE = 2400;
 
+/**
+ * Largest image (width x height, per frame) sharp may decode: 40 megapixels. A small file that
+ * declares a huge canvas (a decompression bomb) is refused before it is decoded.
+ */
+export const MAX_INPUT_PIXELS = 40_000_000;
+
 const IMAGE_TYPES = {
   "image/png": "png",
   "image/jpeg": "jpg",
@@ -47,7 +53,7 @@ export type PrepareResult =
 
 async function blurOf(input: Buffer): Promise<string | null> {
   try {
-    const tiny = await sharp(input, { animated: false })
+    const tiny = await sharp(input, { animated: false, limitInputPixels: MAX_INPUT_PIXELS })
       .resize(16, 16, { fit: "inside" })
       .webp({ quality: 40 })
       .toBuffer();
@@ -65,7 +71,7 @@ export async function prepareImage(
   try {
     if (looksLikeSvg(bytes, contentType)) {
       // Rasterised at 2x so diagrams stay sharp on high-density screens.
-      const png = await sharp(bytes, { density: 144 })
+      const png = await sharp(bytes, { density: 144, limitInputPixels: MAX_INPUT_PIXELS })
         .resize(MAX_IMAGE_EDGE, MAX_IMAGE_EDGE, { fit: "inside", withoutEnlargement: true })
         .png({ compressionLevel: 9 })
         .toBuffer({ resolveWithObject: true });
@@ -87,7 +93,10 @@ export async function prepareImage(
     if (!detected || !(detected.mime in IMAGE_TYPES))
       return { ok: false, reason: "unsupportedType" };
     const mime = detected.mime as ImageMime;
-    const meta = await sharp(bytes, { animated: true }).metadata();
+    const meta = await sharp(bytes, {
+      animated: true,
+      limitInputPixels: MAX_INPUT_PIXELS,
+    }).metadata();
     const width = meta.width ?? null;
     const height = meta.pageHeight ?? meta.height ?? null;
     const animated = (meta.pages ?? 1) > 1;
@@ -97,7 +106,7 @@ export async function prepareImage(
     let outHeight = height;
     if (!animated && mime !== "image/gif") {
       const oversized = (width ?? 0) > MAX_IMAGE_EDGE || (height ?? 0) > MAX_IMAGE_EDGE;
-      let pipeline = sharp(bytes).rotate();
+      let pipeline = sharp(bytes, { limitInputPixels: MAX_INPUT_PIXELS }).rotate();
       if (oversized) pipeline = pipeline.resize(MAX_IMAGE_EDGE, MAX_IMAGE_EDGE, { fit: "inside" });
       switch (mime) {
         case "image/png":

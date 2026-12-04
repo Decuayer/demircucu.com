@@ -3,6 +3,7 @@ import { AuthorizationError } from "@/lib/auth/errors";
 import { UnknownMediaError } from "@/lib/media/usage-errors";
 import { TagCycleError, TagInUseError } from "@/lib/tags/errors";
 import { UsernameError } from "@/lib/users/errors";
+import { QuotaError } from "@/lib/quota/errors";
 
 /**
  * Error codes returned by server actions. They are i18n keys under `errors.*`; the client
@@ -31,6 +32,12 @@ export const ACTION_ERROR_CODES = [
   "reauthenticationNeeded",
   "usernameTaken",
   "usernameCooldown",
+  "imageTooLarge",
+  "dailyImageLimit",
+  "storageQuotaExceeded",
+  "dailyLimitReached",
+  "blockedUrl",
+  "fetchFailed",
   "unsupportedType",
   "tooLarge",
   "mediaInUse",
@@ -79,6 +86,7 @@ export function toActionFailure(error: unknown, label: string): ActionFailure {
   if (error instanceof ZodError) return fail("invalidInput", flattenZodError(error));
   if (error instanceof UnknownMediaError) return fail("invalidInput");
   if (error instanceof UsernameError) return fail(error.code);
+  if (error instanceof QuotaError) return fail(error.code);
   if (error instanceof TagInUseError) return fail("tagInUse");
   if (error instanceof TagCycleError) return fail("tagCycle");
   // Tag integrity triggers (SQLSTATE 23514); the message names the constraint.

@@ -47,6 +47,7 @@ export const AUDIT_ACTIONS = [
   "media.uploaded",
   "media.deleted",
   "media.github_unused_deleted",
+  "media.user_unused_deleted",
   // Settings and jobs
   "settings.site_updated",
   "settings.github_sync_updated",

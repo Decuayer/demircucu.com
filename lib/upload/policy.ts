@@ -43,6 +43,15 @@ export function isIncomingPath(path: unknown): path is string {
   return typeof path === "string" && INCOMING_PATH.test(path);
 }
 
+const UUID = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
+const USER_INCOMING_PATH = new RegExp(`^incoming/(${UUID})\\.${UUID}$`);
+
+/** A user's signed upload (`incoming/<ownerId>.<uuid>`) issued to exactly this owner. */
+export function isUserIncomingPath(path: unknown, ownerId: string): path is string {
+  if (typeof path !== "string") return false;
+  return USER_INCOMING_PATH.exec(path)?.[1] === ownerId;
+}
+
 /**
  * GitHub mirror limits (approved Phase 5): original size of README images and repository PDFs.
  * Larger files are not mirrored; the site links to GitHub instead. Mirrors are written by the

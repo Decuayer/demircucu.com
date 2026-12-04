@@ -80,6 +80,63 @@ zone of the server or the session. Daily counters only go up: deleting a post or
 give the quota back. The storage total is the sum of the user's `USER` files of purpose
 `CONTENT`; avatars (`AVATAR`) do not count.
 
+## Images
+
+Uploads and images added by URL share one path (`lib/media/user-media.ts`):
+
+1. **Bytes:** the type comes from the magic bytes. Only JPEG, PNG, WebP, GIF and AVIF are
+   accepted; SVG never is, because it can carry scripts. Images over 40 megapixels are refused
+   before they are decoded (decompression bombs). The same 40 MP limit applies to admin uploads.
+2. **Processing:** every image is re-encoded to WebP, at most 2000 px wide (never enlarged),
+   without EXIF, GPS or any other metadata. Animation is kept for GIF and WebP. Width, height and
+   a blur placeholder are stored for `next/image`.
+3. **Storage:** `user-content/<userId>/<sha256 of the original>.webp`. The same bytes uploaded
+   twice by one user are stored once (no second quota charge). Uploaded by two owners, they are
+   stored twice: deduplication never crosses owners.
+4. **Quota:** one transaction holds a per-user advisory lock, checks the limits, adds to the daily
+   counters, creates the `MediaFile` row and writes the audit record. Two parallel requests
+   cannot both take the last free slot; a test runs ten uploads against a limit of four. Refused
+   uploads leave nothing in storage.
+
+### Endpoints
+
+| Endpoint                    | Purpose                                                                        |
+| --------------------------- | ------------------------------------------------------------------------------ |
+| `POST /api/me/media/sign`   | One-time upload URL for `incoming/<userId>.<uuid>` (precheck of type and size) |
+| `POST /api/me/media`        | Completes an upload issued to this user; the incoming object is always removed |
+| `POST /api/me/media/import` | Adds an image from a URL (SSRF guard below)                                    |
+| `GET /api/me/media`         | The user's own images and quota usage, for the image picker                    |
+
+All of them require a signed-in user with a confirmed e-mail address, finished onboarding and no
+ban (the requirements for writing posts). Every endpoint is rate limited per user, and the
+mutating ones accept same-origin requests only.
+
+### Images from a URL (SSRF guard)
+
+`lib/net/safe-fetch.ts` downloads on the server and never lets a URL reach our own network:
+
+- https only, on the default port, with no credentials in the URL;
+- no cookies or credentials are sent;
+- every address the host resolves to must be public. Refused ranges: private, loopback,
+  link-local (including `169.254.169.254`), CGNAT, multicast, reserved and documentation, for
+  IPv4 and IPv6, including IPv4 addresses inside IPv6 (mapped, NAT64, 6to4);
+- the check runs inside the socket's own DNS lookup, so the connected address is the checked one
+  (no DNS rebinding);
+- at most three redirects, each target checked again;
+- a 5 s connect timeout and a 15 s total timeout;
+- the body is cut off at the size limit (the declared length is not trusted);
+- the declared content type must be one of the image types, and the bytes are checked again by
+  the pipeline.
+
+The image is stored like an upload and charged to the same quota. The original URL is kept in
+`MediaFile.originUrl` for the record and never rendered.
+
+### Provider avatars
+
+On a social sign-in, a profile without an avatar gets the provider's picture
+(`user_metadata.avatar_url` or `picture`). It is imported after the response through the same
+guard and pipeline, is not charged to the quota, and a failure never affects the sign-in.
+
 ## Media isolation
 
 User uploads are `scope = USER` with `ownerId` and `ownerKey` set to the user's id, stored under
@@ -88,3 +145,12 @@ so the same bytes uploaded by the admin and a user are two rows and two files: a
 receive another owner's file through deduplication. `MediaFile_owner_consistency` keeps scope,
 owner key and owner in line; a deleted account leaves its files with `ownerId = NULL` (and the
 owner key), for the admin clean-up tool.
+
+- A user's listing, lookup by id and upload completion all filter on the user's own owner key: an
+  admin file or another user's file looks exactly like a missing one.
+- The admin editor's image picker shows the admin library only. The admin media list shows every
+  file and can be filtered by scope and owner.
+- **Clean-up:** user images older than `PlatformSettings.unusedImageAgeDays` (30 days) that
+  nothing references (no post or revision cover, avatar or rich-text usage) are listed for the
+  admin. They are deleted only for the ids the admin confirms (`deleteUnusedUserImages`), each
+  with an audit record; nothing is deleted automatically.

@@ -2,7 +2,7 @@ import "server-only";
 import { NextResponse } from "next/server";
 import type { Profile } from "@prisma/client";
 import { AuthorizationError } from "./errors";
-import { requirePermission, type UserRequirements } from "./guards";
+import { requirePermission, requireUser, type UserRequirements } from "./guards";
 import type { Permission } from "./permissions";
 
 export type RouteAuthorization =
@@ -18,6 +18,23 @@ export async function authorizeRoute(
 ): Promise<RouteAuthorization> {
   try {
     return { ok: true, profile: await requirePermission(permission, requirements) };
+  } catch (failure) {
+    if (failure instanceof AuthorizationError) {
+      return {
+        ok: false,
+        response: NextResponse.json({ error: failure.code }, { status: failure.status }),
+      };
+    }
+    throw failure;
+  }
+}
+
+/** `requireUser` for route handlers, answered like `authorizeRoute`. */
+export async function authorizeUserRoute(
+  requirements: UserRequirements = {},
+): Promise<RouteAuthorization> {
+  try {
+    return { ok: true, profile: await requireUser(requirements) };
   } catch (failure) {
     if (failure instanceof AuthorizationError) {
       return {
