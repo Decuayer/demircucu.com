@@ -111,3 +111,41 @@ test("invalid callback links land on login with a message", async ({ page }) => 
   await expect(page).toHaveURL(/\/tr\/auth\/login\?error=callback$/);
   await expect(page.locator("main").getByRole("alert")).toBeVisible();
 });
+
+for (const [locale, texts] of [
+  [
+    "tr",
+    {
+      email: "E-posta",
+      password: "Şifre",
+      submit: "Giriş yap",
+      error: "E-posta veya şifre hatalı.",
+    },
+  ],
+  [
+    "en",
+    {
+      email: "Email",
+      password: "Password",
+      submit: "Sign in",
+      error: "Incorrect email or password.",
+    },
+  ],
+] as const) {
+  test(`${locale}: auth pages have placeholders and translated errors`, async ({ page }) => {
+    for (const path of ["/auth/login", "/auth/register", "/auth/forgot-password"]) {
+      await page.goto(`/${locale}${path}`);
+      const inputs = page.locator("main input:not([type=hidden])");
+      const count = await inputs.count();
+      expect(count, path).toBeGreaterThan(0);
+      for (let i = 0; i < count; i++) {
+        await expect(inputs.nth(i), `${path} #${i}`).toHaveAttribute("placeholder", /\S/);
+      }
+    }
+    await page.goto(`/${locale}/auth/login`);
+    await page.locator("main").getByLabel(texts.email).fill("nobody@example.test");
+    await page.locator("main").getByLabel(texts.password).fill("Wrong-Password-1");
+    await page.locator("main").getByRole("button", { name: texts.submit }).click();
+    await expect(page.locator("main").getByRole("alert")).toHaveText(texts.error);
+  });
+}

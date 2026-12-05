@@ -6,6 +6,7 @@ import { IdentityCard } from "@/components/profile/identity-card";
 import { ProfileNav } from "@/components/profile/profile-nav";
 import { ProfileClientShell } from "@/components/profile/client-shell";
 import { SectionSkeleton } from "@/components/profile/section";
+import { FullMessages } from "@/components/i18n/full-messages";
 
 /** Sign-in and account pages are never indexed. */
 export const metadata = PRIVATE_PAGE_METADATA;
@@ -31,18 +32,24 @@ function IdentitySkeleton() {
  * Account settings (G10): identity card on top, the section menu (left on wide screens, tabs on
  * phones) and the section, each saved on its own.
  */
-export default function ProfileLayout({ children, params }: LayoutProps<"/[locale]/profile">) {
+export default async function ProfileLayout({
+  children,
+  params,
+}: LayoutProps<"/[locale]/profile">) {
+  const { locale } = await params;
   return (
-    <div className="container mx-auto max-w-5xl space-y-6 px-4 py-10 md:px-6 md:py-16">
-      <Suspense fallback={<IdentitySkeleton />}>
-        <Identity params={params} />
-      </Suspense>
-      <div className="grid gap-6 lg:grid-cols-[13rem_minmax(0,1fr)]">
-        <ProfileNav />
-        <ProfileClientShell>
-          <Suspense fallback={<SectionSkeleton />}>{children}</Suspense>
-        </ProfileClientShell>
+    <FullMessages locale={locale}>
+      <div className="container mx-auto max-w-5xl space-y-6 px-4 py-10 md:px-6 md:py-16">
+        <Suspense fallback={<IdentitySkeleton />}>
+          <Identity params={params} />
+        </Suspense>
+        <div className="grid gap-6 lg:grid-cols-[13rem_minmax(0,1fr)]">
+          <ProfileNav />
+          <ProfileClientShell>
+            <Suspense fallback={<SectionSkeleton />}>{children}</Suspense>
+          </ProfileClientShell>
+        </div>
       </div>
-    </div>
+    </FullMessages>
   );
 }

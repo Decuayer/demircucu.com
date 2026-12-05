@@ -4,6 +4,24 @@ Notable changes to demircucu.com. The site is deployed continuously from `main` 
 version numbers, so entries are grouped by phase of the 2026 overhaul, newest first, with their
 pull requests. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## Unreleased: community phase 4, verification
+
+### Added
+
+- Acceptance E2E across accounts: onboarding redirect, write → submit → approve → /blog, live post
+  unchanged until a revision is approved, quota and ban refusals, auth pages in both languages.
+- Lighthouse measures the blog list and a community post; before/after in
+  docs/performance-report.md. Final report: docs/community-report.md.
+
+### Fixed
+
+- The prefetched sign-in form no longer pulls zod into every page (password numbers moved to
+  `lib/validation/password-rules.ts`).
+- Pages carry only the public message namespaces; admin, account and onboarding provide the rest.
+- Community posts: hreflang only on the post's own language page; the sitemap lists them under
+  that language only.
+- The comment box has an accessible name.
+
 ## Unreleased: community phase 3d, admin screens
 
 ### Added

@@ -261,6 +261,7 @@ export default function BlogDetailClient({
                   <>
                     <p className="text-sm text-muted-foreground">{t("loginToComment")}</p>
                     <Textarea
+                      aria-label={t("writeComment")}
                       placeholder={t("writeComment")}
                       className="resize-none bg-accent/30"
                       rows={3}
@@ -275,6 +276,7 @@ export default function BlogDetailClient({
                     <ReadyFieldset className="space-y-4">
                       <Textarea
                         name="content"
+                        aria-label={t("writeComment")}
                         placeholder={t("writeComment")}
                         className="resize-none bg-accent/30"
                         rows={3}

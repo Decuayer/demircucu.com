@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { IconField, useFieldErrors } from "@/components/auth/form-parts";
 import { linkProvider, unlinkProvider, updatePassword } from "@/app/actions/auth";
 import { useActionErrorMessage } from "@/lib/actions/use-action-error";
-import { PASSWORD_MIN_LENGTH } from "@/lib/validation/auth";
+import { PASSWORD_MIN_LENGTH } from "@/lib/validation/password-rules";
 import { navigateTo } from "@/lib/react/navigate";
 import type { OAuthProvider } from "@/lib/auth/providers";
 

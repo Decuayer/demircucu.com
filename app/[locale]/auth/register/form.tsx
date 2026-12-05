@@ -6,7 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Lock, Mail, User } from "lucide-react";
 import { Link, useRouter } from "@/i18n/navigation";
 import { signUp } from "@/app/actions/auth";
-import { PASSWORD_MIN_LENGTH } from "@/lib/validation/auth";
+import { PASSWORD_MIN_LENGTH } from "@/lib/validation/password-rules";
 import { useActionErrorMessage } from "@/lib/actions/use-action-error";
 import { FormAlert, IconField, SubmitButton, useFieldErrors } from "@/components/auth/form-parts";
 import { PENDING_EMAIL_KEY } from "@/components/auth/pending-email";

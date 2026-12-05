@@ -5,6 +5,7 @@ import { getTranslations } from "next-intl/server";
 import "../globals.css";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
+import { pickMessages, PUBLIC_CLIENT_NAMESPACES } from "@/lib/i18n/client-messages";
 import { Geist, Geist_Mono } from "next/font/google";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/sonner";
@@ -83,7 +84,10 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
     >
       <body className="flex min-h-full flex-col bg-background text-foreground">
         <ThemeProvider>
-          <NextIntlClientProvider locale={locale} messages={messages}>
+          <NextIntlClientProvider
+            locale={locale}
+            messages={pickMessages(messages, PUBLIC_CLIENT_NAMESPACES)}
+          >
             <TooltipProvider>
               <Header />
               <main id="main-content" tabIndex={-1} className="flex-1 outline-none">

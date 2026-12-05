@@ -69,8 +69,8 @@ export interface PageMetadataInput {
    */
   image?: "own" | { path: string };
   /**
-   * The one language the content is written in (community posts): canonical and hreflang point
-   * to that locale's URL only; the other locale's page is a duplicate in another interface.
+   * The one language the content is written in (community posts): canonical points to that
+   * locale's URL; hreflang is listed on that page only (see `contentAlternates`).
    */
   contentLocale?: string | null;
 }
@@ -88,6 +88,19 @@ export function ogImage(locale: string, segmentPath = "/") {
   return { url, width: 1200, height: 630, alt: "demircucu.com" };
 }
 
+/**
+ * A single-language page: canonical is the URL in the content's language; only that page lists
+ * hreflang (its own language and x-default). The same content under the other interface
+ * language points its canonical there and lists no alternates, so no hreflang set claims a
+ * page as the translation of another.
+ */
+function contentAlternates(path: string, locale: string, contentLocale: string) {
+  const own = localizedPath(path, contentLocale);
+  return locale === contentLocale
+    ? { canonical: own, languages: { [contentLocale]: own, "x-default": own } }
+    : { canonical: own };
+}
+
 export function pageMetadata(input: PageMetadataInput): Metadata {
   const url = localizedPath(input.path, input.locale);
   const images =
@@ -99,10 +112,7 @@ export function pageMetadata(input: PageMetadataInput): Metadata {
     ...(input.title ? { title: input.title } : {}),
     ...(description ? { description } : {}),
     alternates: input.contentLocale
-      ? (() => {
-          const own = localizedPath(input.path, input.contentLocale);
-          return { canonical: own, languages: { [input.contentLocale]: own, "x-default": own } };
-        })()
+      ? contentAlternates(input.path, input.locale, input.contentLocale)
       : { canonical: url, languages: languageAlternates(input.path) },
     openGraph: {
       type,

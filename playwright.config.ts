@@ -57,6 +57,7 @@ const ADMIN_SPECS = [
   "a11y-errors",
   "admin-a11y",
   "admin-community",
+  "community-flow",
   "admin-cache",
   "admin-header",
   "admin-media",
