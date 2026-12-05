@@ -4,7 +4,7 @@ import type { LucideIcon } from "lucide-react";
 import { useState, type InputHTMLAttributes } from "react";
 import { useTranslations } from "next-intl";
 import type { FieldErrors } from "@/lib/actions/result";
-import { PASSWORD_MIN_LENGTH } from "@/lib/validation/auth";
+import { PASSWORD_MIN_LENGTH } from "@/lib/validation/password-rules";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";

@@ -205,3 +205,15 @@ describe("other reads of the author's screens", () => {
     expect(data.limits.titleMax).toBe(120);
   });
 });
+
+describe("sitemap entries", () => {
+  it("list a community post under its own language only", async () => {
+    const id = await draft("EN");
+    await publish(id);
+    const { getPublishedPostSitemapEntries } = await import("@/lib/data/posts");
+    const entries = await getPublishedPostSitemapEntries();
+    const post = await prisma.blogPost.findUniqueOrThrow({ where: { id } });
+    expect(entries).toContainEqual({ slug: post.slug, locale: "en" });
+    expect(entries).toContainEqual({ slug: "hello-world", locale: null });
+  });
+});

@@ -1,5 +1,6 @@
 /**
- * Lighthouse CI (phase 9, decision 2b): report only. Five key pages, mobile (Lighthouse's default
+ * Lighthouse CI (phase 9, decision 2b): report only. Seven key pages (the blog list and a
+ * community post since the community phase), mobile (Lighthouse's default
  * emulation), three runs each; assertions use the median run and are warnings, so the CI step
  * never fails on them. Budgets from the task document: Performance >= 90, Accessibility,
  * Best Practices and SEO >= 95, LCP < 2.5 s, CLS < 0.1. Results stay on disk (.lighthouseci/) and
@@ -18,7 +19,9 @@ module.exports = {
         `${BASE}/tr/about`,
         `${BASE}/tr/projects`,
         `${BASE}/tr/projects/sample-project`,
+        `${BASE}/tr/blog`,
         `${BASE}/tr/blog/typography-sample`,
+        `${BASE}/tr/blog/community-hello`,
       ],
       numberOfRuns: 3,
       settings: {

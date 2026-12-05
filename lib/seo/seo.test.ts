@@ -159,8 +159,16 @@ describe("json-ld", () => {
 
 describe("single-language community posts", () => {
   it("point canonical and hreflang to the post's own language", () => {
-    const meta = pageMetadata({ locale: "tr", path: "/blog/x", title: "T", contentLocale: "en" });
-    expect(meta.alternates).toEqual({
+    // The other interface language: canonical to the post's language, no hreflang set.
+    expect(
+      pageMetadata({ locale: "tr", path: "/blog/x", title: "T", contentLocale: "en" }).alternates,
+    ).toEqual({
+      canonical: "/en/blog/x",
+    });
+    // The post's own page lists itself.
+    expect(
+      pageMetadata({ locale: "en", path: "/blog/x", title: "T", contentLocale: "en" }).alternates,
+    ).toEqual({
       canonical: "/en/blog/x",
       languages: { en: "/en/blog/x", "x-default": "/en/blog/x" },
     });

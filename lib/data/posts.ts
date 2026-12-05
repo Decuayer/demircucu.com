@@ -50,6 +50,23 @@ export async function getPublishedPostSlugs(): Promise<string[]> {
   return rows.map((row) => row.slug);
 }
 
+/**
+ * Published posts for the sitemap: a community post carries its one language, so it is listed
+ * under that locale only (like its canonical URL).
+ */
+export async function getPublishedPostSitemapEntries(): Promise<
+  { slug: string; locale: "tr" | "en" | null }[]
+> {
+  const rows = await prisma.blogPost.findMany({
+    where: PUBLISHED_POST,
+    select: { slug: true, kind: true, language: true },
+  });
+  return rows.map((row) => ({
+    slug: row.slug,
+    locale: row.kind === "COMMUNITY" && row.language ? (row.language === "EN" ? "en" : "tr") : null,
+  }));
+}
+
 /** The older and newer published post around `slug` (by publication date). */
 export async function getAdjacentPosts(slug: string) {
   "use cache: remote";

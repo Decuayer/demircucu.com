@@ -88,3 +88,31 @@ TBT 0 ms, CLS ~0,001 (önce de iyiydi). A11y 87–91 ve SEO 100 değişmedi; a11
 - framer-motion kaldırıldı: CSS giriş animasyonları (`.enter`, kaydırmaya bağlı `.reveal`),
   `prefers-reduced-motion`'da kapalı. Ana sayfa, Hakkımda, deneyim ve proje detay server component.
 - Font: Geist `latin` + `latin-ext`, `display: swap`; mono önceden yüklenmiyor.
+
+## 6. Topluluk fazı: önce / sonra (2026-12-05)
+
+Aynı makine ve aynı yerel veri (E2E build, yerel Supabase), Lighthouse mobil, üç ölçümün
+medyanı (`npm run lighthouse`). Önce: `main` @ 7edd5ab (topluluk fazından hemen önce); sonra: bu
+fazın son hali. `/tr/blog` ve topluluk yazısı (`/tr/blog/community-hello`) ölçüm listesine
+eklendi (`lighthouserc.cjs`).
+
+| Sayfa                        | Perf      | LCP            | TBT       | CLS   | JS           | HTML       | Toplam       |
+| ---------------------------- | --------- | -------------- | --------- | ----- | ------------ | ---------- | ------------ |
+| `/tr`                        | 100 → 100 | 1,20 → 1,20 sn | 4 → 3 ms  | 0 → 0 | 352 → 356 KB | 55 → 45 KB | 533 → 530 KB |
+| `/tr/blog`                   | 100 → 100 | 1,20 → 1,05 sn | 11 → 3 ms | 0 → 0 | 319 → 326 KB | 50 → 41 KB | 473 → 473 KB |
+| `/tr/blog/typography-sample` | 100 → 100 | 1,20 → 1,20 sn | 2 → 2 ms  | 0 → 0 | 319 → 326 KB | 59 → 48 KB | 519 → 518 KB |
+| `/tr/blog/community-hello`   | 100 → 100 | 1,20 → 1,05 sn | 7 → 10 ms | 0 → 0 | 319 → 326 KB | 49 → 39 KB | 470 → 471 KB |
+
+Core Web Vitals gerilemedi. Ölçüm sırasında bulunan ve düzeltilen iki gerileme:
+
+- **+39 KB JS (zod):** header'daki "Giriş yap" bağlantısının önceden yüklediği giriş formu, şifre
+  sabiti için şema dosyasını (zod) içeri alıyordu. Sabitler zod'suz bir modüle taşındı
+  (`lib/validation/password-rules.ts`).
+- **+16 KB HTML:** kök layout bütün çevirileri (39 → 70 KB) her sayfanın HTML'ine gömüyordu.
+  Artık yalnızca public istemci bileşenlerinin kullandığı namespace'ler gidiyor
+  (`lib/i18n/client-messages.ts`, testle korunuyor); admin, hesap ve onboarding layout'ları tam
+  seti kendileri veriyor. HTML fazdan öncekinden de küçük.
+
+SEO puanı (66) yerel build'in robots engelinden gelir (production'da 100). Topluluk yazısının
+diğer dil sayfasındaki canonical uyarısı da giderildi: canonical yazının diline gider, hreflang
+yalnızca yazının kendi sayfasında ve sitemap'te o dilde listelenir.

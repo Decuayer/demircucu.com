@@ -3,6 +3,20 @@
 Settings that only the owner can change in a provider's panel. The list is collected during the
 work and done in one go; each item says where and why. Done items move to the bottom with a date.
 
+## Order
+
+Do them in this order (most impact first); details per provider below.
+
+1. Sign in on production and finish onboarding (confirm the proposed username).
+2. Cloudflare: delete the extra DKIM record.
+3. Vercel: check `RESEND_API_KEY` / `EMAIL_FROM` (Production only, Sensitive).
+4. Resend: tracking off, confirm the region.
+5. Supabase: allow manual linking.
+6. Google sign-in, then check automatic linking once.
+7. LinkedIn sign-in.
+8. Vercel: `NOTIFICATION_SECRETS_KEY` (only for SMS / WhatsApp).
+9. Optional: a Twilio account for SMS / WhatsApp (a new paid service).
+
 ## Open
 
 ### Cloudflare (DNS for demircucu.com)
