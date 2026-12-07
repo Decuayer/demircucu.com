@@ -219,6 +219,8 @@ describe("My posts actions", () => {
     expect(dialog).toHaveTextContent("“Eski” silinsin mi?");
     fireEvent.click(within(dialog).getByRole("button", { name: tr.myPosts.delete }));
     await waitFor(() => expect(actions.deleteCommunityPost).toHaveBeenCalledWith("p2"));
+    // Let the action settle so its refresh does not land in the next test.
+    await waitFor(() => expect(actions.refresh).toHaveBeenCalledOnce());
   });
 
   it("starts a revision and withdraws a revision", async () => {
@@ -391,6 +393,8 @@ describe("PostWriter", () => {
       "r1",
       expect.objectContaining({ title: "Yeni", autosave: true }),
     );
+    // The first autosave settles before the next edit, as autosave waits for a running save.
+    await waitFor(() => expect(screen.getByRole("status")).not.toHaveTextContent(tr.writer.saving));
     // "Too soon" is quiet; a real failure shows in the status, not as a toast.
     fireEvent.change(screen.getByLabelText(tr.writer.title), { target: { value: "Yeni 2" } });
     await act(async () => {

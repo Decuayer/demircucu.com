@@ -43,10 +43,8 @@ describe("rate limiter (Postgres)", () => {
 
   it("starts a new window after it expires", async () => {
     for (let i = 0; i < 3; i++) await consume(policy, "5.5.5.5");
-    await prisma.rateLimitBucket.update({
-      where: { key: bucketKey(policy, "5.5.5.5") },
-      data: { windowStart: new Date(Date.now() - 61_000) },
-    });
+    // The limiter reads the database clock (now()), so the window is aged against it too.
+    await prisma.$executeRaw`UPDATE "RateLimitBucket" SET "windowStart" = now() - interval '61 seconds' WHERE key = ${bucketKey(policy, "5.5.5.5")}`;
     expect((await consume(policy, "5.5.5.5")).allowed).toBe(true);
   });
 
@@ -54,10 +52,7 @@ describe("rate limiter (Postgres)", () => {
     // Pruning runs on about 1 % of calls; forced here so the behaviour is tested (and coverage
     // does not depend on chance).
     await consume(policy, "old");
-    await prisma.rateLimitBucket.update({
-      where: { key: bucketKey(policy, "old") },
-      data: { windowStart: new Date(Date.now() - 26 * 60 * 60 * 1000) },
-    });
+    await prisma.$executeRaw`UPDATE "RateLimitBucket" SET "windowStart" = now() - interval '26 hours' WHERE key = ${bucketKey(policy, "old")}`;
     await consume(policy, "recent");
     vi.spyOn(Math, "random").mockReturnValue(0);
     await consume(policy, "trigger");
