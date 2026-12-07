@@ -134,5 +134,18 @@
     "tsx": "^4.23.15",
     "typescript": "^5",
     "vitest": "^5.1.1"
+  },
+  "//overrides": [
+    "Security overrides (Dependabot alerts #1 and #5, 2026-12-07). Remove each when its parent ships the fix.",
+    "@tailwindcss/typography: 0.5.20 (latest) pins postcss-selector-parser 6.0.10 exactly; GHSA-rj75-hqrm-r3gf is fixed in 6.1.5, a 6.x minor with the same API.",
+    "rimraf@3 > glob: @lhci/cli 0.16.1 (latest) > chrome-launcher 0.13.4 > rimraf 3 > glob 7; GHSA-c6wh-w8c3-cv3g is fixed in glob 14.0.6 with no 7.x backport. rimraf 3 only calls glob.hasMagic()/glob.sync() and skips glob for paths without magic characters, such as the Chrome temp profile dir it deletes; dev-only (Lighthouse CI)."
+  ],
+  "overrides": {
+    "@tailwindcss/typography": {
+      "postcss-selector-parser": "^6.1.5"
+    },
+    "rimraf@3": {
+      "glob": "^14.0.6"
+    }
   }
 }
