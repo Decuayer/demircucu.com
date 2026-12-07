@@ -149,3 +149,43 @@ for (const [locale, texts] of [
     await expect(page.locator("main").getByRole("alert")).toHaveText(texts.error);
   });
 }
+
+test("social sign-in buttons follow the runtime flags on login and register", async ({ page }) => {
+  // The build had every flag off (scripts/e2e-build.ts); the server has Google and LinkedIn on.
+  for (const [locale, google, linkedin] of [
+    ["tr", "Google ile devam et", "LinkedIn ile devam et"],
+    ["en", "Continue with Google", "Continue with LinkedIn"],
+  ] as const) {
+    for (const path of ["/auth/login", "/auth/register"]) {
+      await page.goto(`/${locale}${path}`);
+      const main = page.locator("main");
+      await expect(main.getByRole("button", { name: google }), path).toBeVisible();
+      await expect(main.getByRole("button", { name: linkedin }), path).toBeVisible();
+      await expect(main.getByRole("button", { name: /Apple/ }), path).toHaveCount(0);
+    }
+  }
+});
+
+test("short login and register addresses redirect to the auth pages", async ({ request }) => {
+  for (const [from, to] of [
+    ["/tr/login", "/tr/auth/login"],
+    ["/en/register?next=%2Fen%2Fblog", "/en/auth/register?next=%2Fen%2Fblog"],
+  ]) {
+    const response = await request.get(from, { maxRedirects: 0 });
+    expect(response.status(), from).toBe(308);
+    expect(response.headers().location, from).toBe(to);
+  }
+});
+
+test("a social button sends the browser to Supabase with our callback and next", async ({
+  page,
+}) => {
+  await page.goto("/en/auth/login?next=%2Fen%2Fblog");
+  const authorize = page.waitForRequest(/\/auth\/v1\/authorize\?/);
+  await page.locator("main").getByRole("button", { name: "Continue with Google" }).click();
+  const url = new URL((await authorize).url());
+  expect(url.searchParams.get("provider")).toBe("google");
+  const redirectTo = new URL(url.searchParams.get("redirect_to")!);
+  expect(redirectTo.pathname).toBe("/en/auth/callback");
+  expect(redirectTo.searchParams.get("next")).toBe("/en/blog");
+});

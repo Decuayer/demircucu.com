@@ -1,7 +1,7 @@
 "use client";
 
 import { ReadyFieldset } from "@/components/ready-fieldset";
-import { useState, useTransition } from "react";
+import { type ReactNode, useState, useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { Lock, Mail } from "lucide-react";
@@ -11,7 +11,7 @@ import { safeNextPath } from "@/lib/auth/routes";
 import { useActionErrorMessage } from "@/lib/actions/use-action-error";
 import { FormAlert, IconField, SubmitButton, useFieldErrors } from "@/components/auth/form-parts";
 
-export function LoginForm() {
+export function LoginForm({ social }: { social?: ReactNode }) {
   const t = useTranslations("auth");
   const locale = useLocale();
   const searchParams = useSearchParams();
@@ -76,6 +76,7 @@ export function LoginForm() {
           <SubmitButton pending={pending}>{t("loginButton")}</SubmitButton>
         </ReadyFieldset>
       </form>
+      {social}
       <div className="text-center text-sm text-muted-foreground">
         {t("noAccount")}{" "}
         <Link href="/auth/register" className="font-medium text-link hover:underline">

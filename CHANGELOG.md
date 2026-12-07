@@ -6,6 +6,13 @@ pull requests. The format follows [Keep a Changelog](https://keepachangelog.com/
 
 ## Unreleased: community phase 4, verification
 
+### Fixed
+
+- Google and LinkedIn sign-in buttons on login and register. The flags and the server action
+  existed, but no page rendered the buttons. The flags are read per request in a dynamic hole of
+  the prerendered pages, so a flag change needs a redeploy but no rebuild. `/<locale>/login` and
+  `/<locale>/register` redirect to the auth pages.
+
 ### Added
 
 - Acceptance E2E across accounts: onboarding redirect, write → submit → approve → /blog, live post

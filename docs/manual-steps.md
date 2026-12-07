@@ -11,11 +11,10 @@ Do them in this order (most impact first); details per provider below.
 2. Cloudflare: delete the extra DKIM record.
 3. Vercel: check `RESEND_API_KEY` / `EMAIL_FROM` (Production only, Sensitive).
 4. Resend: tracking off, confirm the region.
-5. Supabase: allow manual linking.
-6. Google sign-in, then check automatic linking once.
-7. LinkedIn sign-in.
-8. Vercel: `NOTIFICATION_SECRETS_KEY` (only for SMS / WhatsApp).
-9. Optional: a Twilio account for SMS / WhatsApp (a new paid service).
+5. Supabase: Redirect URLs include `https://www.demircucu.com/**`.
+6. One real Google and one LinkedIn sign-in on production, then check automatic linking once.
+7. Vercel: `NOTIFICATION_SECRETS_KEY` (only for SMS / WhatsApp).
+8. Optional: a Twilio account for SMS / WhatsApp (a new paid service).
 
 ## Open
 
@@ -27,15 +26,16 @@ Do them in this order (most impact first); details per provider below.
 
 ### Supabase (production project; staging the same)
 
-- **Allow manual linking:** Authentication → Sign In / Providers → "Allow manual linking": on.
-  Needed for linking Google and LinkedIn on the profile page (`docs/auth-setup.md`).
-
-- **Google sign-in:** create the OAuth client, turn the provider on in Supabase, then set
-  `AUTH_GOOGLE_ENABLED=true` in Vercel (Production) and redeploy (`docs/auth-setup.md` →
-  Google). Until then the Google button stays hidden.
-- **LinkedIn sign-in:** create the app with "Sign In with LinkedIn using OpenID Connect", turn
-  on **LinkedIn (OIDC)** in Supabase, then set `AUTH_LINKEDIN_ENABLED=true` in Vercel
-  (Production) and redeploy (`docs/auth-setup.md` → LinkedIn).
+- **Redirect URLs include the www host:** Authentication → URL Configuration → Redirect URLs
+  must contain `https://www.demircucu.com/**` (the host of `NEXT_PUBLIC_APP_URL`; the social
+  sign-in callback is `https://www.demircucu.com/<locale>/auth/callback?next=...`), and Site URL
+  should be `https://www.demircucu.com`. If only `https://demircucu.com/**` is listed, Supabase
+  ignores the callback and sends the user to the Site URL without a session. This cannot be read
+  from outside the panel; check it once (2026-12-07).
+- **Finish one real sign-in per provider** on production (Google, then LinkedIn): the flow must
+  end signed in on the onboarding or the requested page, not on the home page signed out. The
+  provider screens were reached without `redirect_uri_mismatch` on 2026-12-07; the last leg
+  (Supabase back to our callback) needs a real account.
 - **Check automatic linking once** after Google sign-in is on: with an existing e-mail and password account,
   sign in with Google using the same (verified) address; the result must be one account with
   both providers (profile shows both), not a second account.
@@ -55,6 +55,11 @@ Do them in this order (most impact first); details per provider below.
   are set for **Production only** (Settings → Environment Variables), marked Sensitive.
 
 ## Done
+
+- 2026-12-07: Google and LinkedIn (OIDC) OAuth apps created and turned on in Supabase, manual
+  linking on, `AUTH_GOOGLE_ENABLED` and `AUTH_LINKEDIN_ENABLED` set to `true` in Vercel
+  (Production). Checked: both flags read as on, both provider screens open without
+  `redirect_uri_mismatch`, Apple stays off.
 
 - 2026-12-04: Resend domain `demircucu.com` verified through the Cloudflare integration;
   Supabase Auth SMTP sends through Resend.

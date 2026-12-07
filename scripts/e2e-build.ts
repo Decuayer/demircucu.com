@@ -22,5 +22,10 @@ execFileSync("npx", ["next", "build"], {
     DATABASE_URL: db,
     DIRECT_URL: db,
     NEXT_PUBLIC_APP_URL: `http://localhost:${process.env.E2E_PORT ?? 3100}`,
+    // Built with every social sign-in flag off; the E2E server turns Google and LinkedIn on at
+    // start (playwright.config.ts), which proves the flags are read per request, not at build.
+    AUTH_GOOGLE_ENABLED: "",
+    AUTH_LINKEDIN_ENABLED: "",
+    AUTH_APPLE_ENABLED: "",
   },
 });

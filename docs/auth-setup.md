@@ -22,11 +22,25 @@ Every provider is off until its flag is `true` (Vercel environment, server-only)
 button is not rendered and the server refuses the provider (`providerDisabled`). Turn a flag on
 only after the provider works in the Supabase panel.
 
+The value must be exactly `true` after trimming spaces (`"true"`, `" true "`); `TRUE`, `1` or
+`yes` count as off. No other variable is involved.
+
+The buttons (`components/auth/social-sign-in.tsx`) sit on `/<locale>/auth/login` and
+`/<locale>/auth/register` (`/<locale>/login` and `/<locale>/register` redirect there). Those
+pages are prerendered at build time, but the flags are read per request, in a dynamic hole of the
+static shell (`await connection()` inside a Suspense boundary), so a flag is never frozen into
+the build. Changing a flag still needs a **redeploy**, because Vercel gives environment
+changes only to new deployments; a redeploy that reuses the build cache is enough, no code change
+or fresh build. The profile page (linking) reads the flags per request as well.
+
 ### Supabase redirect URLs
 
-Authentication → URL Configuration → Redirect URLs must allow the callback of every locale:
-`https://demircucu.com/**` (production) and the Preview / local equivalents already listed for
-e-mail links. Each provider's console gets Supabase's own callback,
+Authentication → URL Configuration → Redirect URLs must allow the callback of every locale on
+the host of `NEXT_PUBLIC_APP_URL`, which is `https://www.demircucu.com` in production:
+`https://www.demircucu.com/**` (and `https://demircucu.com/**` if the bare domain is used), and
+the Preview / local equivalents already listed for e-mail links. A `redirectTo` that is not
+allowed is not an error: Supabase silently sends the user to the Site URL instead, so the sign-in
+ends on the home page without a session. Each provider's console gets Supabase's own callback,
 `https://<project-ref>.supabase.co/auth/v1/callback`, not ours.
 
 ### Google

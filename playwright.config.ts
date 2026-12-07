@@ -157,6 +157,10 @@ export default defineConfig({
           TZ: "UTC",
           NEXT_PUBLIC_SUPABASE_URL: supabase.url ?? "",
           SUPABASE_SERVICE_ROLE_KEY: supabase.secretKey ?? "",
+          // Off in the build (scripts/e2e-build.ts), on here: e2e/auth.spec.ts checks the buttons.
+          AUTH_GOOGLE_ENABLED: "true",
+          AUTH_LINKEDIN_ENABLED: "true",
+          AUTH_APPLE_ENABLED: "",
         },
       },
 });
