@@ -316,22 +316,29 @@ describe("ChannelForm", () => {
     expect(screen.getByText(tr.adminNotifications.keyMissing)).toBeInTheDocument();
     expect(screen.getByText(/twilio:400/)).toBeInTheDocument();
     expect(screen.getByLabelText(tr.adminNotifications.authToken)).toHaveValue("");
-    fireEvent.click(screen.getByRole("button", { name: tr.adminNotifications.saveChannel }));
+    // Every action runs in one transition and disables all buttons while it is pending, so
+    // each click waits for the previous action to settle, as a person would have to.
+    const click = async (name: string) => {
+      const button = screen.getByRole("button", { name });
+      await waitFor(() => expect(button).toBeEnabled());
+      fireEvent.click(button);
+    };
+    await click(tr.adminNotifications.saveChannel);
     await waitFor(() =>
       expect(m.saveNotificationChannel).toHaveBeenCalledWith("WHATSAPP", {
         provider: "twilio",
         settings: { from: "+15005550006", to: "+905551112233", contentSid: "HX1" },
       }),
     );
-    fireEvent.click(screen.getByRole("button", { name: tr.adminNotifications.test }));
+    await click(tr.adminNotifications.test);
     await waitFor(() =>
       expect(m.toastError).toHaveBeenCalledWith(tr.adminNotifications.testFailed),
     );
-    fireEvent.click(screen.getByRole("button", { name: tr.adminNotifications.enable }));
+    await click(tr.adminNotifications.enable);
     await waitFor(() =>
       expect(m.setNotificationChannelEnabled).toHaveBeenCalledWith("WHATSAPP", true),
     );
-    fireEvent.click(screen.getByRole("button", { name: tr.adminNotifications.clear }));
+    await click(tr.adminNotifications.clear);
     await waitFor(() => expect(m.clearNotificationChannel).toHaveBeenCalledWith("WHATSAPP"));
   });
 
@@ -569,7 +576,7 @@ describe("moderation lists", () => {
     await waitFor(() =>
       expect(m.bulkModerateComments).toHaveBeenCalledWith("hide", { ids: ["c1", "c2"] }),
     );
-    expect(m.toastSuccess).toHaveBeenCalledWith("2 kayıt güncellendi.");
+    await waitFor(() => expect(m.toastSuccess).toHaveBeenCalledWith("2 kayıt güncellendi."));
   });
 
   it("opens a message, marks it read and deletes selected messages after confirming", async () => {

@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -171,7 +171,7 @@ describe("ShareLinks", () => {
       fireEvent.click(screen.getByRole("button", { name: "Linki kopyala" }));
     });
     expect(writeText).toHaveBeenCalledWith("https://e.com/tr/blog/a?utm_source=share");
-    expect(screen.getByRole("status")).toHaveTextContent("Link kopyalandı");
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Link kopyalandı"));
   });
 
   it("reports a failed copy and offers the native sheet on touch devices", async () => {
