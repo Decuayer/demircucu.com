@@ -48,7 +48,7 @@ next-env.d.ts
 /lib/generated/prisma
 
 
-/docs/claude-code-task.md
+/docs/prompts
 links.md
 /public/pdfjs
 
