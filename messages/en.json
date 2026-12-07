@@ -263,6 +263,10 @@
       "password": "Enter your password",
       "newPassword": "At least {min} characters",
       "confirmPassword": "Re-enter the password"
+    },
+    "social": {
+      "continueWith": "Continue with {provider}",
+      "or": "or"
     }
   },
   "admin": {

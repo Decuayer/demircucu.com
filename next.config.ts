@@ -53,6 +53,12 @@ const nextConfig: NextConfig = {
         destination: "/:locale/profile/activity",
         permanent: true,
       },
+      // Short addresses people type or share; the pages live under /auth.
+      {
+        source: "/:locale(tr|en)/:page(login|register)",
+        destination: "/:locale/auth/:page",
+        permanent: true,
+      },
     ];
   },
   async headers() {

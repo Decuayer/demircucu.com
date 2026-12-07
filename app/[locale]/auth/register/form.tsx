@@ -1,7 +1,7 @@
 "use client";
 
 import { ReadyFieldset } from "@/components/ready-fieldset";
-import { useState, useTransition } from "react";
+import { type ReactNode, useState, useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Lock, Mail, User } from "lucide-react";
 import { Link, useRouter } from "@/i18n/navigation";
@@ -11,7 +11,7 @@ import { useActionErrorMessage } from "@/lib/actions/use-action-error";
 import { FormAlert, IconField, SubmitButton, useFieldErrors } from "@/components/auth/form-parts";
 import { PENDING_EMAIL_KEY } from "@/components/auth/pending-email";
 
-export function RegisterForm() {
+export function RegisterForm({ social }: { social?: ReactNode }) {
   const t = useTranslations("auth");
   const locale = useLocale();
   const router = useRouter();
@@ -108,6 +108,7 @@ export function RegisterForm() {
           <SubmitButton pending={pending}>{t("registerButton")}</SubmitButton>
         </ReadyFieldset>
       </form>
+      {social}
       <div className="text-center text-sm text-muted-foreground">
         {t("hasAccount")}{" "}
         <Link href="/auth/login" className="font-medium text-link hover:underline">

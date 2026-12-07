@@ -263,6 +263,10 @@
       "password": "Şifrenizi girin",
       "newPassword": "En az {min} karakter",
       "confirmPassword": "Şifreyi tekrar girin"
+    },
+    "social": {
+      "continueWith": "{provider} ile devam et",
+      "or": "veya"
     }
   },
   "admin": {
